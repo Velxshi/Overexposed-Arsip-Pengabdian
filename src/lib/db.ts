@@ -6,8 +6,32 @@ const globalForPrisma = globalThis as unknown as {
   prismaUrl?: string;
 };
 
+function normalizePgConnectionString(
+  rawUrl: string | undefined,
+): string | undefined {
+  if (!rawUrl) return rawUrl;
+  try {
+    const parsed = new URL(rawUrl);
+    const sslmode = parsed.searchParams.get("sslmode");
+    if (
+      (sslmode === "prefer" ||
+        sslmode === "require" ||
+        sslmode === "verify-ca") &&
+      !parsed.searchParams.has("uselibpqcompat")
+    ) {
+      parsed.searchParams.set("sslmode", "verify-full");
+      return parsed.toString();
+    }
+    return rawUrl;
+  } catch {
+    return rawUrl;
+  }
+}
+
 function createClient(connectionString: string | undefined) {
-  const adapter = new PrismaPg({ connectionString });
+  const adapter = new PrismaPg({
+    connectionString: normalizePgConnectionString(connectionString),
+  });
   return new PrismaClient({ adapter });
 }
 

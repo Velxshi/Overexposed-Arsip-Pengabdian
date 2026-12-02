@@ -7,7 +7,7 @@ const MAX_PAGE_SIZE = 50;
 
 const MODUL: readonly ModulLog[] = ["4", "7", "auth"];
 const AKSI: readonly AksiLog[] = ["tambah", "ubah", "hapus", "validasi", "sinkron", "login", "login_gagal"];
-const OBJEK: readonly ObjekLog[] = ["arsip", "kategori", "dosen", "sso"];
+const OBJEK: readonly ObjekLog[] = ["arsip", "kategori", "dosen", "sso", "buku", "kegiatan", "iprs", "publikasi", "matkul", "kelas", "berkas_pengajaran"];
 
 // Log dibaca orang di Indonesia, jadi batas hari pada filter tanggal memakai WIB (UTC+7, tanpa DST).
 const OFFSET_WIB = "+07:00";
@@ -75,9 +75,7 @@ export function parseLogAktivitasFilters(params: URLSearchParams): HasilParse {
 
   const page = Math.max(1, Number.parseInt(params.get("page") ?? "1", 10) || 1);
   const rawPageSize = Number.parseInt(params.get("pageSize") ?? params.get("limit") ?? "", 10);
-  const pageSize = Number.isInteger(rawPageSize)
-    ? Math.min(MAX_PAGE_SIZE, Math.max(1, rawPageSize))
-    : DEFAULT_PAGE_SIZE;
+  const pageSize = Number.isInteger(rawPageSize) ? Math.min(MAX_PAGE_SIZE, Math.max(1, rawPageSize)) : DEFAULT_PAGE_SIZE;
 
   return {
     ok: true,

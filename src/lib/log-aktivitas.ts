@@ -2,16 +2,9 @@ import { db } from "@/lib/db";
 
 export type ModulLog = "4" | "7" | "auth";
 
-export type AksiLog =
-  | "tambah"
-  | "ubah"
-  | "hapus"
-  | "validasi"
-  | "sinkron"
-  | "login"
-  | "login_gagal";
+export type AksiLog = "tambah" | "ubah" | "hapus" | "validasi" | "sinkron" | "login" | "login_gagal";
 
-export type ObjekLog = "arsip" | "kategori" | "dosen" | "sso";
+export type ObjekLog = "arsip" | "kategori" | "dosen" | "sso" | "buku" | "kegiatan" | "iprs" | "publikasi" | "matkul" | "kelas" | "berkas_pengajaran";
 
 export interface CatatLogInput {
   // Kosong untuk login gagal, karena belum ada akun yang teridentifikasi.
@@ -28,14 +21,7 @@ export interface CatatLogInput {
  * Menulis satu baris ke log_aktivitas (PRD 4 dan 6.4).
  * Kegagalan menulis hanya dicatat ke console, supaya operasi utama tidak ikut batal.
  */
-export async function catatLog({
-  userId,
-  userNama,
-  modul,
-  aksi,
-  objek,
-  detail,
-}: CatatLogInput): Promise<void> {
+export async function catatLog({ userId, userNama, modul, aksi, objek, detail }: CatatLogInput): Promise<void> {
   try {
     await db.logAktivitas.create({
       data: {

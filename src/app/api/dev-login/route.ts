@@ -26,7 +26,7 @@ const DEV_USERS: Record<
     email: "kaprodi.dev@upi.edu",
     nip: "199001012020121002",
   },
-  "Staff Kaprodi": {
+  Staff_Kaprodi: {
     sub: "00000000-0000-4000-8000-000000000003",
     name: "Staff Kaprodi Penguji (Dev)",
     email: "staff.kaprodi.dev@upi.edu",
@@ -83,7 +83,7 @@ export async function GET(request: NextRequest) {
   const dummyUser = DEV_USERS[role];
   const mode = request.nextUrl.searchParams.get("mode");
   const defaultRedirect =
-    role === "Staff Kaprodi" || role === "Admin" ? "/arsip" : "/tridharma";
+    role === "Staff_Kaprodi" || role === "Admin" ? "/arsip" : "/tridharma";
   const redirectPath = sanitizeNextPath(
     request.nextUrl.searchParams.get("next"),
     defaultRedirect
@@ -95,14 +95,21 @@ export async function GET(request: NextRequest) {
     if (
       role === "Dosen" ||
       role === "Kaprodi" ||
-      role === "Staff Kaprodi" ||
+      role === "Staff_Kaprodi" ||
       role === "Admin"
     ) {
-      const dosen = await db.dosen.findUnique({
-        where: { user_id: dummyUser.sub },
-        select: { id: true },
-      });
-      dosenId = dosen?.id ?? null;
+      try {
+        const dosen = await db.dosen.findUnique({
+          where: { user_id: dummyUser.sub },
+          select: { id: true },
+        });
+        dosenId = dosen?.id ?? null;
+      } catch (dbErr) {
+        console.warn(
+          "[dev-login] Gagal menghubungi database untuk cek dosen_id, melanjutkan dengan dosen_id = null:",
+          dbErr,
+        );
+      }
     }
 
     await recordAuthLog({

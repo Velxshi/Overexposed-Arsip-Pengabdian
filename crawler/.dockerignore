@@ -1,0 +1,7 @@
+# Tidak ikut ke konteks build. Rahasia tetap diisi lewat environment di Render, bukan lewat image.
+.venv
+.env
+tests
+__pycache__
+*.pyc
+.pytest_cache
