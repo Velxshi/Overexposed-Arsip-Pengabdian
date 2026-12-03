@@ -69,7 +69,7 @@ async function WelcomeContent() {
                 Masuk ke Sistem
               </Link>
               <Link
-                href="/tridharma/dashboard"
+                href="/tridharma"
                 className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-white/30 bg-white/10 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-white/20"
               >
                 Lihat Data Publik Tridharma
@@ -109,7 +109,7 @@ async function WelcomeContent() {
             {perms.canViewArsip && (
               <div className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                 <Link
-                  href="/arsip/dashboard"
+                  href="/arsip"
                   className="flex items-center gap-2.5 rounded-xl bg-[#f2f3ff] px-4 py-3 text-sm font-semibold text-[#131b2e] transition-colors hover:bg-[#e2e7ff]"
                 >
                   <LayoutDashboard
@@ -159,7 +159,7 @@ async function WelcomeContent() {
           <div className="mt-6 border-t border-[#eaedff] pt-4">
             {perms.canViewArsip ? (
               <Link
-                href="/arsip/dashboard"
+                href="/arsip"
                 className="inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-xl bg-[#00288e] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#001f6f]"
               >
                 Buka Modul Arsip
@@ -199,7 +199,7 @@ async function WelcomeContent() {
 
             <div className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
               <Link
-                href="/tridharma/dashboard"
+                href="/tridharma"
                 className="flex items-center gap-2.5 rounded-xl bg-[#f2f3ff] px-4 py-3 text-sm font-semibold text-[#131b2e] transition-colors hover:bg-[#e2e7ff]"
               >
                 <LayoutDashboard
@@ -263,7 +263,7 @@ async function WelcomeContent() {
 
           <div className="mt-6 border-t border-[#eaedff] pt-4">
             <Link
-              href="/tridharma/dashboard"
+              href="/tridharma"
               className="inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-xl bg-[#1e40af] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#1e3a9f]"
             >
               Buka Modul Tridharma

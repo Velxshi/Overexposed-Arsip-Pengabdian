@@ -22,7 +22,7 @@ function angka(v: string | undefined): number | null {
 async function Konten({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const sp = await searchParams;
   const session = await getSession();
-  if (!session) redirect("/sso/login");
+  if (!session) redirect("/login");
 
   // Dosen dan Kaprodi pemilik kelas boleh menambah/mengubah berkas.
   if (!getPengajaranPermissions(session).canManageOwnKelasBerkas) redirect("/akses-ditolak");

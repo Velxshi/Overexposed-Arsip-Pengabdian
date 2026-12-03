@@ -44,7 +44,7 @@ async function DetailContent({ params }: { params: Promise<{ id: string }> }) {
   if (!Number.isFinite(idNum) || idNum <= 0) notFound();
 
   const session = await getSession();
-  if (!session) redirect("/sso/login");
+  if (!session) redirect("/login");
   if (!getPengajaranPermissions(session).canViewPengajaran) redirect("/akses-ditolak");
 
   const kelas = await apiGetKelasDetail(idNum);

@@ -3,7 +3,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   Home,
   LayoutDashboard,
@@ -24,7 +24,8 @@ import {
 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import type { getArsipPermissions } from "@/lib/rbac";
+import { getArsipPermissions } from "@/lib/rbac";
+import { useLiveSession } from "@/components/useLiveSession";
 
 type Permissions = ReturnType<typeof getArsipPermissions>;
 
@@ -35,6 +36,7 @@ type BoolPermissionKey = {
 type NavItem = {
   label: string;
   href: string;
+  exact?: boolean;
   matchPrefixes?: string[];
   icon: LucideIcon;
   izin?: BoolPermissionKey; // kosong = semua user yang login boleh lihat
@@ -48,6 +50,7 @@ type NavGroup = {
 const mainItem: NavItem = {
   label: "Menu Utama",
   href: "/",
+  exact: true,
   icon: Home,
 };
 
@@ -57,7 +60,8 @@ const groups: NavGroup[] = [
     items: [
       {
         label: "Dashboard",
-        href: "/arsip/dashboard",
+        href: "/arsip",
+        exact: true,
         icon: LayoutDashboard,
         izin: "canViewArsip",
       },
@@ -80,7 +84,8 @@ const groups: NavGroup[] = [
     items: [
       {
         label: "Dashboard",
-        href: "/tridharma/dashboard",
+        href: "/tridharma",
+        exact: true,
         icon: LayoutDashboard,
       },
       { label: "Publikasi", href: "/tridharma/publikasi", icon: FileText },
@@ -121,6 +126,9 @@ const groups: NavGroup[] = [
 ];
 
 function isNavItemActive(pathname: string, item: NavItem): boolean {
+  if (item.exact) {
+    return pathname === item.href;
+  }
   const prefixes = item.matchPrefixes ?? [item.href];
   return prefixes.some(
     (prefix) =>
@@ -142,6 +150,7 @@ function NavLink({
   return (
     <Link
       href={item.href}
+      prefetch={false}
       onClick={onSelect}
       aria-current={active ? "page" : undefined}
       className={cn(
@@ -186,16 +195,86 @@ interface AppSidebarProps extends React.HTMLAttributes<HTMLElement> {
   permissions?: Permissions;
 }
 
+function isProtectedClientPath(pathname: string): boolean {
+  return (
+    pathname === "/arsip" ||
+    pathname.startsWith("/arsip/") ||
+    pathname === "/log" ||
+    pathname.startsWith("/log/") ||
+    pathname === "/profil" ||
+    pathname.startsWith("/profil/") ||
+    pathname === "/tridharma/pengajaran" ||
+    pathname.startsWith("/tridharma/pengajaran/") ||
+    pathname === "/tridharma/dosen" ||
+    pathname.startsWith("/tridharma/dosen/")
+  );
+}
+
 export function AppSidebar({
   className,
   permissions,
   ...props
 }: AppSidebarProps) {
   const pathname = usePathname();
+  const router = useRouter();
+  const live = useLiveSession(pathname);
+
   // Simpan pathname saat drawer dibuka agar otomatis tertutup ketika rute berpindah tanpa useEffect
   const [openPathname, setOpenPathname] = React.useState<string | null>(null);
   const mobileOpen = openPathname === pathname;
   const closeMobile = React.useCallback(() => setOpenPathname(null), []);
+
+  const effectivePermissions = React.useMemo<Permissions | undefined>(() => {
+    if (!live.loaded) return permissions;
+    return getArsipPermissions(
+      live.user
+        ? {
+            sub: live.user.sub,
+            dosen_id: live.user.dosen_id,
+            name: live.user.name,
+            email: live.user.email,
+            nip: live.user.nip,
+            role: live.user.role,
+          }
+        : null,
+    );
+  }, [live.loaded, live.user, permissions]);
+
+  const wasAuthenticatedRef = React.useRef<boolean>(
+    Boolean(permissions?.isAuthenticated),
+  );
+  const syncedAuthKeyRef = React.useRef<string | null>(null);
+
+  React.useEffect(() => {
+    if (!live.loaded) return;
+    if (pathname === "/login" || pathname.startsWith("/login/")) return;
+
+    const liveKey = live.user
+      ? `${live.user.sub}:${live.user.role}:${live.user.dosen_id ?? ""}`
+      : "guest";
+
+    if (wasAuthenticatedRef.current && !live.user) {
+      // Sesi baru saja kedaluwarsa saat tab terbuka: segarkan halaman atau arahkan ke /login bila di rute privat.
+      wasAuthenticatedRef.current = false;
+      syncedAuthKeyRef.current = "guest";
+      if (isProtectedClientPath(pathname)) {
+        router.replace("/login");
+      } else {
+        router.refresh();
+      }
+      return;
+    }
+
+    if (live.user) {
+      wasAuthenticatedRef.current = true;
+      const serverOutOfSync =
+        !permissions?.isAuthenticated || permissions.role !== live.user.role;
+      if (serverOutOfSync && syncedAuthKeyRef.current !== liveKey) {
+        syncedAuthKeyRef.current = liveKey;
+        router.refresh();
+      }
+    }
+  }, [live.loaded, live.user, pathname, permissions, router]);
 
   // Tutup drawer dengan tombol Escape dan kunci scroll body saat drawer terbuka
   React.useEffect(() => {
@@ -224,11 +303,11 @@ export function AppSidebar({
         .map((group) => ({
           ...group,
           items: group.items.filter(
-            (item) => !item.izin || permissions?.[item.izin],
+            (item) => !item.izin || effectivePermissions?.[item.izin],
           ),
         }))
         .filter((group) => group.items.length > 0),
-    [permissions],
+    [effectivePermissions],
   );
 
   const isLoginPage =
@@ -237,7 +316,7 @@ export function AppSidebar({
     return null;
   }
 
-  const isAuthenticated = Boolean(permissions?.isAuthenticated);
+  const isAuthenticated = Boolean(effectivePermissions?.isAuthenticated);
 
   const renderSidebarContent = (onItemSelect?: () => void) => (
     <>

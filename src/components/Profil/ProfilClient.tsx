@@ -240,7 +240,7 @@ export default function ProfilClient({
 
           {canEditSintaId && sintaIdTersimpan && (
             <Link
-              href="/tridharma/dashboard"
+              href="/tridharma"
               className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[var(--color-tint-primary)] px-4 text-sm font-semibold text-[var(--color-primary-strong)] transition-colors hover:bg-[var(--color-tint-secondary)]"
             >
               Dashboard Tridharma
@@ -376,7 +376,7 @@ export default function ProfilClient({
                 </div>
                 <div>
                   <Link
-                    href="/tridharma/dashboard"
+                    href="/tridharma"
                     className="inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-[var(--color-success-text)] px-3.5 text-xs font-semibold text-white transition-opacity hover:opacity-90"
                   >
                     Tarik Data SINTA di Dashboard Tridharma

@@ -1,390 +1,345 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
-import type { BukuTestItem } from "@/components/BukuTestPanel";
-import type { IprsTestItem } from "@/components/IprsTestPanel";
-import type { KegiatanTestItem } from "@/components/KegiatanTestPanel";
-import type {
-  BerkasPengajaranTestItem,
-  KelasTestItem,
-  MatkulTestItem,
-} from "@/components/PengajaranTestPanel";
-import type { PublikasiTestItem } from "@/components/PublikasiTestPanel";
-import { TridharmaTestTabs } from "@/components/TridharmaTestTabs";
-import { db } from "@/lib/db";
-import { getPengajaranPermissions, getTridharmaPermissions } from "@/lib/rbac";
+import Link from "next/link";
+import { connection } from "next/server";
+import {
+  Activity,
+  BadgeCheck,
+  BookCopy,
+  BookOpen,
+  Microscope,
+  Plus,
+  Users,
+} from "lucide-react";
+
+import { cn } from "@/lib/utils";
 import { getSession } from "@/lib/session";
+import { getTridharmaPermissions } from "@/lib/rbac";
+import { resolveTridharmaScope } from "@/lib/tridharma-scope";
+import {
+  apiGetDaftarDosen,
+  apiGetProfilDosen,
+  apiGetTridharmaDashboard,
+  semesterSekarang,
+  type DashboardAktivitas,
+} from "@/lib/tridarma-api-client";
+import DataTable, { type DataTableColumn } from "@/components/Arsip/DataTable";
+import StatCard from "@/components/Tridharma/Dashboard/StatCard";
+import RingkasanSinta from "@/components/Tridharma/Dashboard/RingkasanSinta";
+import DaftarDosen, { pilihanDosen } from "@/components/Tridharma/DaftarDosen";
+import {
+  firstParam,
+  tridharmaCardClass,
+  type TridharmaSearchParams,
+} from "@/components/Tridharma/TridharmaPageComponents";
+import { buttonVariants } from "@/components/ui/button";
 
 export const metadata: Metadata = {
-  title: "Tridharma | Sistem Informasi RPL",
-  description: "Halaman pengujian RBAC modul Tridharma Dosen.",
+  title: "Dashboard Tridharma | Sistem Informasi RPL",
+  description:
+    "Ringkasan kinerja publikasi, penelitian, pengabdian, HKI, dan buku dosen Program Studi RPL.",
 };
 
-function PermissionItem({
-  label,
-  allowed,
+const BASE_PATH = "/tridharma";
+const HREF_DOSEN = `${BASE_PATH}?dosen=`;
+
+const kategoriStyle: Record<string, { badge: string; dot: string }> = {
+  Penelitian: {
+    badge:
+      "bg-[var(--color-tint-secondary)] text-[var(--color-primary-strong)]",
+    dot: "bg-[var(--color-primary-strong)]",
+  },
+  Pengabdian: {
+    badge: "bg-[var(--color-tint-sky)] text-[var(--color-text-ink)]",
+    dot: "bg-[var(--color-secondary)]",
+  },
+  Buku: {
+    badge: "bg-[var(--color-tint-accent)] text-[var(--color-warning-text)]",
+    dot: "bg-[var(--color-accent)]",
+  },
+};
+
+async function DashboardContent({
+  searchParams,
 }: {
-  label: string;
-  allowed: boolean;
+  searchParams: Promise<TridharmaSearchParams>;
 }) {
-  return (
-    <li className="flex items-center justify-between gap-3 rounded-[10px] border border-[var(--color-border-default)] bg-white px-4 py-3 text-[13px]">
-      <span className="font-medium text-[var(--color-text-primary)]">
-        {label}
-      </span>
-      <span
-        className={`rounded-[6px] px-2.5 py-1 text-[11px] font-bold tracking-[0.44px] ${
-          allowed
-            ? "bg-[var(--color-success-bg)] text-[var(--color-success-text)]"
-            : "bg-[var(--color-tint-neutral)] text-[var(--color-text-secondary)]"
-        }`}
-      >
-        {allowed ? "Diizinkan" : "Ditolak"}
-      </span>
-    </li>
-  );
-}
-
-async function TridharmaContent() {
+  await connection();
+  const sp = await searchParams;
   const session = await getSession();
-  const ownPerms = getTridharmaPermissions(session);
-  const otherPerms = getTridharmaPermissions(session, -1);
-  const pengajaranPerms = getPengajaranPermissions(session);
+  const perms = getTridharmaPermissions(session);
+  const nama = session?.name ?? "Pengguna";
+  const semester = semesterSekarang();
 
-  const dosenRow = session
-    ? await db.dosen.findUnique({
-        where: { user_id: session.sub },
-        select: { id: true, nama: true },
-      })
-    : null;
+  const { personal, dosenId, belumTerhubung, milikSendiri } =
+    resolveTridharmaScope(session, firstParam(sp.dosen));
+  const lihatDosenLain = dosenId !== undefined && !milikSendiri;
 
-  // TODO(PRD 12 #15): Sampai keputusan terbuka #15 ditetapkan, Dosen hanya melihat kelas & berkas miliknya sendiri.
-  const kelasWhere =
-    pengajaranPerms.role === "Dosen"
-      ? { dosen_id: dosenRow?.id ?? -1 }
-      : {};
-  const berkasWhere =
-    pengajaranPerms.role === "Dosen"
-      ? { kelas: { dosen_id: dosenRow?.id ?? -1 } }
-      : {};
-
-  const [
-    rawPublikasi,
-    rawKegiatan,
-    rawIprs,
-    rawBuku,
-    rawMatkul,
-    rawKelas,
-    rawBerkas,
-  ] = await Promise.all([
-    db.publikasi.findMany({
-      orderBy: [{ updated_at: "desc" }, { id: "desc" }],
-      take: 50,
-      select: {
-        id: true,
-        judul_hash: true,
-        judul: true,
-        tahun: true,
-        penulis: true,
-        jurnal: true,
-        sitasi: true,
-        link: true,
-        kuartil: true,
-        jenis: true,
-        penerbit: true,
-        doi: true,
-        akreditasi: true,
-        sumber: true,
-        publikasi_dosen: {
-          select: { dosen_id: true, source: true },
-        },
-      },
-    }),
-    db.kegiatan.findMany({
-      orderBy: [{ updated_at: "desc" }, { id: "desc" }],
-      take: 50,
-      select: {
-        id: true,
-        kunci: true,
-        jenis: true,
-        judul: true,
-        tahun: true,
-        skema: true,
-        dana_nominal: true,
-        sumber_dana: true,
-        sumber: true,
-        anggota: {
-          orderBy: [{ peran: "asc" }, { nama: "asc" }],
-          select: { nama: true, peran: true, dosen_id: true },
-        },
-      },
-    }),
-    db.iprs.findMany({
-      orderBy: [{ updated_at: "desc" }, { id: "desc" }],
-      take: 50,
-      select: {
-        id: true,
-        kunci: true,
-        judul: true,
-        jenis: true,
-        tahun: true,
-        nomor_permohonan: true,
-        status: true,
-        pemegang: true,
-        inventor: true,
-        sumber: true,
-        iprs_dosen: {
-          select: { dosen_id: true },
-        },
-      },
-    }),
-    db.buku.findMany({
-      orderBy: [{ updated_at: "desc" }, { id: "desc" }],
-      take: 50,
-      select: {
-        id: true,
-        kunci: true,
-        judul: true,
-        kategori: true,
-        penulis: true,
-        penerbit: true,
-        tahun: true,
-        tempat_terbit: true,
-        isbn: true,
-        sumber: true,
-        buku_dosen: {
-          select: { dosen_id: true },
-        },
-      },
-    }),
-    pengajaranPerms.canViewPengajaran
-      ? db.matkul.findMany({
-          orderBy: [{ kode: "asc" }, { id: "asc" }],
-          take: 50,
-          select: {
-            id: true,
-            kode: true,
-            nama: true,
-            sks: true,
-            _count: { select: { kelas: true } },
-          },
-        })
-      : Promise.resolve([]),
-    pengajaranPerms.canViewPengajaran
-      ? db.kelas.findMany({
-          where: kelasWhere,
-          orderBy: [{ tahun_ajaran: "desc" }, { id: "desc" }],
-          take: 50,
-          select: {
-            id: true,
-            matkul_id: true,
-            dosen_id: true,
-            tahun_ajaran: true,
-            semester: true,
-            matkul: { select: { kode: true, nama: true } },
-            dosen: { select: { nama: true } },
-            _count: { select: { berkas: true } },
-          },
-        })
-      : Promise.resolve([]),
-    pengajaranPerms.canViewPengajaran
-      ? db.berkasPengajaran.findMany({
-          where: berkasWhere,
-          orderBy: [{ updated_at: "desc" }, { id: "desc" }],
-          take: 50,
-          select: {
-            id: true,
-            kelas_id: true,
-            jenis: true,
-            judul: true,
-            link: true,
-            keterangan: true,
-            kelas: {
-              select: {
-                dosen_id: true,
-                tahun_ajaran: true,
-                semester: true,
-                matkul: { select: { kode: true } },
-              },
-            },
-          },
-        })
-      : Promise.resolve([]),
+  const [dataRaw, daftarSemua, profil] = await Promise.all([
+    belumTerhubung ? null : apiGetTridharmaDashboard(dosenId),
+    apiGetDaftarDosen(),
+    dosenId !== undefined ? apiGetProfilDosen(dosenId) : null,
   ]);
 
-  const publikasiItems: PublikasiTestItem[] = rawPublikasi.map(
-    ({ publikasi_dosen, ...publikasi }) => ({
-      ...publikasi,
-      sources: [...new Set(publikasi_dosen.map((row) => row.source))],
-      dosenIds: [...new Set(publikasi_dosen.map((row) => row.dosen_id))],
-    }),
-  );
+  const daftarDosen = pilihanDosen(daftarSemua, dosenId, session?.dosen_id);
 
-  const kegiatanItems: KegiatanTestItem[] = rawKegiatan.map(
-    ({ anggota, dana_nominal, ...kegiatan }) => ({
-      ...kegiatan,
-      dana_nominal: Number(dana_nominal),
-      anggota,
-      dosenIds: anggota.flatMap((row) =>
-        row.dosen_id !== null ? [row.dosen_id] : [],
+  const dosenTidakAda = dosenId !== undefined && !profil;
+  const data = dosenTidakAda ? null : dataRaw;
+
+  const stats = data && [
+    {
+      icon: Microscope,
+      label: "Penelitian",
+      total: `${data.penelitian} Total`,
+      value: String(data.penelitian),
+      unit: "Kegiatan",
+    },
+    {
+      icon: BadgeCheck,
+      label: "IPRS Pengabdian",
+      total: `${data.iprs} Total`,
+      value: String(data.iprs),
+      unit: "Berkas",
+    },
+    {
+      icon: Users,
+      label: "Pengabdian (PkM)",
+      total: `${data.pengabdian} Total`,
+      value: String(data.pengabdian),
+      unit: "Program",
+    },
+    {
+      icon: BookOpen,
+      label: "Publikasi Ilmiah",
+      total: `${data.publikasi} Total`,
+      value: String(data.publikasi),
+      unit: "Artikel",
+      notes: [`Kuartil Q1/Q2 (${data.publikasiQ12})`],
+    },
+    {
+      icon: BookCopy,
+      label: "Buku & Monograf",
+      total: `${data.buku} Total`,
+      value: String(data.buku),
+      unit: "Judul",
+    },
+  ];
+
+  const columns: DataTableColumn<DashboardAktivitas>[] = [
+    {
+      key: "judul",
+      header: "Judul Kegiatan / Berkas",
+      cellClassName:
+        "whitespace-normal py-5 pr-6 text-sm font-semibold leading-5 text-[var(--color-text-ink)]",
+      render: (a) => (
+        <>
+          {a.judul}
+          {a.detail && (
+            <span className="line-clamp-2 text-xs font-normal leading-4 tracking-[0.24px] text-[var(--color-text-secondary)]">
+              {a.detail}
+            </span>
+          )}
+        </>
       ),
-    }),
-  );
-
-  const iprsItems: IprsTestItem[] = rawIprs.map(({ iprs_dosen, ...iprs }) => ({
-    ...iprs,
-    dosenIds: iprs_dosen.map((row) => row.dosen_id),
-  }));
-
-  const bukuItems: BukuTestItem[] = rawBuku.map(({ buku_dosen, ...buku }) => ({
-    ...buku,
-    dosenIds: buku_dosen.map((row) => row.dosen_id),
-  }));
-
-  const matkulItems: MatkulTestItem[] = rawMatkul.map(
-    ({ _count, ...matkul }) => ({
-      ...matkul,
-      jumlah_kelas: _count.kelas,
-    }),
-  );
-
-  const kelasItems: KelasTestItem[] = rawKelas.map(
-    ({ _count, matkul, dosen, ...kelas }) => ({
-      ...kelas,
-      matkul_kode: matkul.kode,
-      matkul_nama: matkul.nama,
-      dosen_nama: dosen.nama,
-      jumlah_berkas: _count.berkas,
-    }),
-  );
-
-  const berkasItems: BerkasPengajaranTestItem[] = rawBerkas.map(
-    ({ kelas, ...berkas }) => ({
-      ...berkas,
-      dosen_id: kelas.dosen_id,
-      kelas_label: `#${berkas.kelas_id} ${kelas.matkul.kode} (${kelas.tahun_ajaran} ${kelas.semester})`,
-    }),
-  );
+    },
+    {
+      key: "kategori",
+      header: "Kategori",
+      render: (a) => {
+        const style = kategoriStyle[a.kategori] ?? {
+          badge: "bg-[#eaedff] text-[#444653]",
+          dot: "bg-[#757684]",
+        };
+        return (
+          <span
+            className={cn(
+              "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-bold leading-[14px] tracking-[0.44px]",
+              style.badge,
+            )}
+          >
+            <span className={cn("size-1.5 rounded-full", style.dot)} />
+            {a.kategori}
+          </span>
+        );
+      },
+    },
+    {
+      key: "tahun",
+      header: "Tahun",
+      headerClassName: "w-[110px]",
+      cellClassName:
+        "text-xs font-semibold leading-4 tracking-[0.24px] text-[var(--color-text-ink)]",
+      render: (a) => a.tahun ?? "-",
+    },
+  ];
 
   return (
-    <div className="flex flex-col gap-5">
-      <div className="rounded-[12px] border border-[var(--color-border-default)] bg-[var(--color-bg-page)] p-4">
-        <p className="text-[12px] font-semibold uppercase tracking-[0.6px] text-[var(--color-text-secondary)]">
-          Status Akses Anda
+    <>
+      <section
+        className="rounded-xl p-6 text-[var(--color-text-inverse)]"
+        style={{
+          backgroundImage:
+            "linear-gradient(110deg, var(--color-primary-strong) 45%, color-mix(in oklab, var(--color-primary-strong) 55%, var(--color-secondary)))",
+        }}
+      >
+        <h1 className="font-heading text-[28px] font-bold leading-9 tracking-[-0.7px]">
+          {lihatDosenLain ? (
+            <>Tridharma {profil?.nama ?? "Dosen"}</>
+          ) : (
+            <>
+              {personal ? "Selamat Datang kembali" : "Selamat Datang"}, {nama}{" "}
+              <span aria-hidden>👋</span>
+            </>
+          )}
+        </h1>
+        <p className="mt-1 text-sm leading-5 opacity-90">
+          {lihatDosenLain
+            ? "Ringkasan Tridharma dosen Prodi Rekayasa Perangkat Lunak UPI"
+            : personal
+              ? "Portal Pelaporan Tridharma Dosen Prodi Rekayasa Perangkat Lunak UPI"
+              : "Ringkasan Tridharma seluruh dosen Prodi Rekayasa Perangkat Lunak UPI"}{" "}
+          · {semester}.
+          {personal && lihatDosenLain && (
+            <>
+              {" · "}
+              <Link href={BASE_PATH} className="font-semibold underline">
+                Kembali ke dashboard saya
+              </Link>
+            </>
+          )}
         </p>
-        <p className="mt-1 font-[family-name:var(--font-lexend)] text-[18px] font-bold text-[var(--color-text-primary)]">
-          Role: {ownPerms.role}
-        </p>
-        <p className="mt-1 text-[13px] text-[var(--color-text-secondary)]">
-          {session
-            ? `Masuk sebagai ${session.name} (${session.email})`
-            : "Belum login (dianggap pengunjung Umum, mode lihat saja)."}
-        </p>
-      </div>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <span className="rounded-full bg-[var(--color-bg-surface)] px-2.5 py-1 text-[11px] font-bold leading-[14px] tracking-[0.44px] text-[var(--color-primary-strong)]">
+            {profil?.departemen ?? "Rekayasa Perangkat Lunak"}
+          </span>
+          {milikSendiri && session?.nip && (
+            <span className="rounded-full bg-[var(--color-bg-surface)] px-2.5 py-1 text-[11px] font-bold leading-[14px] tracking-[0.44px] text-[var(--color-primary-strong)]">
+              NIP: {session.nip}
+            </span>
+          )}
+          {lihatDosenLain && !dosenTidakAda && (
+            <Link
+              href={`/tridharma/publikasi?dosen=${dosenId}`}
+              className="rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-bold leading-[14px] tracking-[0.44px] text-[var(--color-text-inverse)] hover:bg-white/25"
+            >
+              Lihat publikasi
+            </Link>
+          )}
+        </div>
+      </section>
 
-      <div>
-        <h2 className="mb-2.5 font-[family-name:var(--font-lexend)] text-[15px] font-bold text-[var(--color-text-primary)]">
-          Izin RBAC Modul Tridharma
-        </h2>
-        <ul className="flex flex-col gap-2">
-          <PermissionItem
-            label="Lihat data Tridharma publik (Publikasi, Kegiatan, HKI, Buku)"
-            allowed={ownPerms.canView}
-          />
-          <PermissionItem
-            label="CRUD data Tridharma milik sendiri (Publikasi, Kegiatan, HKI, Buku)"
-            allowed={ownPerms.canManageOwn}
-          />
-          <PermissionItem
-            label="Edit & Hapus data Tridharma milik dosen lain"
-            allowed={otherPerms.canUpdate || otherPerms.canDelete}
-          />
-          <PermissionItem
-            label="Pengajaran: Lihat Matkul, Kelas, & Berkas"
-            allowed={pengajaranPerms.canViewPengajaran}
-          />
-          <PermissionItem
-            label="Pengajaran: CRUD Mata Kuliah (Kaprodi & Staff Kaprodi)"
-            allowed={pengajaranPerms.canManageMatkul}
-          />
-          <PermissionItem
-            label="Pengajaran: CRUD Kelas & Berkas milik sendiri (Dosen & Kaprodi)"
-            allowed={pengajaranPerms.canManageOwnKelasBerkas}
-          />
-        </ul>
-      </div>
+      {belumTerhubung || !data || !stats ? (
+        <section
+          className={cn(
+            tridharmaCardClass,
+            "flex flex-wrap items-center justify-between gap-3 p-6 text-sm text-[var(--color-text-secondary)]",
+          )}
+        >
+          <p>
+            {dosenTidakAda
+              ? "Dosen yang dipilih tidak ditemukan. Pilih dosen lain dari daftar dosen."
+              : "Akun ini belum terhubung ke data dosen, jadi statistik pribadi belum bisa ditampilkan."}
+          </p>
+          {!dosenTidakAda && (
+            <Link
+              href="/profil"
+              className="inline-flex min-h-10 shrink-0 items-center rounded-lg bg-[var(--color-tint-secondary)] px-4 text-xs font-semibold text-[var(--color-primary-strong)] transition-colors hover:bg-[var(--color-tint-sky)]"
+            >
+              Isi SINTA ID di Profil
+            </Link>
+          )}
+        </section>
+      ) : (
+        <section
+          aria-label="Ringkasan Tridharma"
+          className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5"
+        >
+          {stats.map((s) => (
+            <StatCard key={s.label} {...s} />
+          ))}
+        </section>
+      )}
 
-      <TridharmaTestTabs
-        publikasiItems={publikasiItems}
-        kegiatanItems={kegiatanItems}
-        iprsItems={iprsItems}
-        bukuItems={bukuItems}
-        matkulItems={matkulItems}
-        kelasItems={kelasItems}
-        berkasItems={berkasItems}
-        canManage={ownPerms.canManageOwn}
-        canViewPengajaran={pengajaranPerms.canViewPengajaran}
-        canManageMatkul={pengajaranPerms.canManageMatkul}
-        canManageOwnKelasBerkas={pengajaranPerms.canManageOwnKelasBerkas}
-        role={ownPerms.role}
-        currentDosenId={dosenRow?.id ?? null}
-        currentDosenNama={dosenRow?.nama ?? null}
+      {profil && <RingkasanSinta profil={profil} milikSendiri={milikSendiri} />}
+
+      <DaftarDosen
+        dosen={daftarDosen}
+        idSaya={session?.dosen_id}
+        hrefBase={HREF_DOSEN}
+        desc={`Pilih dosen untuk melihat publikasi dan kegiatannya (${daftarDosen.length} dosen)`}
       />
 
-      <nav
-        aria-label="Navigasi pengujian"
-        className="flex flex-wrap gap-3 border-t border-[var(--color-border-default)] pt-4"
-      >
-        <Link
-          href="/arsip"
-          prefetch={false}
-          className="inline-flex min-h-[44px] items-center justify-center rounded-[10px] bg-[var(--color-primary-strong)] px-4 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-[var(--color-primary)]"
-        >
-          Uji Akses /arsip
-        </Link>
-        <Link
-          href="/login"
-          prefetch={false}
-          className="inline-flex min-h-[44px] items-center justify-center rounded-[10px] border border-[var(--color-border-strong)] bg-white px-4 py-2 text-[13px] font-semibold text-[var(--color-text-primary)] transition-colors hover:bg-[var(--color-tint-neutral)]"
-        >
-          Ganti Role (/login)
-        </Link>
-        {session ? (
-          <a
-            href="/sso/logout"
-            className="inline-flex min-h-[44px] items-center justify-center rounded-[10px] border border-[var(--color-border-strong)] bg-white px-4 py-2 text-[13px] font-semibold text-[var(--color-danger-solid)] transition-colors hover:bg-[var(--color-danger-bg)]"
-          >
-            Keluar
-          </a>
-        ) : null}
-      </nav>
-    </div>
+      {data && (
+        <DataTable
+          minWidthClassName="min-w-[640px]"
+          icon={
+            <Activity
+              className="size-4 text-[var(--color-primary-strong)]"
+              aria-hidden
+            />
+          }
+          title="Aktivitas Terbaru"
+          headerActions={
+            <p className="text-[13px] leading-[18px] text-[var(--color-text-secondary)]">
+              {dosenId === undefined
+                ? "Kegiatan dan buku terbaru dari seluruh dosen"
+                : milikSendiri
+                  ? "Kegiatan dan buku milik Anda"
+                  : `Kegiatan dan buku ${profil?.nama ?? "dosen ini"}`}
+            </p>
+          }
+          columns={columns}
+          data={data.aktivitas}
+          getRowKey={(a, idx) => `${a.kategori}-${a.judul}-${idx}`}
+          emptyState={{
+            icon: <Activity className="size-6" aria-hidden />,
+            title: "Belum ada aktivitas Tridharma tercatat",
+            description:
+              perms.canCreate && milikSendiri
+                ? "Tambahkan data penelitian, pengabdian, atau buku pertama Anda agar muncul pada ringkasan aktivitas ini."
+                : "Kegiatan penelitian, pengabdian, dan buku yang tercatat akan tampil di sini.",
+            action:
+              perms.canCreate && milikSendiri ? (
+                <Link
+                  href="/tridharma/penelitian/formulir"
+                  className={cn(
+                    buttonVariants(),
+                    "h-auto min-h-[40px] gap-2 rounded-lg bg-[var(--color-primary-strong)] px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-[var(--color-primary)]",
+                  )}
+                >
+                  <Plus className="size-3.5" aria-hidden />
+                  Tambah Penelitian Pertama
+                </Link>
+              ) : undefined,
+          }}
+        />
+      )}
+    </>
   );
 }
 
-export default function TridharmaPage() {
+function DashboardSkeleton() {
   return (
-    <main className="flex min-h-screen flex-col items-center bg-[var(--color-bg-page)] px-4 py-10">
-      <div className="my-auto w-full max-w-[920px] rounded-[18px] bg-[var(--color-bg-surface)] p-5 shadow-[0px_4px_20px_rgba(11,42,76,0.06)] sm:p-8">
-        <header className="mb-5">
-          <p className="text-[12px] font-bold uppercase tracking-[0.6px] text-[var(--color-primary-strong)]">
-            Modul 7
-          </p>
-          <h1 className="mt-1 font-[family-name:var(--font-lexend)] text-[28px] font-bold leading-[32px] text-[var(--color-text-primary)]">
-            Tridharma
-          </h1>
-        </header>
+    <>
+      <div className="h-[140px] animate-pulse rounded-xl bg-[var(--color-bg-surface)]" />
+      <div className="h-[200px] animate-pulse rounded-xl bg-[var(--color-bg-surface)]" />
+      <div className="h-[320px] animate-pulse rounded-xl bg-[var(--color-bg-surface)]" />
+    </>
+  );
+}
 
-        <Suspense
-          fallback={
-            <p role="status" className="text-[13px] text-[var(--color-text-muted)]">
-              Memeriksa sesi dan izin RBAC...
-            </p>
-          }
-        >
-          <TridharmaContent />
+export default function TridharmaDashboardPage({
+  searchParams,
+}: {
+  searchParams: Promise<TridharmaSearchParams>;
+}) {
+  return (
+    <div className="flex flex-col gap-4 pb-6">
+      <div className="flex flex-col gap-6 px-6 pt-4">
+        <Suspense fallback={<DashboardSkeleton />}>
+          <DashboardContent searchParams={searchParams} />
         </Suspense>
       </div>
-    </main>
+    </div>
   );
 }

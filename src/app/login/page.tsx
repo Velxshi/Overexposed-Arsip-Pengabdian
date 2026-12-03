@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { connection } from "next/server";
 import { DevLoginPanel } from "@/components/DevLoginPanel";
 import { getSession } from "@/lib/session";
 
@@ -11,6 +12,7 @@ export const metadata: Metadata = {
 };
 
 async function LoginContent() {
+  await connection();
   const currentSession = await getSession();
   const isDevEnabled = process.env.NODE_ENV !== "production";
 
@@ -60,6 +62,7 @@ export default function LoginPage() {
           <footer className="mt-6 border-t border-[var(--color-border-default)] pt-4 text-center">
             <Link
               href="/"
+              prefetch={false}
               className="inline-flex min-h-[44px] items-center justify-center rounded-[8px] px-3 text-[13px] font-semibold text-[var(--color-primary-strong)] hover:underline"
             >
               Kembali ke Beranda

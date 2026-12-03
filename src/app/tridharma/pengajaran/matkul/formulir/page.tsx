@@ -17,7 +17,7 @@ const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v
 async function Konten({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const sp = await searchParams;
   const session = await getSession();
-  if (!session) redirect("/sso/login");
+  if (!session) redirect("/login");
 
   // Hanya Kaprodi dan Staff Kaprodi yang mengelola mata kuliah (PRD 5.4).
   if (!getPengajaranPermissions(session).canManageMatkul) redirect("/akses-ditolak");

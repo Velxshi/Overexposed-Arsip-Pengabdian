@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { recordAuthLog } from "@/lib/auth-log";
 import { db } from "@/lib/db";
 import {
+  consumeSsoTxCookie,
   encryptRefreshToken,
   getRefreshCookieOptions,
   getSessionCookieOptions,
@@ -12,42 +13,52 @@ import {
   SSO_REFRESH_COOKIE,
   SSO_SESSION_COOKIE,
   SSO_TX_COOKIE,
+  SSO_TX_MAX_AGE,
   verifySsoAccessToken,
 } from "@/lib/sso";
 
 export async function GET(request: NextRequest) {
   const params = request.nextUrl.searchParams;
+  const txResult = consumeSsoTxCookie(
+    request.cookies.get(SSO_TX_COOKIE)?.value,
+    params.get("state"),
+  );
 
-  let tx: { state?: string; verifier?: string } = {};
-  try {
-    tx = JSON.parse(request.cookies.get(SSO_TX_COOKIE)?.value ?? "{}");
-  } catch {
+  // 1. Cegah CSRF & validasi transaksi PKCE
+  if (txResult.status === "corrupt") {
     await recordAuthLog({
       aksi: "login_gagal",
       detail: "Data cookie sesi login (sso_tx) rusak saat callback SSO.",
     });
-    return NextResponse.json({ message: "Data sesi login (sso_tx) rusak." }, { status: 400 });
+    const res = NextResponse.json(
+      { message: "Data sesi login (sso_tx) rusak." },
+      { status: 400 },
+    );
+    res.cookies.delete(SSO_TX_COOKIE);
+    return res;
   }
-
-  // 1. Cegah CSRF
-  if (!tx.state) {
+  if (txResult.status === "missing") {
     await recordAuthLog({
       aksi: "login_gagal",
       detail: "Cookie sso_tx tidak ditemukan saat callback SSO.",
     });
     return NextResponse.json(
       {
-        message: "Cookie sesi login (sso_tx) tidak ditemukan. Pastikan host saat membuka /sso/login sama dengan SSO_REDIRECT_URI.",
+        message:
+          "Cookie sesi login (sso_tx) tidak ditemukan. Pastikan host saat membuka /sso/login sama dengan SSO_REDIRECT_URI.",
       },
       { status: 400 },
     );
   }
-  if (tx.state !== params.get("state")) {
+  if (txResult.status === "mismatch") {
     await recordAuthLog({
       aksi: "login_gagal",
       detail: "Parameter state callback SSO tidak cocok.",
     });
-    return NextResponse.json({ message: "State tidak cocok." }, { status: 400 });
+    return NextResponse.json(
+      { message: "State tidak cocok." },
+      { status: 400 },
+    );
   }
 
   // 2. Error handling jika role tidak sesuai atau login dibatalkan di SSO
@@ -98,7 +109,7 @@ export async function GET(request: NextRequest) {
         client_secret: clientSecret,
         code,
         redirect_uri: redirectUri,
-        code_verifier: tx.verifier ?? "",
+        code_verifier: txResult.verifier,
       }),
     });
 
@@ -185,8 +196,11 @@ export async function GET(request: NextRequest) {
       expTime,
     );
 
-    // 8. Redirect ke halaman utama / dashboard sesuai role
-    const redirectPath = payload.role === "Staff_Kaprodi" || payload.role === "Admin" ? "/arsip" : "/tridharma";
+    // 8. Redirect ke halaman dashboard sesuai role
+    const redirectPath =
+      payload.role === "Staff_Kaprodi" || payload.role === "Admin"
+        ? "/arsip"
+        : "/tridharma";
     const response = NextResponse.redirect(new URL(redirectPath, request.url));
     response.headers.set("Cache-Control", "no-store");
 
@@ -197,7 +211,15 @@ export async function GET(request: NextRequest) {
       response.cookies.set(SSO_REFRESH_COOKIE, encryptedRefresh, getRefreshCookieOptions());
     }
 
-    response.cookies.delete(SSO_TX_COOKIE);
+    if (txResult.remainingCookie) {
+      response.cookies.set(
+        SSO_TX_COOKIE,
+        txResult.remainingCookie,
+        getSessionCookieOptions(SSO_TX_MAX_AGE),
+      );
+    } else {
+      response.cookies.delete(SSO_TX_COOKIE);
+    }
 
     return response;
   } catch (error) {

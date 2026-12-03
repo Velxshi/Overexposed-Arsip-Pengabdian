@@ -22,7 +22,7 @@ async function EditGuard({
 }) {
   const sp = await searchParams;
   const session = await getSession();
-  if (!session) redirect("/sso/login");
+  if (!session) redirect("/login");
 
   const idNum = Number.parseInt(first(sp.id) ?? "", 10);
   if (!Number.isFinite(idNum) || idNum <= 0) notFound();

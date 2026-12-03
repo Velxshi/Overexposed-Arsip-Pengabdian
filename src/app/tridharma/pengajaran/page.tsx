@@ -51,7 +51,7 @@ async function PengajaranContent({
 }) {
   const sp = await searchParams;
   const session = await getSession();
-  if (!session) redirect("/sso/login");
+  if (!session) redirect("/login");
 
   const basePerms = getPengajaranPermissions(session);
   // Mahasiswa dan Umum tidak punya akses sama sekali ke pengajaran (PRD 5.4).

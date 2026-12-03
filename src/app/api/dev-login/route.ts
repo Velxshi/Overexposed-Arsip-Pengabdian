@@ -6,7 +6,9 @@ import {
   getSessionCookieOptions,
   getSessionSecretKey,
   signLocalSession,
+  SSO_REFRESH_COOKIE,
   SSO_SESSION_COOKIE,
+  SSO_TX_COOKIE,
   type SsoRole,
 } from "@/lib/sso";
 
@@ -147,11 +149,15 @@ export async function GET(request: NextRequest) {
           })
         : NextResponse.redirect(new URL(redirectPath, request.url));
 
+    response.headers.set("Cache-Control", "no-store");
     response.cookies.set(
       SSO_SESSION_COOKIE,
       session,
       getSessionCookieOptions(60 * 60 * 2)
     );
+    // Bersihkan sso_refresh & sso_tx sisa sesi SSO sebelumnya agar tidak menimpa sesi dev-login saat kedaluwarsa.
+    response.cookies.delete(SSO_REFRESH_COOKIE);
+    response.cookies.delete(SSO_TX_COOKIE);
 
     return response;
   } catch (err) {

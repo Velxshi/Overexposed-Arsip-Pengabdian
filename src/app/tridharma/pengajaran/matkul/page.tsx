@@ -45,7 +45,7 @@ async function MatkulContent({
 }) {
   const sp = await searchParams;
   const session = await getSession();
-  if (!session) redirect("/sso/login");
+  if (!session) redirect("/login");
 
   const perms = getPengajaranPermissions(session);
   if (!perms.canViewPengajaran) redirect("/akses-ditolak");

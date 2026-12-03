@@ -19,7 +19,7 @@ export default function NotFoundPage() {
 
         <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
           <Link
-            href="/arsip/dashboard"
+            href="/arsip"
             className="inline-flex min-h-[44px] items-center justify-center rounded-[12px] bg-[var(--color-primary-strong)] px-5 py-2.5 text-[14px] font-semibold text-white transition-colors hover:bg-[var(--color-primary)]"
           >
             Ke Dashboard Arsip
@@ -28,7 +28,7 @@ export default function NotFoundPage() {
             href="/tridharma"
             className="inline-flex min-h-[44px] items-center justify-center rounded-[12px] border border-[var(--color-border-strong)] bg-white px-5 py-2.5 text-[14px] font-semibold text-[var(--color-text-primary)] transition-colors hover:bg-[var(--color-tint-neutral)]"
           >
-            Ke Halaman Tridharma
+            Ke Dashboard Tridharma
           </Link>
         </div>
       </div>

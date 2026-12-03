@@ -23,7 +23,7 @@ describe("halaman /tridharma/dosen", () => {
   });
 
   it("halaman tridarma lain tetap terbuka untuk semua, termasuk path yang mirip", () => {
-    for (const path of ["/tridharma", "/tridharma/publikasi", "/tridharma/dashboard", "/tridharma/dosenlain"]) {
+    for (const path of ["/tridharma", "/tridharma/publikasi", "/tridharma/buku", "/tridharma/dosenlain"]) {
       expect(keputusan(path, null), path).toBe("izin");
     }
   });

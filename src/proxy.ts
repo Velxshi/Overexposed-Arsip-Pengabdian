@@ -25,7 +25,15 @@ function isPrefetchRequest(request: NextRequest): boolean {
     request.headers.get("purpose") ??
     ""
   ).toLowerCase();
-  return purpose.includes("prefetch");
+  return (
+    purpose.includes("prefetch") ||
+    request.headers.get("next-router-prefetch") === "1" ||
+    request.headers.has("next-router-segment-prefetch")
+  );
+}
+
+function isRscRequest(request: NextRequest): boolean {
+  return request.headers.get("rsc") === "1";
 }
 
 function attachCookies(
@@ -143,8 +151,11 @@ export async function proxy(request: NextRequest) {
       if (isPrefetch) {
         return new NextResponse(null, { status: 401 });
       }
+      // Request RSC dari Next.js client router adalah fetch() internal, bukan navigasi dokumen penuh.
+      // Arahkan ke halaman internal /login agar tidak memicu mutasi sso_tx atau error CORS ke server SSO.
+      const loginTarget = isRscRequest(request) ? "/login" : "/sso/login";
       return attachCookies(
-        NextResponse.redirect(new URL("/sso/login", request.url)),
+        NextResponse.redirect(new URL(loginTarget, request.url)),
         null,
         shouldClearStaleCookies
       );

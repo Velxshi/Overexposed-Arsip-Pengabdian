@@ -18,7 +18,7 @@ const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v
 async function Konten({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const sp = await searchParams;
   const session = await getSession();
-  if (!session) redirect("/sso/login");
+  if (!session) redirect("/login");
 
   // Dosen dan Kaprodi boleh menambah/mengubah kelas milik sendiri. Staff Kaprodi hanya melihat.
   if (!getPengajaranPermissions(session).canManageOwnKelasBerkas) redirect("/akses-ditolak");

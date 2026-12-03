@@ -24,13 +24,13 @@ const ROLE_OPTIONS: Array<{
     role: "Kaprodi",
     label: "Kaprodi",
     permissionSummary:
-      "Tridarma: CRUD milik sendiri, ACC data lain. Arsip: view dan ACC.",
+      "Tridarma: CRUD milik sendiri & matkul. Arsip: view, kategori, log, & validasi.",
   },
   {
     role: "Staff_Kaprodi",
-    label: "Staff Kaprodi",
+    label: "Staff Kaprodi / Admin",
     permissionSummary:
-      "Tridarma: view saja. Arsip: CRUD arsip & kategori, lihat log.",
+      "Tridarma: kelola matkul & sinkron dosen. Arsip: CRUD arsip & kategori, lihat log.",
   },
   {
     role: "Mahasiswa",
@@ -53,7 +53,7 @@ export function DevLoginPanel({
   const [selectedRole, setSelectedRole] = useState<SsoRole>(
     currentSession?.role ?? "Dosen"
   );
-  const [destination, setDestination] = useState<string>("/login");
+  const [destination, setDestination] = useState<string>("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -65,27 +65,34 @@ export function DevLoginPanel({
     try {
       const params = new URLSearchParams({
         role: selectedRole,
-        next: destination,
         mode: "json",
       });
+      if (destination) {
+        params.set("next", destination);
+      }
       const res = await fetch(`/api/dev-login?${params.toString()}`, {
         method: "GET",
+        cache: "no-store",
         credentials: "same-origin",
       });
 
       const body = (await res.json().catch(() => null)) as {
+        message?: string;
         error?: string;
         redirectPath?: string;
       } | null;
 
       if (!res.ok) {
         setErrorMessage(
-          body?.error ?? "Gagal masuk menggunakan rute dev-login."
+          body?.message ??
+            body?.error ??
+            "Gagal masuk menggunakan rute dev-login."
         );
         return;
       }
 
-      const target = body?.redirectPath ?? destination;
+      const target = body?.redirectPath || destination || "/";
+      window.dispatchEvent(new Event("app:session-updated"));
       if (target === "/login") {
         router.refresh();
       } else {
@@ -221,14 +228,19 @@ export function DevLoginPanel({
                 onChange={(e) => setDestination(e.target.value)}
                 className="min-h-[44px] w-full rounded-[10px] border border-[var(--color-border-strong)] bg-white px-3 py-2 text-[13px] font-semibold text-[var(--color-text-ink)]"
               >
-                <option value="/login">
-                  Tetap di /login (lihat status sesi aktif)
+                <option value="">
+                  Otomatis sesuai peran (Dashboard Arsip / Tridharma)
                 </option>
                 <option value="/">Beranda (/)</option>
                 <option value="/tridharma">
-                  /tridharma (rute modul Tridarma)
+                  /tridharma (Dashboard Tridharma)
                 </option>
-                <option value="/arsip">/arsip (rute modul Arsip)</option>
+                <option value="/arsip">
+                  /arsip (Dashboard Arsip)
+                </option>
+                <option value="/login">
+                  Tetap di /login (lihat status sesi aktif)
+                </option>
               </select>
             </div>
 
