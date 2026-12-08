@@ -156,6 +156,12 @@ export function DevLoginPanel({
         <p className="text-center text-[12px] leading-[18px] text-[var(--color-text-muted)]">
           Autentikasi resmi Program Studi RPL UPI Kampus Cibiru.
         </p>
+        <a
+          href="/sso/logout"
+          className="inline-flex min-h-11 w-full items-center justify-center rounded-[12px] border border-[#6f7387] bg-[var(--color-bg-surface)] px-4 py-2 text-[13px] font-semibold text-[var(--color-text-primary)] transition-colors hover:bg-[var(--color-tint-neutral)]"
+        >
+          Keluar dari sesi SSO (Ganti akun)
+        </a>
       </section>
 
       {/* Form Dev Login (/api/dev-login) */}

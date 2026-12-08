@@ -40,6 +40,30 @@ enum PeranKegiatan {
   anggota
 }
 
+enum SumberPembiayaanDtps {
+  perguruan_tinggi_mandiri
+  lembaga_dalam_negeri
+  lembaga_luar_negeri
+}
+
+enum LuaranPublikasiDtps {
+  penelitian
+  pkm
+}
+
+enum JenisPublikasiDtps {
+  jurnal_tidak_terakreditasi
+  jurnal_nasional_terakreditasi
+  jurnal_internasional
+  jurnal_internasional_bereputasi
+  seminar_wilayah
+  seminar_nasional
+  seminar_internasional
+  media_massa_wilayah
+  media_massa_nasional
+  media_massa_internasional
+}
+
 enum Semester {
   Ganjil
   Genap
@@ -134,13 +158,16 @@ model Publikasi {
   jenis      String?    @db.VarChar(50)
   penerbit   String?    @db.VarChar(200)
   doi        String?    @db.VarChar(150)
-  akreditasi String?    @db.VarChar(50)
-  sumber     SumberData @default(sinta)
-  created_at DateTime   @default(now()) @db.Timestamptz(6)
-  updated_at DateTime   @default(now()) @updatedAt @db.Timestamptz(6)
+  akreditasi           String?              @db.VarChar(50)
+  luaran_dtps          LuaranPublikasiDtps?
+  jenis_publikasi_dtps JenisPublikasiDtps?
+  sumber               SumberData           @default(sinta)
+  created_at           DateTime             @default(now()) @db.Timestamptz(6)
+  updated_at           DateTime             @default(now()) @updatedAt @db.Timestamptz(6)
 
   publikasi_dosen PublikasiDosen[]
 
+  @@index([tahun])
   @@map("publikasi")
 }
 
@@ -168,9 +195,10 @@ model Kegiatan {
   judul        String
   tahun        Int?          @db.SmallInt
   skema        String?       @db.VarChar(255)
-  dana_nominal Decimal       @default(0) @db.Decimal(18, 2)
-  sumber_dana  String?       @db.VarChar(100)
-  sumber       SumberData    @default(sinta)
+  dana_nominal           Decimal               @default(0) @db.Decimal(18, 2)
+  sumber_dana            String?               @db.VarChar(100)
+  sumber_pembiayaan_dtps SumberPembiayaanDtps?
+  sumber                 SumberData            @default(sinta)
   created_at   DateTime      @default(now()) @db.Timestamptz(6)
   updated_at   DateTime      @default(now()) @updatedAt @db.Timestamptz(6)
 

@@ -54,6 +54,39 @@ export const PeranKegiatan = {
 export type PeranKegiatan = (typeof PeranKegiatan)[keyof typeof PeranKegiatan]
 
 
+export const SumberPembiayaanDtps = {
+  perguruan_tinggi_mandiri: 'perguruan_tinggi_mandiri',
+  lembaga_dalam_negeri: 'lembaga_dalam_negeri',
+  lembaga_luar_negeri: 'lembaga_luar_negeri'
+} as const
+
+export type SumberPembiayaanDtps = (typeof SumberPembiayaanDtps)[keyof typeof SumberPembiayaanDtps]
+
+
+export const LuaranPublikasiDtps = {
+  penelitian: 'penelitian',
+  pkm: 'pkm'
+} as const
+
+export type LuaranPublikasiDtps = (typeof LuaranPublikasiDtps)[keyof typeof LuaranPublikasiDtps]
+
+
+export const JenisPublikasiDtps = {
+  jurnal_tidak_terakreditasi: 'jurnal_tidak_terakreditasi',
+  jurnal_nasional_terakreditasi: 'jurnal_nasional_terakreditasi',
+  jurnal_internasional: 'jurnal_internasional',
+  jurnal_internasional_bereputasi: 'jurnal_internasional_bereputasi',
+  seminar_wilayah: 'seminar_wilayah',
+  seminar_nasional: 'seminar_nasional',
+  seminar_internasional: 'seminar_internasional',
+  media_massa_wilayah: 'media_massa_wilayah',
+  media_massa_nasional: 'media_massa_nasional',
+  media_massa_internasional: 'media_massa_internasional'
+} as const
+
+export type JenisPublikasiDtps = (typeof JenisPublikasiDtps)[keyof typeof JenisPublikasiDtps]
+
+
 export const Semester = {
   Ganjil: 'Ganjil',
   Genap: 'Genap'

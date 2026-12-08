@@ -47,6 +47,7 @@ export type KegiatanMinAggregateOutputType = {
   skema: string | null
   dana_nominal: runtime.Decimal | null
   sumber_dana: string | null
+  sumber_pembiayaan_dtps: $Enums.SumberPembiayaanDtps | null
   sumber: $Enums.SumberData | null
   created_at: Date | null
   updated_at: Date | null
@@ -61,6 +62,7 @@ export type KegiatanMaxAggregateOutputType = {
   skema: string | null
   dana_nominal: runtime.Decimal | null
   sumber_dana: string | null
+  sumber_pembiayaan_dtps: $Enums.SumberPembiayaanDtps | null
   sumber: $Enums.SumberData | null
   created_at: Date | null
   updated_at: Date | null
@@ -75,6 +77,7 @@ export type KegiatanCountAggregateOutputType = {
   skema: number
   dana_nominal: number
   sumber_dana: number
+  sumber_pembiayaan_dtps: number
   sumber: number
   created_at: number
   updated_at: number
@@ -103,6 +106,7 @@ export type KegiatanMinAggregateInputType = {
   skema?: true
   dana_nominal?: true
   sumber_dana?: true
+  sumber_pembiayaan_dtps?: true
   sumber?: true
   created_at?: true
   updated_at?: true
@@ -117,6 +121,7 @@ export type KegiatanMaxAggregateInputType = {
   skema?: true
   dana_nominal?: true
   sumber_dana?: true
+  sumber_pembiayaan_dtps?: true
   sumber?: true
   created_at?: true
   updated_at?: true
@@ -131,6 +136,7 @@ export type KegiatanCountAggregateInputType = {
   skema?: true
   dana_nominal?: true
   sumber_dana?: true
+  sumber_pembiayaan_dtps?: true
   sumber?: true
   created_at?: true
   updated_at?: true
@@ -232,6 +238,7 @@ export type KegiatanGroupByOutputType = {
   skema: string | null
   dana_nominal: runtime.Decimal
   sumber_dana: string | null
+  sumber_pembiayaan_dtps: $Enums.SumberPembiayaanDtps | null
   sumber: $Enums.SumberData
   created_at: Date
   updated_at: Date
@@ -269,6 +276,7 @@ export type KegiatanWhereInput = {
   skema?: Prisma.StringNullableFilter<"Kegiatan"> | string | null
   dana_nominal?: Prisma.DecimalFilter<"Kegiatan"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   sumber_dana?: Prisma.StringNullableFilter<"Kegiatan"> | string | null
+  sumber_pembiayaan_dtps?: Prisma.EnumSumberPembiayaanDtpsNullableFilter<"Kegiatan"> | $Enums.SumberPembiayaanDtps | null
   sumber?: Prisma.EnumSumberDataFilter<"Kegiatan"> | $Enums.SumberData
   created_at?: Prisma.DateTimeFilter<"Kegiatan"> | Date | string
   updated_at?: Prisma.DateTimeFilter<"Kegiatan"> | Date | string
@@ -284,6 +292,7 @@ export type KegiatanOrderByWithRelationInput = {
   skema?: Prisma.SortOrderInput | Prisma.SortOrder
   dana_nominal?: Prisma.SortOrder
   sumber_dana?: Prisma.SortOrderInput | Prisma.SortOrder
+  sumber_pembiayaan_dtps?: Prisma.SortOrderInput | Prisma.SortOrder
   sumber?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
@@ -302,6 +311,7 @@ export type KegiatanWhereUniqueInput = Prisma.AtLeast<{
   skema?: Prisma.StringNullableFilter<"Kegiatan"> | string | null
   dana_nominal?: Prisma.DecimalFilter<"Kegiatan"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   sumber_dana?: Prisma.StringNullableFilter<"Kegiatan"> | string | null
+  sumber_pembiayaan_dtps?: Prisma.EnumSumberPembiayaanDtpsNullableFilter<"Kegiatan"> | $Enums.SumberPembiayaanDtps | null
   sumber?: Prisma.EnumSumberDataFilter<"Kegiatan"> | $Enums.SumberData
   created_at?: Prisma.DateTimeFilter<"Kegiatan"> | Date | string
   updated_at?: Prisma.DateTimeFilter<"Kegiatan"> | Date | string
@@ -317,6 +327,7 @@ export type KegiatanOrderByWithAggregationInput = {
   skema?: Prisma.SortOrderInput | Prisma.SortOrder
   dana_nominal?: Prisma.SortOrder
   sumber_dana?: Prisma.SortOrderInput | Prisma.SortOrder
+  sumber_pembiayaan_dtps?: Prisma.SortOrderInput | Prisma.SortOrder
   sumber?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
@@ -339,6 +350,7 @@ export type KegiatanScalarWhereWithAggregatesInput = {
   skema?: Prisma.StringNullableWithAggregatesFilter<"Kegiatan"> | string | null
   dana_nominal?: Prisma.DecimalWithAggregatesFilter<"Kegiatan"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   sumber_dana?: Prisma.StringNullableWithAggregatesFilter<"Kegiatan"> | string | null
+  sumber_pembiayaan_dtps?: Prisma.EnumSumberPembiayaanDtpsNullableWithAggregatesFilter<"Kegiatan"> | $Enums.SumberPembiayaanDtps | null
   sumber?: Prisma.EnumSumberDataWithAggregatesFilter<"Kegiatan"> | $Enums.SumberData
   created_at?: Prisma.DateTimeWithAggregatesFilter<"Kegiatan"> | Date | string
   updated_at?: Prisma.DateTimeWithAggregatesFilter<"Kegiatan"> | Date | string
@@ -352,6 +364,7 @@ export type KegiatanCreateInput = {
   skema?: string | null
   dana_nominal?: runtime.Decimal | runtime.DecimalJsLike | number | string
   sumber_dana?: string | null
+  sumber_pembiayaan_dtps?: $Enums.SumberPembiayaanDtps | null
   sumber?: $Enums.SumberData
   created_at?: Date | string
   updated_at?: Date | string
@@ -367,6 +380,7 @@ export type KegiatanUncheckedCreateInput = {
   skema?: string | null
   dana_nominal?: runtime.Decimal | runtime.DecimalJsLike | number | string
   sumber_dana?: string | null
+  sumber_pembiayaan_dtps?: $Enums.SumberPembiayaanDtps | null
   sumber?: $Enums.SumberData
   created_at?: Date | string
   updated_at?: Date | string
@@ -381,6 +395,7 @@ export type KegiatanUpdateInput = {
   skema?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dana_nominal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   sumber_dana?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sumber_pembiayaan_dtps?: Prisma.NullableEnumSumberPembiayaanDtpsFieldUpdateOperationsInput | $Enums.SumberPembiayaanDtps | null
   sumber?: Prisma.EnumSumberDataFieldUpdateOperationsInput | $Enums.SumberData
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -396,6 +411,7 @@ export type KegiatanUncheckedUpdateInput = {
   skema?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dana_nominal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   sumber_dana?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sumber_pembiayaan_dtps?: Prisma.NullableEnumSumberPembiayaanDtpsFieldUpdateOperationsInput | $Enums.SumberPembiayaanDtps | null
   sumber?: Prisma.EnumSumberDataFieldUpdateOperationsInput | $Enums.SumberData
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -411,6 +427,7 @@ export type KegiatanCreateManyInput = {
   skema?: string | null
   dana_nominal?: runtime.Decimal | runtime.DecimalJsLike | number | string
   sumber_dana?: string | null
+  sumber_pembiayaan_dtps?: $Enums.SumberPembiayaanDtps | null
   sumber?: $Enums.SumberData
   created_at?: Date | string
   updated_at?: Date | string
@@ -424,6 +441,7 @@ export type KegiatanUpdateManyMutationInput = {
   skema?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dana_nominal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   sumber_dana?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sumber_pembiayaan_dtps?: Prisma.NullableEnumSumberPembiayaanDtpsFieldUpdateOperationsInput | $Enums.SumberPembiayaanDtps | null
   sumber?: Prisma.EnumSumberDataFieldUpdateOperationsInput | $Enums.SumberData
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -438,6 +456,7 @@ export type KegiatanUncheckedUpdateManyInput = {
   skema?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dana_nominal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   sumber_dana?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sumber_pembiayaan_dtps?: Prisma.NullableEnumSumberPembiayaanDtpsFieldUpdateOperationsInput | $Enums.SumberPembiayaanDtps | null
   sumber?: Prisma.EnumSumberDataFieldUpdateOperationsInput | $Enums.SumberData
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -452,6 +471,7 @@ export type KegiatanCountOrderByAggregateInput = {
   skema?: Prisma.SortOrder
   dana_nominal?: Prisma.SortOrder
   sumber_dana?: Prisma.SortOrder
+  sumber_pembiayaan_dtps?: Prisma.SortOrder
   sumber?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
@@ -472,6 +492,7 @@ export type KegiatanMaxOrderByAggregateInput = {
   skema?: Prisma.SortOrder
   dana_nominal?: Prisma.SortOrder
   sumber_dana?: Prisma.SortOrder
+  sumber_pembiayaan_dtps?: Prisma.SortOrder
   sumber?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
@@ -486,6 +507,7 @@ export type KegiatanMinOrderByAggregateInput = {
   skema?: Prisma.SortOrder
   dana_nominal?: Prisma.SortOrder
   sumber_dana?: Prisma.SortOrder
+  sumber_pembiayaan_dtps?: Prisma.SortOrder
   sumber?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
@@ -504,6 +526,10 @@ export type KegiatanScalarRelationFilter = {
 
 export type EnumJenisKegiatanFieldUpdateOperationsInput = {
   set?: $Enums.JenisKegiatan
+}
+
+export type NullableEnumSumberPembiayaanDtpsFieldUpdateOperationsInput = {
+  set?: $Enums.SumberPembiayaanDtps | null
 }
 
 export type KegiatanCreateNestedOneWithoutAnggotaInput = {
@@ -528,6 +554,7 @@ export type KegiatanCreateWithoutAnggotaInput = {
   skema?: string | null
   dana_nominal?: runtime.Decimal | runtime.DecimalJsLike | number | string
   sumber_dana?: string | null
+  sumber_pembiayaan_dtps?: $Enums.SumberPembiayaanDtps | null
   sumber?: $Enums.SumberData
   created_at?: Date | string
   updated_at?: Date | string
@@ -542,6 +569,7 @@ export type KegiatanUncheckedCreateWithoutAnggotaInput = {
   skema?: string | null
   dana_nominal?: runtime.Decimal | runtime.DecimalJsLike | number | string
   sumber_dana?: string | null
+  sumber_pembiayaan_dtps?: $Enums.SumberPembiayaanDtps | null
   sumber?: $Enums.SumberData
   created_at?: Date | string
   updated_at?: Date | string
@@ -571,6 +599,7 @@ export type KegiatanUpdateWithoutAnggotaInput = {
   skema?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dana_nominal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   sumber_dana?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sumber_pembiayaan_dtps?: Prisma.NullableEnumSumberPembiayaanDtpsFieldUpdateOperationsInput | $Enums.SumberPembiayaanDtps | null
   sumber?: Prisma.EnumSumberDataFieldUpdateOperationsInput | $Enums.SumberData
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -585,6 +614,7 @@ export type KegiatanUncheckedUpdateWithoutAnggotaInput = {
   skema?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dana_nominal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   sumber_dana?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sumber_pembiayaan_dtps?: Prisma.NullableEnumSumberPembiayaanDtpsFieldUpdateOperationsInput | $Enums.SumberPembiayaanDtps | null
   sumber?: Prisma.EnumSumberDataFieldUpdateOperationsInput | $Enums.SumberData
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -630,6 +660,7 @@ export type KegiatanSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   skema?: boolean
   dana_nominal?: boolean
   sumber_dana?: boolean
+  sumber_pembiayaan_dtps?: boolean
   sumber?: boolean
   created_at?: boolean
   updated_at?: boolean
@@ -646,6 +677,7 @@ export type KegiatanSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   skema?: boolean
   dana_nominal?: boolean
   sumber_dana?: boolean
+  sumber_pembiayaan_dtps?: boolean
   sumber?: boolean
   created_at?: boolean
   updated_at?: boolean
@@ -660,6 +692,7 @@ export type KegiatanSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   skema?: boolean
   dana_nominal?: boolean
   sumber_dana?: boolean
+  sumber_pembiayaan_dtps?: boolean
   sumber?: boolean
   created_at?: boolean
   updated_at?: boolean
@@ -674,12 +707,13 @@ export type KegiatanSelectScalar = {
   skema?: boolean
   dana_nominal?: boolean
   sumber_dana?: boolean
+  sumber_pembiayaan_dtps?: boolean
   sumber?: boolean
   created_at?: boolean
   updated_at?: boolean
 }
 
-export type KegiatanOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "kunci" | "jenis" | "judul" | "tahun" | "skema" | "dana_nominal" | "sumber_dana" | "sumber" | "created_at" | "updated_at", ExtArgs["result"]["kegiatan"]>
+export type KegiatanOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "kunci" | "jenis" | "judul" | "tahun" | "skema" | "dana_nominal" | "sumber_dana" | "sumber_pembiayaan_dtps" | "sumber" | "created_at" | "updated_at", ExtArgs["result"]["kegiatan"]>
 export type KegiatanInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   anggota?: boolean | Prisma.Kegiatan$anggotaArgs<ExtArgs>
   _count?: boolean | Prisma.KegiatanCountOutputTypeDefaultArgs<ExtArgs>
@@ -701,6 +735,7 @@ export type $KegiatanPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     skema: string | null
     dana_nominal: runtime.Decimal
     sumber_dana: string | null
+    sumber_pembiayaan_dtps: $Enums.SumberPembiayaanDtps | null
     sumber: $Enums.SumberData
     created_at: Date
     updated_at: Date
@@ -1136,6 +1171,7 @@ export interface KegiatanFieldRefs {
   readonly skema: Prisma.FieldRef<"Kegiatan", 'String'>
   readonly dana_nominal: Prisma.FieldRef<"Kegiatan", 'Decimal'>
   readonly sumber_dana: Prisma.FieldRef<"Kegiatan", 'String'>
+  readonly sumber_pembiayaan_dtps: Prisma.FieldRef<"Kegiatan", 'SumberPembiayaanDtps'>
   readonly sumber: Prisma.FieldRef<"Kegiatan", 'SumberData'>
   readonly created_at: Prisma.FieldRef<"Kegiatan", 'DateTime'>
   readonly updated_at: Prisma.FieldRef<"Kegiatan", 'DateTime'>

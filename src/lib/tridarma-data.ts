@@ -136,7 +136,7 @@ const PUBLIKASI_INCLUDE = {
 type BarisPublikasi = Prisma.PublikasiGetPayload<{ include: typeof PUBLIKASI_INCLUDE }>;
 
 function bentukPublikasi(p: BarisPublikasi, session: Sesi, denganTautan: boolean) {
-  const { publikasi_dosen, ...isi } = tanpaKolom(p, "judul_hash");
+  const { publikasi_dosen, ...isi } = tanpaKolom(p, "judul_hash", "luaran_dtps", "jenis_publikasi_dtps");
   const item = {
     ...isi,
     dosen: dosenUnik(publikasi_dosen),
@@ -197,7 +197,7 @@ type BarisKegiatan = Prisma.KegiatanGetPayload<{ include: typeof KEGIATAN_INCLUD
 
 // Kegiatan tidak punya status (PRD 5.3), dan kolom `kunci` hanya untuk anti-dobel.
 function bentukKegiatan(k: BarisKegiatan, session: Sesi) {
-  const { anggota, dana_nominal, ...isi } = tanpaKolom(k, "kunci");
+  const { anggota, dana_nominal, ...isi } = tanpaKolom(k, "kunci", "sumber_pembiayaan_dtps");
   return {
     ...isi,
     dana_nominal: Number(dana_nominal),

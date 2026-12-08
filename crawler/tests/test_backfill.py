@@ -6,6 +6,8 @@ import sys
 import unittest
 from contextlib import contextmanager
 
+os.environ.setdefault("DATABASE_URL", "postgresql://tes")
+os.environ.setdefault("INTERNAL_KEY", "tes")
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "app"))
 
 import loader  # noqa: E402

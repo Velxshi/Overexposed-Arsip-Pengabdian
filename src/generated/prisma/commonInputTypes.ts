@@ -273,11 +273,45 @@ export type BoolWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedBoolFilter<$PrismaModel>
 }
 
+export type EnumLuaranPublikasiDtpsNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.LuaranPublikasiDtps | Prisma.EnumLuaranPublikasiDtpsFieldRefInput<$PrismaModel> | null
+  in?: $Enums.LuaranPublikasiDtps[] | Prisma.ListEnumLuaranPublikasiDtpsFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.LuaranPublikasiDtps[] | Prisma.ListEnumLuaranPublikasiDtpsFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumLuaranPublikasiDtpsNullableFilter<$PrismaModel> | $Enums.LuaranPublikasiDtps | null
+}
+
+export type EnumJenisPublikasiDtpsNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.JenisPublikasiDtps | Prisma.EnumJenisPublikasiDtpsFieldRefInput<$PrismaModel> | null
+  in?: $Enums.JenisPublikasiDtps[] | Prisma.ListEnumJenisPublikasiDtpsFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.JenisPublikasiDtps[] | Prisma.ListEnumJenisPublikasiDtpsFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumJenisPublikasiDtpsNullableFilter<$PrismaModel> | $Enums.JenisPublikasiDtps | null
+}
+
 export type EnumSumberDataFilter<$PrismaModel = never> = {
   equals?: $Enums.SumberData | Prisma.EnumSumberDataFieldRefInput<$PrismaModel>
   in?: $Enums.SumberData[] | Prisma.ListEnumSumberDataFieldRefInput<$PrismaModel>
   notIn?: $Enums.SumberData[] | Prisma.ListEnumSumberDataFieldRefInput<$PrismaModel>
   not?: Prisma.NestedEnumSumberDataFilter<$PrismaModel> | $Enums.SumberData
+}
+
+export type EnumLuaranPublikasiDtpsNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.LuaranPublikasiDtps | Prisma.EnumLuaranPublikasiDtpsFieldRefInput<$PrismaModel> | null
+  in?: $Enums.LuaranPublikasiDtps[] | Prisma.ListEnumLuaranPublikasiDtpsFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.LuaranPublikasiDtps[] | Prisma.ListEnumLuaranPublikasiDtpsFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumLuaranPublikasiDtpsNullableWithAggregatesFilter<$PrismaModel> | $Enums.LuaranPublikasiDtps | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumLuaranPublikasiDtpsNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumLuaranPublikasiDtpsNullableFilter<$PrismaModel>
+}
+
+export type EnumJenisPublikasiDtpsNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.JenisPublikasiDtps | Prisma.EnumJenisPublikasiDtpsFieldRefInput<$PrismaModel> | null
+  in?: $Enums.JenisPublikasiDtps[] | Prisma.ListEnumJenisPublikasiDtpsFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.JenisPublikasiDtps[] | Prisma.ListEnumJenisPublikasiDtpsFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumJenisPublikasiDtpsNullableWithAggregatesFilter<$PrismaModel> | $Enums.JenisPublikasiDtps | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumJenisPublikasiDtpsNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumJenisPublikasiDtpsNullableFilter<$PrismaModel>
 }
 
 export type EnumSumberDataWithAggregatesFilter<$PrismaModel = never> = {
@@ -314,6 +348,13 @@ export type EnumJenisKegiatanFilter<$PrismaModel = never> = {
   not?: Prisma.NestedEnumJenisKegiatanFilter<$PrismaModel> | $Enums.JenisKegiatan
 }
 
+export type EnumSumberPembiayaanDtpsNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.SumberPembiayaanDtps | Prisma.EnumSumberPembiayaanDtpsFieldRefInput<$PrismaModel> | null
+  in?: $Enums.SumberPembiayaanDtps[] | Prisma.ListEnumSumberPembiayaanDtpsFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.SumberPembiayaanDtps[] | Prisma.ListEnumSumberPembiayaanDtpsFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumSumberPembiayaanDtpsNullableFilter<$PrismaModel> | $Enums.SumberPembiayaanDtps | null
+}
+
 export type EnumJenisKegiatanWithAggregatesFilter<$PrismaModel = never> = {
   equals?: $Enums.JenisKegiatan | Prisma.EnumJenisKegiatanFieldRefInput<$PrismaModel>
   in?: $Enums.JenisKegiatan[] | Prisma.ListEnumJenisKegiatanFieldRefInput<$PrismaModel>
@@ -322,6 +363,16 @@ export type EnumJenisKegiatanWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumJenisKegiatanFilter<$PrismaModel>
   _max?: Prisma.NestedEnumJenisKegiatanFilter<$PrismaModel>
+}
+
+export type EnumSumberPembiayaanDtpsNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.SumberPembiayaanDtps | Prisma.EnumSumberPembiayaanDtpsFieldRefInput<$PrismaModel> | null
+  in?: $Enums.SumberPembiayaanDtps[] | Prisma.ListEnumSumberPembiayaanDtpsFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.SumberPembiayaanDtps[] | Prisma.ListEnumSumberPembiayaanDtpsFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumSumberPembiayaanDtpsNullableWithAggregatesFilter<$PrismaModel> | $Enums.SumberPembiayaanDtps | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumSumberPembiayaanDtpsNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumSumberPembiayaanDtpsNullableFilter<$PrismaModel>
 }
 
 export type EnumPeranKegiatanFilter<$PrismaModel = never> = {
@@ -689,11 +740,45 @@ export type NestedBoolWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedBoolFilter<$PrismaModel>
 }
 
+export type NestedEnumLuaranPublikasiDtpsNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.LuaranPublikasiDtps | Prisma.EnumLuaranPublikasiDtpsFieldRefInput<$PrismaModel> | null
+  in?: $Enums.LuaranPublikasiDtps[] | Prisma.ListEnumLuaranPublikasiDtpsFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.LuaranPublikasiDtps[] | Prisma.ListEnumLuaranPublikasiDtpsFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumLuaranPublikasiDtpsNullableFilter<$PrismaModel> | $Enums.LuaranPublikasiDtps | null
+}
+
+export type NestedEnumJenisPublikasiDtpsNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.JenisPublikasiDtps | Prisma.EnumJenisPublikasiDtpsFieldRefInput<$PrismaModel> | null
+  in?: $Enums.JenisPublikasiDtps[] | Prisma.ListEnumJenisPublikasiDtpsFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.JenisPublikasiDtps[] | Prisma.ListEnumJenisPublikasiDtpsFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumJenisPublikasiDtpsNullableFilter<$PrismaModel> | $Enums.JenisPublikasiDtps | null
+}
+
 export type NestedEnumSumberDataFilter<$PrismaModel = never> = {
   equals?: $Enums.SumberData | Prisma.EnumSumberDataFieldRefInput<$PrismaModel>
   in?: $Enums.SumberData[] | Prisma.ListEnumSumberDataFieldRefInput<$PrismaModel>
   notIn?: $Enums.SumberData[] | Prisma.ListEnumSumberDataFieldRefInput<$PrismaModel>
   not?: Prisma.NestedEnumSumberDataFilter<$PrismaModel> | $Enums.SumberData
+}
+
+export type NestedEnumLuaranPublikasiDtpsNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.LuaranPublikasiDtps | Prisma.EnumLuaranPublikasiDtpsFieldRefInput<$PrismaModel> | null
+  in?: $Enums.LuaranPublikasiDtps[] | Prisma.ListEnumLuaranPublikasiDtpsFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.LuaranPublikasiDtps[] | Prisma.ListEnumLuaranPublikasiDtpsFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumLuaranPublikasiDtpsNullableWithAggregatesFilter<$PrismaModel> | $Enums.LuaranPublikasiDtps | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumLuaranPublikasiDtpsNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumLuaranPublikasiDtpsNullableFilter<$PrismaModel>
+}
+
+export type NestedEnumJenisPublikasiDtpsNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.JenisPublikasiDtps | Prisma.EnumJenisPublikasiDtpsFieldRefInput<$PrismaModel> | null
+  in?: $Enums.JenisPublikasiDtps[] | Prisma.ListEnumJenisPublikasiDtpsFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.JenisPublikasiDtps[] | Prisma.ListEnumJenisPublikasiDtpsFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumJenisPublikasiDtpsNullableWithAggregatesFilter<$PrismaModel> | $Enums.JenisPublikasiDtps | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumJenisPublikasiDtpsNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumJenisPublikasiDtpsNullableFilter<$PrismaModel>
 }
 
 export type NestedEnumSumberDataWithAggregatesFilter<$PrismaModel = never> = {
@@ -730,6 +815,13 @@ export type NestedEnumJenisKegiatanFilter<$PrismaModel = never> = {
   not?: Prisma.NestedEnumJenisKegiatanFilter<$PrismaModel> | $Enums.JenisKegiatan
 }
 
+export type NestedEnumSumberPembiayaanDtpsNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.SumberPembiayaanDtps | Prisma.EnumSumberPembiayaanDtpsFieldRefInput<$PrismaModel> | null
+  in?: $Enums.SumberPembiayaanDtps[] | Prisma.ListEnumSumberPembiayaanDtpsFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.SumberPembiayaanDtps[] | Prisma.ListEnumSumberPembiayaanDtpsFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumSumberPembiayaanDtpsNullableFilter<$PrismaModel> | $Enums.SumberPembiayaanDtps | null
+}
+
 export type NestedEnumJenisKegiatanWithAggregatesFilter<$PrismaModel = never> = {
   equals?: $Enums.JenisKegiatan | Prisma.EnumJenisKegiatanFieldRefInput<$PrismaModel>
   in?: $Enums.JenisKegiatan[] | Prisma.ListEnumJenisKegiatanFieldRefInput<$PrismaModel>
@@ -738,6 +830,16 @@ export type NestedEnumJenisKegiatanWithAggregatesFilter<$PrismaModel = never> = 
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumJenisKegiatanFilter<$PrismaModel>
   _max?: Prisma.NestedEnumJenisKegiatanFilter<$PrismaModel>
+}
+
+export type NestedEnumSumberPembiayaanDtpsNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.SumberPembiayaanDtps | Prisma.EnumSumberPembiayaanDtpsFieldRefInput<$PrismaModel> | null
+  in?: $Enums.SumberPembiayaanDtps[] | Prisma.ListEnumSumberPembiayaanDtpsFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.SumberPembiayaanDtps[] | Prisma.ListEnumSumberPembiayaanDtpsFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumSumberPembiayaanDtpsNullableWithAggregatesFilter<$PrismaModel> | $Enums.SumberPembiayaanDtps | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumSumberPembiayaanDtpsNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumSumberPembiayaanDtpsNullableFilter<$PrismaModel>
 }
 
 export type NestedEnumPeranKegiatanFilter<$PrismaModel = never> = {

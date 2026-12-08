@@ -14,9 +14,11 @@ import {
   apiGetDaftarDosen,
   apiGetOpsi,
   apiGetProfilDosen,
+  hitungGrafikPerTahun,
   type ApiBukuItem,
 } from "@/lib/tridarma-api-client";
 import DataTable, { type DataTableColumn } from "@/components/Arsip/DataTable";
+import TridharmaTrendChart from "@/components/Tridharma/TridharmaTrendChart";
 import DaftarDosen, { pilihanDosen } from "@/components/Tridharma/DaftarDosen";
 import HapusTridharmaButton from "@/components/Tridharma/HapusTridharmaButton";
 import { PageSizeSelect } from "@/components/Tridharma/PageSizeSelect";
@@ -25,6 +27,7 @@ import {
   firstParam,
   hasActiveTridharmaFilter,
   toPositiveInt,
+  tridharmaCardClass,
   TridharmaFilterBar,
   TridharmaPageHeader,
   TridharmaRowActions,
@@ -172,7 +175,7 @@ async function BukuContent({
         : apiGetBukuList({
             dosen_id: perluPilih ? undefined : dosenId,
             page: 1,
-            pageSize: 1,
+            pageSize: 50,
           }),
       apiGetOpsi({
         untuk: "buku",
@@ -189,6 +192,7 @@ async function BukuContent({
   const rows = listRes?.items ?? [];
   const total = listRes?.pagination.total ?? 0;
   const totalScope = scopeRes?.pagination.total ?? total;
+  const grafik = hitungGrafikPerTahun(scopeRes?.items ?? []);
 
   const effPageSize = perluPilih ? DEFAULT_PAGE_SIZE : pageSize;
   const totalPages = Math.max(1, Math.ceil(total / effPageSize));
@@ -230,6 +234,13 @@ async function BukuContent({
 
       {perluPilih ? (
         <>
+          <section className={cn(tridharmaCardClass, "p-4")}>
+            <h2 className="mb-2 text-center text-sm font-semibold text-[var(--color-text-secondary)]">
+              Jumlah buku per tahun (seluruh dosen)
+            </h2>
+            <TridharmaTrendChart data={grafik} label="buku" />
+          </section>
+
           <DaftarDosen
             dosen={daftarDosen}
             idSaya={session?.dosen_id}
@@ -270,6 +281,13 @@ async function BukuContent({
         />
       ) : (
         <>
+          <section className={cn(tridharmaCardClass, "p-4")}>
+            <h2 className="mb-2 text-center text-sm font-semibold text-[var(--color-text-secondary)]">
+              Jumlah buku per tahun
+            </h2>
+            <TridharmaTrendChart data={grafik} label="buku" />
+          </section>
+
           <DaftarDosen
             dosen={daftarDosen}
             idSaya={session?.dosen_id}
@@ -380,6 +398,7 @@ function BukuSkeleton() {
   return (
     <>
       <div className="h-[100px] animate-pulse rounded-xl bg-[var(--color-bg-surface)]" />
+      <div className="h-[240px] animate-pulse rounded-xl bg-[var(--color-bg-surface)]" />
       <div className="h-[100px] animate-pulse rounded-xl bg-[var(--color-bg-surface)]" />
       <div className="h-[400px] animate-pulse rounded-xl bg-[var(--color-bg-surface)]" />
     </>

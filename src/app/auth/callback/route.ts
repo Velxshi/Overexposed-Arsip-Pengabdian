@@ -69,7 +69,20 @@ export async function GET(request: NextRequest) {
       aksi: "login_gagal",
       detail: `SSO menolak callback (${ssoCallbackError}): ${errorDescription}`,
     });
-    return NextResponse.json({ message: errorDescription }, { status: 403 });
+    const deniedUrl = new URL("/akses-ditolak", request.url);
+    deniedUrl.searchParams.set("sumber", "sso");
+    const response = NextResponse.redirect(deniedUrl);
+    response.headers.set("Cache-Control", "no-store");
+    if (txResult.remainingCookie) {
+      response.cookies.set(
+        SSO_TX_COOKIE,
+        txResult.remainingCookie,
+        getSessionCookieOptions(SSO_TX_MAX_AGE),
+      );
+    } else {
+      response.cookies.delete(SSO_TX_COOKIE);
+    }
+    return response;
   }
 
   const { ssoUrl, clientId, clientSecret, redirectUri } = getSsoConfig();

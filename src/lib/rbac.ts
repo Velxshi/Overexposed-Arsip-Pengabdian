@@ -116,6 +116,29 @@ export function evaluateRouteRbac(pathname: string, method: string, session: Loc
     return { allowed: false, reason: "forbidden", role };
   }
 
+  // Rekap & pengkategorian DTPS: lihat oleh Dosen, Kaprodi, dan Staff Kaprodi; tulis oleh Kaprodi dan Staff Kaprodi.
+  // Mahasiswa & Umum ditolak.
+  const isDtps =
+    matchesPrefix(pathname, "/api/tridarma/dtps") ||
+    matchesPrefix(pathname, "/api/tridharma/dtps") ||
+    matchesPrefix(pathname, "/tridharma/dtps");
+
+  if (isDtps) {
+    if (!isAuthenticated) {
+      return { allowed: false, reason: "unauthenticated", role };
+    }
+    if (role === "Mahasiswa" || role === "Umum") {
+      return { allowed: false, reason: "forbidden", role };
+    }
+    if (isWriteIntent) {
+      if (role === "Kaprodi" || isStaffKaprodiRole(role)) {
+        return { allowed: true, role };
+      }
+      return { allowed: false, reason: "forbidden", role };
+    }
+    return { allowed: true, role };
+  }
+
   // 1b. Modul 7: halaman /tridharma dan API /api/tridarma (PRD 5.6, 5.9). Tidak ada ACC/validasi di modul 7.
   const isTridharma =
     matchesPrefix(pathname, "/tridharma") || matchesPrefix(pathname, "/api/tridharma") || matchesPrefix(pathname, "/api/tridarma");
@@ -320,6 +343,29 @@ export function getPengajaranPermissions(
 }
 
 /**
+ * Helper izin khusus Rekap & Pengkategorian DTPS Modul 7.
+ * - Lihat: Dosen, Kaprodi, Staff Kaprodi (dan alias Admin). Mahasiswa & Umum ditolak.
+ * - Kelola kategori DTPS: Kaprodi dan Staff Kaprodi (lintas seluruh dosen, tidak mensyaratkan dosen_id).
+ */
+export function getDtpsPermissions(session: LocalSessionPayload | null) {
+  const isAuthenticated = session !== null;
+  const role: AppRole = isAuthenticated ? normalizeRole(session.role) : "Umum";
+
+  const canViewDtps =
+    isAuthenticated &&
+    (role === "Dosen" || role === "Kaprodi" || isStaffKaprodiRole(role));
+  const canManageDtps =
+    isAuthenticated && (role === "Kaprodi" || isStaffKaprodiRole(role));
+
+  return {
+    role,
+    isAuthenticated,
+    canViewDtps,
+    canManageDtps,
+  };
+}
+
+/**
  * Helper izin menjalankan crawling (PRD 8.1).
  * `canSyncSelf`: Dosen, Kaprodi, Staff Kaprodi. Syarat sudah mengisi sinta_id dicek di handler lewat baris dosen.
  * `canSyncAny`: hanya Staff Kaprodi, untuk satu dosen (pilih) dan semua dosen.
@@ -357,6 +403,9 @@ export function getArsipPermissions(session: LocalSessionPayload | null) {
     canViewDaftarDosen: staffKaprodi || kaprodi,
     // Menu dan halaman /tridharma/pengajaran (PRD 5.4): Dosen, Kaprodi, Staff Kaprodi. Mahasiswa dan Umum tidak.
     canViewPengajaran: isAuthenticated && (role === "Dosen" || kaprodi || staffKaprodi),
+    // Menu dan halaman /tridharma/dtps: Dosen, Kaprodi, Staff Kaprodi.
+    canViewDtps: isAuthenticated && (role === "Dosen" || kaprodi || staffKaprodi),
+    canManageDtps: staffKaprodi || kaprodi,
     canManageArsip: staffKaprodi,
     canManageKategori: staffKaprodi,
     canValidate: kaprodi,

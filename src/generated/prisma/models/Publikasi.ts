@@ -52,6 +52,8 @@ export type PublikasiMinAggregateOutputType = {
   penerbit: string | null
   doi: string | null
   akreditasi: string | null
+  luaran_dtps: $Enums.LuaranPublikasiDtps | null
+  jenis_publikasi_dtps: $Enums.JenisPublikasiDtps | null
   sumber: $Enums.SumberData | null
   created_at: Date | null
   updated_at: Date | null
@@ -71,6 +73,8 @@ export type PublikasiMaxAggregateOutputType = {
   penerbit: string | null
   doi: string | null
   akreditasi: string | null
+  luaran_dtps: $Enums.LuaranPublikasiDtps | null
+  jenis_publikasi_dtps: $Enums.JenisPublikasiDtps | null
   sumber: $Enums.SumberData | null
   created_at: Date | null
   updated_at: Date | null
@@ -90,6 +94,8 @@ export type PublikasiCountAggregateOutputType = {
   penerbit: number
   doi: number
   akreditasi: number
+  luaran_dtps: number
+  jenis_publikasi_dtps: number
   sumber: number
   created_at: number
   updated_at: number
@@ -123,6 +129,8 @@ export type PublikasiMinAggregateInputType = {
   penerbit?: true
   doi?: true
   akreditasi?: true
+  luaran_dtps?: true
+  jenis_publikasi_dtps?: true
   sumber?: true
   created_at?: true
   updated_at?: true
@@ -142,6 +150,8 @@ export type PublikasiMaxAggregateInputType = {
   penerbit?: true
   doi?: true
   akreditasi?: true
+  luaran_dtps?: true
+  jenis_publikasi_dtps?: true
   sumber?: true
   created_at?: true
   updated_at?: true
@@ -161,6 +171,8 @@ export type PublikasiCountAggregateInputType = {
   penerbit?: true
   doi?: true
   akreditasi?: true
+  luaran_dtps?: true
+  jenis_publikasi_dtps?: true
   sumber?: true
   created_at?: true
   updated_at?: true
@@ -267,6 +279,8 @@ export type PublikasiGroupByOutputType = {
   penerbit: string | null
   doi: string | null
   akreditasi: string | null
+  luaran_dtps: $Enums.LuaranPublikasiDtps | null
+  jenis_publikasi_dtps: $Enums.JenisPublikasiDtps | null
   sumber: $Enums.SumberData
   created_at: Date
   updated_at: Date
@@ -309,6 +323,8 @@ export type PublikasiWhereInput = {
   penerbit?: Prisma.StringNullableFilter<"Publikasi"> | string | null
   doi?: Prisma.StringNullableFilter<"Publikasi"> | string | null
   akreditasi?: Prisma.StringNullableFilter<"Publikasi"> | string | null
+  luaran_dtps?: Prisma.EnumLuaranPublikasiDtpsNullableFilter<"Publikasi"> | $Enums.LuaranPublikasiDtps | null
+  jenis_publikasi_dtps?: Prisma.EnumJenisPublikasiDtpsNullableFilter<"Publikasi"> | $Enums.JenisPublikasiDtps | null
   sumber?: Prisma.EnumSumberDataFilter<"Publikasi"> | $Enums.SumberData
   created_at?: Prisma.DateTimeFilter<"Publikasi"> | Date | string
   updated_at?: Prisma.DateTimeFilter<"Publikasi"> | Date | string
@@ -329,6 +345,8 @@ export type PublikasiOrderByWithRelationInput = {
   penerbit?: Prisma.SortOrderInput | Prisma.SortOrder
   doi?: Prisma.SortOrderInput | Prisma.SortOrder
   akreditasi?: Prisma.SortOrderInput | Prisma.SortOrder
+  luaran_dtps?: Prisma.SortOrderInput | Prisma.SortOrder
+  jenis_publikasi_dtps?: Prisma.SortOrderInput | Prisma.SortOrder
   sumber?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
@@ -352,6 +370,8 @@ export type PublikasiWhereUniqueInput = Prisma.AtLeast<{
   penerbit?: Prisma.StringNullableFilter<"Publikasi"> | string | null
   doi?: Prisma.StringNullableFilter<"Publikasi"> | string | null
   akreditasi?: Prisma.StringNullableFilter<"Publikasi"> | string | null
+  luaran_dtps?: Prisma.EnumLuaranPublikasiDtpsNullableFilter<"Publikasi"> | $Enums.LuaranPublikasiDtps | null
+  jenis_publikasi_dtps?: Prisma.EnumJenisPublikasiDtpsNullableFilter<"Publikasi"> | $Enums.JenisPublikasiDtps | null
   sumber?: Prisma.EnumSumberDataFilter<"Publikasi"> | $Enums.SumberData
   created_at?: Prisma.DateTimeFilter<"Publikasi"> | Date | string
   updated_at?: Prisma.DateTimeFilter<"Publikasi"> | Date | string
@@ -372,6 +392,8 @@ export type PublikasiOrderByWithAggregationInput = {
   penerbit?: Prisma.SortOrderInput | Prisma.SortOrder
   doi?: Prisma.SortOrderInput | Prisma.SortOrder
   akreditasi?: Prisma.SortOrderInput | Prisma.SortOrder
+  luaran_dtps?: Prisma.SortOrderInput | Prisma.SortOrder
+  jenis_publikasi_dtps?: Prisma.SortOrderInput | Prisma.SortOrder
   sumber?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
@@ -399,6 +421,8 @@ export type PublikasiScalarWhereWithAggregatesInput = {
   penerbit?: Prisma.StringNullableWithAggregatesFilter<"Publikasi"> | string | null
   doi?: Prisma.StringNullableWithAggregatesFilter<"Publikasi"> | string | null
   akreditasi?: Prisma.StringNullableWithAggregatesFilter<"Publikasi"> | string | null
+  luaran_dtps?: Prisma.EnumLuaranPublikasiDtpsNullableWithAggregatesFilter<"Publikasi"> | $Enums.LuaranPublikasiDtps | null
+  jenis_publikasi_dtps?: Prisma.EnumJenisPublikasiDtpsNullableWithAggregatesFilter<"Publikasi"> | $Enums.JenisPublikasiDtps | null
   sumber?: Prisma.EnumSumberDataWithAggregatesFilter<"Publikasi"> | $Enums.SumberData
   created_at?: Prisma.DateTimeWithAggregatesFilter<"Publikasi"> | Date | string
   updated_at?: Prisma.DateTimeWithAggregatesFilter<"Publikasi"> | Date | string
@@ -417,6 +441,8 @@ export type PublikasiCreateInput = {
   penerbit?: string | null
   doi?: string | null
   akreditasi?: string | null
+  luaran_dtps?: $Enums.LuaranPublikasiDtps | null
+  jenis_publikasi_dtps?: $Enums.JenisPublikasiDtps | null
   sumber?: $Enums.SumberData
   created_at?: Date | string
   updated_at?: Date | string
@@ -437,6 +463,8 @@ export type PublikasiUncheckedCreateInput = {
   penerbit?: string | null
   doi?: string | null
   akreditasi?: string | null
+  luaran_dtps?: $Enums.LuaranPublikasiDtps | null
+  jenis_publikasi_dtps?: $Enums.JenisPublikasiDtps | null
   sumber?: $Enums.SumberData
   created_at?: Date | string
   updated_at?: Date | string
@@ -456,6 +484,8 @@ export type PublikasiUpdateInput = {
   penerbit?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   doi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   akreditasi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  luaran_dtps?: Prisma.NullableEnumLuaranPublikasiDtpsFieldUpdateOperationsInput | $Enums.LuaranPublikasiDtps | null
+  jenis_publikasi_dtps?: Prisma.NullableEnumJenisPublikasiDtpsFieldUpdateOperationsInput | $Enums.JenisPublikasiDtps | null
   sumber?: Prisma.EnumSumberDataFieldUpdateOperationsInput | $Enums.SumberData
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -476,6 +506,8 @@ export type PublikasiUncheckedUpdateInput = {
   penerbit?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   doi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   akreditasi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  luaran_dtps?: Prisma.NullableEnumLuaranPublikasiDtpsFieldUpdateOperationsInput | $Enums.LuaranPublikasiDtps | null
+  jenis_publikasi_dtps?: Prisma.NullableEnumJenisPublikasiDtpsFieldUpdateOperationsInput | $Enums.JenisPublikasiDtps | null
   sumber?: Prisma.EnumSumberDataFieldUpdateOperationsInput | $Enums.SumberData
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -496,6 +528,8 @@ export type PublikasiCreateManyInput = {
   penerbit?: string | null
   doi?: string | null
   akreditasi?: string | null
+  luaran_dtps?: $Enums.LuaranPublikasiDtps | null
+  jenis_publikasi_dtps?: $Enums.JenisPublikasiDtps | null
   sumber?: $Enums.SumberData
   created_at?: Date | string
   updated_at?: Date | string
@@ -514,6 +548,8 @@ export type PublikasiUpdateManyMutationInput = {
   penerbit?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   doi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   akreditasi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  luaran_dtps?: Prisma.NullableEnumLuaranPublikasiDtpsFieldUpdateOperationsInput | $Enums.LuaranPublikasiDtps | null
+  jenis_publikasi_dtps?: Prisma.NullableEnumJenisPublikasiDtpsFieldUpdateOperationsInput | $Enums.JenisPublikasiDtps | null
   sumber?: Prisma.EnumSumberDataFieldUpdateOperationsInput | $Enums.SumberData
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -533,6 +569,8 @@ export type PublikasiUncheckedUpdateManyInput = {
   penerbit?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   doi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   akreditasi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  luaran_dtps?: Prisma.NullableEnumLuaranPublikasiDtpsFieldUpdateOperationsInput | $Enums.LuaranPublikasiDtps | null
+  jenis_publikasi_dtps?: Prisma.NullableEnumJenisPublikasiDtpsFieldUpdateOperationsInput | $Enums.JenisPublikasiDtps | null
   sumber?: Prisma.EnumSumberDataFieldUpdateOperationsInput | $Enums.SumberData
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -552,6 +590,8 @@ export type PublikasiCountOrderByAggregateInput = {
   penerbit?: Prisma.SortOrder
   doi?: Prisma.SortOrder
   akreditasi?: Prisma.SortOrder
+  luaran_dtps?: Prisma.SortOrder
+  jenis_publikasi_dtps?: Prisma.SortOrder
   sumber?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
@@ -577,6 +617,8 @@ export type PublikasiMaxOrderByAggregateInput = {
   penerbit?: Prisma.SortOrder
   doi?: Prisma.SortOrder
   akreditasi?: Prisma.SortOrder
+  luaran_dtps?: Prisma.SortOrder
+  jenis_publikasi_dtps?: Prisma.SortOrder
   sumber?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
@@ -596,6 +638,8 @@ export type PublikasiMinOrderByAggregateInput = {
   penerbit?: Prisma.SortOrder
   doi?: Prisma.SortOrder
   akreditasi?: Prisma.SortOrder
+  luaran_dtps?: Prisma.SortOrder
+  jenis_publikasi_dtps?: Prisma.SortOrder
   sumber?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
@@ -610,6 +654,14 @@ export type PublikasiSumOrderByAggregateInput = {
 export type PublikasiScalarRelationFilter = {
   is?: Prisma.PublikasiWhereInput
   isNot?: Prisma.PublikasiWhereInput
+}
+
+export type NullableEnumLuaranPublikasiDtpsFieldUpdateOperationsInput = {
+  set?: $Enums.LuaranPublikasiDtps | null
+}
+
+export type NullableEnumJenisPublikasiDtpsFieldUpdateOperationsInput = {
+  set?: $Enums.JenisPublikasiDtps | null
 }
 
 export type EnumSumberDataFieldUpdateOperationsInput = {
@@ -643,6 +695,8 @@ export type PublikasiCreateWithoutPublikasi_dosenInput = {
   penerbit?: string | null
   doi?: string | null
   akreditasi?: string | null
+  luaran_dtps?: $Enums.LuaranPublikasiDtps | null
+  jenis_publikasi_dtps?: $Enums.JenisPublikasiDtps | null
   sumber?: $Enums.SumberData
   created_at?: Date | string
   updated_at?: Date | string
@@ -662,6 +716,8 @@ export type PublikasiUncheckedCreateWithoutPublikasi_dosenInput = {
   penerbit?: string | null
   doi?: string | null
   akreditasi?: string | null
+  luaran_dtps?: $Enums.LuaranPublikasiDtps | null
+  jenis_publikasi_dtps?: $Enums.JenisPublikasiDtps | null
   sumber?: $Enums.SumberData
   created_at?: Date | string
   updated_at?: Date | string
@@ -696,6 +752,8 @@ export type PublikasiUpdateWithoutPublikasi_dosenInput = {
   penerbit?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   doi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   akreditasi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  luaran_dtps?: Prisma.NullableEnumLuaranPublikasiDtpsFieldUpdateOperationsInput | $Enums.LuaranPublikasiDtps | null
+  jenis_publikasi_dtps?: Prisma.NullableEnumJenisPublikasiDtpsFieldUpdateOperationsInput | $Enums.JenisPublikasiDtps | null
   sumber?: Prisma.EnumSumberDataFieldUpdateOperationsInput | $Enums.SumberData
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -715,6 +773,8 @@ export type PublikasiUncheckedUpdateWithoutPublikasi_dosenInput = {
   penerbit?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   doi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   akreditasi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  luaran_dtps?: Prisma.NullableEnumLuaranPublikasiDtpsFieldUpdateOperationsInput | $Enums.LuaranPublikasiDtps | null
+  jenis_publikasi_dtps?: Prisma.NullableEnumJenisPublikasiDtpsFieldUpdateOperationsInput | $Enums.JenisPublikasiDtps | null
   sumber?: Prisma.EnumSumberDataFieldUpdateOperationsInput | $Enums.SumberData
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -765,6 +825,8 @@ export type PublikasiSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   penerbit?: boolean
   doi?: boolean
   akreditasi?: boolean
+  luaran_dtps?: boolean
+  jenis_publikasi_dtps?: boolean
   sumber?: boolean
   created_at?: boolean
   updated_at?: boolean
@@ -786,6 +848,8 @@ export type PublikasiSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ext
   penerbit?: boolean
   doi?: boolean
   akreditasi?: boolean
+  luaran_dtps?: boolean
+  jenis_publikasi_dtps?: boolean
   sumber?: boolean
   created_at?: boolean
   updated_at?: boolean
@@ -805,6 +869,8 @@ export type PublikasiSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ext
   penerbit?: boolean
   doi?: boolean
   akreditasi?: boolean
+  luaran_dtps?: boolean
+  jenis_publikasi_dtps?: boolean
   sumber?: boolean
   created_at?: boolean
   updated_at?: boolean
@@ -824,12 +890,14 @@ export type PublikasiSelectScalar = {
   penerbit?: boolean
   doi?: boolean
   akreditasi?: boolean
+  luaran_dtps?: boolean
+  jenis_publikasi_dtps?: boolean
   sumber?: boolean
   created_at?: boolean
   updated_at?: boolean
 }
 
-export type PublikasiOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "judul_hash" | "judul" | "tahun" | "penulis" | "jurnal" | "sitasi" | "link" | "kuartil" | "jenis" | "penerbit" | "doi" | "akreditasi" | "sumber" | "created_at" | "updated_at", ExtArgs["result"]["publikasi"]>
+export type PublikasiOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "judul_hash" | "judul" | "tahun" | "penulis" | "jurnal" | "sitasi" | "link" | "kuartil" | "jenis" | "penerbit" | "doi" | "akreditasi" | "luaran_dtps" | "jenis_publikasi_dtps" | "sumber" | "created_at" | "updated_at", ExtArgs["result"]["publikasi"]>
 export type PublikasiInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   publikasi_dosen?: boolean | Prisma.Publikasi$publikasi_dosenArgs<ExtArgs>
   _count?: boolean | Prisma.PublikasiCountOutputTypeDefaultArgs<ExtArgs>
@@ -856,6 +924,8 @@ export type $PublikasiPayload<ExtArgs extends runtime.Types.Extensions.InternalA
     penerbit: string | null
     doi: string | null
     akreditasi: string | null
+    luaran_dtps: $Enums.LuaranPublikasiDtps | null
+    jenis_publikasi_dtps: $Enums.JenisPublikasiDtps | null
     sumber: $Enums.SumberData
     created_at: Date
     updated_at: Date
@@ -1296,6 +1366,8 @@ export interface PublikasiFieldRefs {
   readonly penerbit: Prisma.FieldRef<"Publikasi", 'String'>
   readonly doi: Prisma.FieldRef<"Publikasi", 'String'>
   readonly akreditasi: Prisma.FieldRef<"Publikasi", 'String'>
+  readonly luaran_dtps: Prisma.FieldRef<"Publikasi", 'LuaranPublikasiDtps'>
+  readonly jenis_publikasi_dtps: Prisma.FieldRef<"Publikasi", 'JenisPublikasiDtps'>
   readonly sumber: Prisma.FieldRef<"Publikasi", 'SumberData'>
   readonly created_at: Prisma.FieldRef<"Publikasi", 'DateTime'>
   readonly updated_at: Prisma.FieldRef<"Publikasi", 'DateTime'>

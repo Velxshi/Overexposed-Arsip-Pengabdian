@@ -1,0 +1,52 @@
+name: CI Automated Testing
+
+on:
+  push:
+    branches: [master, testing]
+  pull_request:
+    branches: [master, testing]
+  workflow_dispatch:
+
+jobs:
+  test-nextjs:
+    name: Lint, Unit & API Test (Next.js / Vitest)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run ESLint
+        run: npm run lint
+
+      - name: Run Vitest
+        run: npm test
+
+  test-crawler:
+    name: Unit Test Crawler (Python)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install crawler dependencies
+        run: pip install -r crawler/requirements-dev.txt
+
+      - name: Run Crawler Unit Tests
+        env:
+          DATABASE_URL: postgresql://tes
+          INTERNAL_KEY: tes
+        run: python -m unittest discover -s crawler/tests -v

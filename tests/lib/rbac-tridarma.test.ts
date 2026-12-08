@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   evaluateRouteRbac,
+  getDtpsPermissions,
   getPengajaranPermissions,
   getTridharmaPermissions,
 } from "@/lib/rbac";
@@ -158,6 +159,46 @@ describe("RBAC rute modul 7 (lapisan proxy)", () => {
       }
     });
   });
+
+  describe("RBAC khusus bagian DTPS", () => {
+    const pathDtps = [
+      "/tridharma/dtps",
+      "/api/tridarma/dtps/rekap",
+      "/api/tridarma/dtps/kegiatan",
+      "/api/tridarma/dtps/kegiatan/5",
+      "/api/tridarma/dtps/publikasi",
+      "/api/tridarma/dtps/publikasi/10",
+      "/api/tridharma/dtps/rekap",
+    ];
+
+    it.each(pathDtps)(
+      "GET %s: Dosen, Kaprodi, Staff_Kaprodi, dan Admin diizinkan; Mahasiswa dan Umum ditolak",
+      (path) => {
+        for (const peran of ["Dosen", "Kaprodi", "Staff_Kaprodi", "Admin"]) {
+          expect(keputusan(path, "GET", peran)).toBe("izin");
+        }
+        expect(keputusan(path, "GET", "Mahasiswa")).toBe("dilarang");
+        expect(keputusan(path, "GET", "Umum")).toBe("dilarang");
+        expect(keputusan(path, "GET", null)).toBe("belum_login");
+      },
+    );
+
+    it.each([
+      "/api/tridarma/dtps/kegiatan/5",
+      "/api/tridarma/dtps/publikasi/10",
+    ])(
+      "PATCH %s: hanya Kaprodi, Staff_Kaprodi, dan Admin; Dosen dilarang",
+      (path) => {
+        for (const peran of ["Kaprodi", "Staff_Kaprodi", "Admin"]) {
+          expect(keputusan(path, "PATCH", peran)).toBe("izin");
+        }
+        expect(keputusan(path, "PATCH", "Dosen")).toBe("dilarang");
+        expect(keputusan(path, "PATCH", "Mahasiswa")).toBe("dilarang");
+        expect(keputusan(path, "PATCH", "Umum")).toBe("dilarang");
+        expect(keputusan(path, "PATCH", null)).toBe("belum_login");
+      },
+    );
+  });
 });
 
 describe("getPengajaranPermissions", () => {
@@ -212,6 +253,33 @@ describe("getPengajaranPermissions", () => {
         canViewPengajaran: false,
         canManageMatkul: false,
         canManageOwnKelasBerkas: false,
+      });
+    }
+  });
+});
+
+describe("getDtpsPermissions", () => {
+  it("Kaprodi, Staff_Kaprodi, dan Admin boleh melihat dan mengelola DTPS walau tanpa dosen_id", () => {
+    for (const peran of ["Kaprodi", "Staff_Kaprodi", "Admin"]) {
+      expect(getDtpsPermissions(sesiDosen(peran, null))).toMatchObject({
+        canViewDtps: true,
+        canManageDtps: true,
+      });
+    }
+  });
+
+  it("Dosen hanya boleh melihat DTPS, tidak boleh mengubah kategori DTPS", () => {
+    expect(getDtpsPermissions(sesiDosen("Dosen", 7))).toMatchObject({
+      canViewDtps: true,
+      canManageDtps: false,
+    });
+  });
+
+  it("Mahasiswa, Umum, dan tanpa sesi tidak boleh melihat maupun mengelola DTPS", () => {
+    for (const s of [null, sesiDosen("Mahasiswa", null), sesiDosen("Umum", null)]) {
+      expect(getDtpsPermissions(s)).toMatchObject({
+        canViewDtps: false,
+        canManageDtps: false,
       });
     }
   });

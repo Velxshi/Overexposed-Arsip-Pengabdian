@@ -22,9 +22,11 @@ import {
   apiGetOpsi,
   apiGetProfilDosen,
   hitungDisetujuiIprs,
+  hitungGrafikPerTahun,
   type ApiIprsItem,
 } from "@/lib/tridarma-api-client";
 import DataTable, { type DataTableColumn } from "@/components/Arsip/DataTable";
+import TridharmaTrendChart from "@/components/Tridharma/TridharmaTrendChart";
 import DaftarDosen, { pilihanDosen } from "@/components/Tridharma/DaftarDosen";
 import HapusTridharmaButton from "@/components/Tridharma/HapusTridharmaButton";
 import { PageSizeSelect } from "@/components/Tridharma/PageSizeSelect";
@@ -33,6 +35,7 @@ import {
   firstParam,
   hasActiveTridharmaFilter,
   toPositiveInt,
+  tridharmaCardClass,
   TridharmaFilterBar,
   TridharmaPageHeader,
   TridharmaRowActions,
@@ -226,6 +229,7 @@ async function HkiContent({
   const total = listRes?.pagination.total ?? 0;
   const totalScope = scopeRes?.pagination.total ?? total;
   const totalDisetujui = hitungDisetujuiIprs(scopeRes?.items ?? []);
+  const grafik = hitungGrafikPerTahun(scopeRes?.items ?? []);
 
   const effPageSize = perluPilih ? DEFAULT_PAGE_SIZE : pageSize;
   const totalPages = Math.max(1, Math.ceil(total / effPageSize));
@@ -276,6 +280,13 @@ async function HkiContent({
 
       {perluPilih ? (
         <>
+          <section className={cn(tridharmaCardClass, "p-4")}>
+            <h2 className="mb-2 text-center text-sm font-semibold text-[var(--color-text-secondary)]">
+              Jumlah HKI per tahun (seluruh dosen)
+            </h2>
+            <TridharmaTrendChart data={grafik} label="HKI" />
+          </section>
+
           <DaftarDosen
             dosen={daftarDosen}
             idSaya={session?.dosen_id}
@@ -316,6 +327,13 @@ async function HkiContent({
         />
       ) : (
         <>
+          <section className={cn(tridharmaCardClass, "p-4")}>
+            <h2 className="mb-2 text-center text-sm font-semibold text-[var(--color-text-secondary)]">
+              Jumlah HKI per tahun
+            </h2>
+            <TridharmaTrendChart data={grafik} label="HKI" />
+          </section>
+
           <DaftarDosen
             dosen={daftarDosen}
             idSaya={session?.dosen_id}
@@ -433,6 +451,7 @@ function HkiSkeleton() {
   return (
     <>
       <div className="h-[100px] animate-pulse rounded-xl bg-[var(--color-bg-surface)]" />
+      <div className="h-[240px] animate-pulse rounded-xl bg-[var(--color-bg-surface)]" />
       <div className="h-[100px] animate-pulse rounded-xl bg-[var(--color-bg-surface)]" />
       <div className="h-[400px] animate-pulse rounded-xl bg-[var(--color-bg-surface)]" />
     </>

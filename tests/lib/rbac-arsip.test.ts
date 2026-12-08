@@ -118,3 +118,27 @@ describe("RBAC rute /api/arsip/kategori (lapisan proxy)", () => {
     expect(keputusan(path, method, peran)).toBe("dilarang");
   });
 });
+
+describe("RBAC halaman & API validasi arsip (lapisan proxy)", () => {
+  const ruteValidasi: [string, string][] = [
+    ["GET", "/arsip/validasi"],
+    ["GET", "/api/arsip/validasi"],
+    ["PATCH", "/api/arsip/7/validasi"],
+  ];
+
+  it.each(ruteValidasi)("%s %s oleh Kaprodi: izin", (method, path) => {
+    expect(keputusan(path, method, "Kaprodi")).toBe("izin");
+  });
+
+  it.each(
+    ruteValidasi.flatMap(([method, path]) =>
+      ["Staff_Kaprodi", "Admin", "Dosen", "Mahasiswa", "Umum"].map((peran) => [method, path, peran] as const),
+    ),
+  )("%s %s oleh %s: dilarang", (method, path, peran) => {
+    expect(keputusan(path, method, peran)).toBe("dilarang");
+  });
+
+  it.each(ruteValidasi)("%s %s tanpa sesi: belum login", (method, path) => {
+    expect(keputusan(path, method, null)).toBe("belum_login");
+  });
+});

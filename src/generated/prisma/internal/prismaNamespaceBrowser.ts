@@ -151,6 +151,8 @@ export const PublikasiScalarFieldEnum = {
   penerbit: 'penerbit',
   doi: 'doi',
   akreditasi: 'akreditasi',
+  luaran_dtps: 'luaran_dtps',
+  jenis_publikasi_dtps: 'jenis_publikasi_dtps',
   sumber: 'sumber',
   created_at: 'created_at',
   updated_at: 'updated_at'
@@ -181,6 +183,7 @@ export const KegiatanScalarFieldEnum = {
   skema: 'skema',
   dana_nominal: 'dana_nominal',
   sumber_dana: 'sumber_dana',
+  sumber_pembiayaan_dtps: 'sumber_pembiayaan_dtps',
   sumber: 'sumber',
   created_at: 'created_at',
   updated_at: 'updated_at'

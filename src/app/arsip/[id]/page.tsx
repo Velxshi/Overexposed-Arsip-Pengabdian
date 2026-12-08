@@ -27,6 +27,7 @@ import { getArsipPermissions } from "@/lib/rbac";
 import { cn } from "@/lib/utils";
 import { buttonVariants } from "@/components/ui/button";
 import DeleteArsipButton from "@/components/Arsip/DeleteArsipButton";
+import ValidasiArsipActions from "@/components/Arsip/ValidasiArsip/ValidasiArsipActions";
 
 function formatDateId(date: Date) {
   return new Date(date).toLocaleDateString("id-ID", {
@@ -110,16 +111,20 @@ function DetailItem({
 
 async function DetailArsipContent({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const { id: rawId } = await params;
+  const [{ id: rawId }, sp] = await Promise.all([params, searchParams]);
 
   const auth = await requireArsipViewer();
   if (!auth.ok) {
     redirect(auth.response.status === 401 ? "/login" : "/");
   }
-  const { canManageArsip } = getArsipPermissions(auth.session);
+  const { canManageArsip, canValidate } = getArsipPermissions(auth.session);
+  const fromParam = Array.isArray(sp.from) ? sp.from[0] : sp.from;
+  const fromValidasi = fromParam === "validasi" && canValidate;
 
   const arsipId = parseArsipIdParam(rawId);
   if (arsipId === null) notFound();
@@ -141,30 +146,47 @@ async function DetailArsipContent({
       {/* Baris navigasi atas & tombol aksi */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <Link
-          href="/arsip/daftar"
+          href={fromValidasi ? "/arsip/validasi" : "/arsip/daftar"}
           className="inline-flex items-center gap-2 rounded-lg bg-white px-4 py-2.5 text-sm font-semibold text-[#131b2e] shadow-[0_1px_2px_rgba(0,0,0,0.05)] transition-colors hover:bg-[#eaedff]"
         >
           <ArrowLeft className="size-4" aria-hidden />
-          Kembali ke Daftar Arsip
+          {fromValidasi
+            ? "Kembali ke Validasi Arsip"
+            : "Kembali ke Daftar Arsip"}
         </Link>
 
-        {canManageArsip && (
-          <div className="flex items-center gap-2">
-            <Link
-              href={`/arsip/daftar/${arsip.id}/edit`}
-              className={cn(
-                buttonVariants(),
-                "h-auto gap-2 rounded-lg bg-[#1e40af] px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-[#1e3a9f]",
-              )}
-            >
-              <Pencil className="size-3.5" aria-hidden />
-              Ubah Arsip
-            </Link>
-            <div className="flex items-center rounded-lg bg-white px-2 py-1 shadow-[0_1px_2px_rgba(0,0,0,0.05)]">
-              <DeleteArsipButton id={String(arsip.id)} judul={arsip.judul} />
-            </div>
-          </div>
-        )}
+        <div className="flex flex-wrap items-center gap-2">
+          {canValidate && (
+            <ValidasiArsipActions
+              id={arsip.id}
+              judul={arsip.judul}
+              nomorArsip={arsip.nomor_arsip}
+              nomorSurat={arsip.nomor_surat}
+              linkBerkas={arsip.link_berkas}
+              statusSekarang={arsip.status_validasi}
+              catatanSekarang={arsip.catatan_validasi}
+              variant="full"
+            />
+          )}
+
+          {canManageArsip && (
+            <>
+              <Link
+                href={`/arsip/daftar/${arsip.id}/edit`}
+                className={cn(
+                  buttonVariants(),
+                  "h-auto gap-2 rounded-lg bg-[#1e40af] px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-[#1e3a9f]",
+                )}
+              >
+                <Pencil className="size-3.5" aria-hidden />
+                Ubah Arsip
+              </Link>
+              <div className="flex items-center rounded-lg bg-white px-2 py-1 shadow-[0_1px_2px_rgba(0,0,0,0.05)]">
+                <DeleteArsipButton id={String(arsip.id)} judul={arsip.judul} />
+              </div>
+            </>
+          )}
+        </div>
       </div>
 
       {/* Header Kartu Judul & Status */}
@@ -347,8 +369,10 @@ async function DetailArsipContent({
 
 export default function DetailArsipPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   return (
     <Suspense
@@ -358,7 +382,7 @@ export default function DetailArsipPage({
         </div>
       }
     >
-      <DetailArsipContent params={params} />
+      <DetailArsipContent params={params} searchParams={searchParams} />
     </Suspense>
   );
 }

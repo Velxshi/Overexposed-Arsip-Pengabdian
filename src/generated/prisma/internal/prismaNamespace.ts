@@ -1869,6 +1869,8 @@ export const PublikasiScalarFieldEnum = {
   penerbit: 'penerbit',
   doi: 'doi',
   akreditasi: 'akreditasi',
+  luaran_dtps: 'luaran_dtps',
+  jenis_publikasi_dtps: 'jenis_publikasi_dtps',
   sumber: 'sumber',
   created_at: 'created_at',
   updated_at: 'updated_at'
@@ -1899,6 +1901,7 @@ export const KegiatanScalarFieldEnum = {
   skema: 'skema',
   dana_nominal: 'dana_nominal',
   sumber_dana: 'sumber_dana',
+  sumber_pembiayaan_dtps: 'sumber_pembiayaan_dtps',
   sumber: 'sumber',
   created_at: 'created_at',
   updated_at: 'updated_at'
@@ -2164,6 +2167,34 @@ export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel,
 
 
 /**
+ * Reference to a field of type 'LuaranPublikasiDtps'
+ */
+export type EnumLuaranPublikasiDtpsFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'LuaranPublikasiDtps'>
+    
+
+
+/**
+ * Reference to a field of type 'LuaranPublikasiDtps[]'
+ */
+export type ListEnumLuaranPublikasiDtpsFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'LuaranPublikasiDtps[]'>
+    
+
+
+/**
+ * Reference to a field of type 'JenisPublikasiDtps'
+ */
+export type EnumJenisPublikasiDtpsFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'JenisPublikasiDtps'>
+    
+
+
+/**
+ * Reference to a field of type 'JenisPublikasiDtps[]'
+ */
+export type ListEnumJenisPublikasiDtpsFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'JenisPublikasiDtps[]'>
+    
+
+
+/**
  * Reference to a field of type 'SumberData'
  */
 export type EnumSumberDataFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SumberData'>
@@ -2202,6 +2233,20 @@ export type EnumJenisKegiatanFieldRefInput<$PrismaModel> = FieldRefInputType<$Pr
  * Reference to a field of type 'JenisKegiatan[]'
  */
 export type ListEnumJenisKegiatanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'JenisKegiatan[]'>
+    
+
+
+/**
+ * Reference to a field of type 'SumberPembiayaanDtps'
+ */
+export type EnumSumberPembiayaanDtpsFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SumberPembiayaanDtps'>
+    
+
+
+/**
+ * Reference to a field of type 'SumberPembiayaanDtps[]'
+ */
+export type ListEnumSumberPembiayaanDtpsFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SumberPembiayaanDtps[]'>
     
 
 

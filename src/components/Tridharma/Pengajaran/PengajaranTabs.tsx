@@ -16,7 +16,7 @@ export default function PengajaranTabs({ aktif }: { aktif: "kelas" | "matkul" })
       href={href}
       aria-current={aktif === kunci ? "page" : undefined}
       className={cn(
-        "inline-flex h-10 items-center gap-2 rounded-lg px-4 text-sm font-semibold",
+        "inline-flex min-h-11 items-center gap-2 rounded-lg px-4 text-sm font-semibold",
         aktif === kunci
           ? "bg-[var(--color-primary-strong)] text-[var(--color-text-inverse)] shadow-sm"
           : "bg-[var(--color-bg-surface)] text-[var(--color-text-secondary)] hover:bg-[var(--color-tint-secondary)]",

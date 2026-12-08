@@ -275,25 +275,28 @@ export function TridharmaFilterBar({
               ) : null,
             )}
 
-          <div className="relative min-w-[220px] flex-1">
+          <label className="flex min-h-11 min-w-[220px] flex-1 items-center gap-2 rounded-lg border border-[#6f7387] bg-[var(--color-tint-primary)] pl-3.5 pr-3 focus-within:ring-2 focus-within:ring-[var(--color-primary-strong)]">
             <Search
-              className="pointer-events-none absolute left-3.5 top-1/2 size-[15px] -translate-y-1/2 text-[var(--color-text-muted)]"
+              className="pointer-events-none size-[15px] shrink-0 text-[var(--color-text-secondary)]"
               aria-hidden
             />
+            <span className="text-xs font-semibold text-[var(--color-text-secondary)]">
+              Cari:
+            </span>
             <input
               type="search"
               name="q"
               defaultValue={searchDefaultValue}
               placeholder={searchPlaceholder}
               aria-label={searchAriaLabel}
-              className="h-10 w-full rounded-lg border-0 bg-[var(--color-tint-primary)] pl-10 pr-4 text-sm text-[var(--color-text-ink)] outline-none placeholder:text-[var(--color-text-muted)] focus-visible:ring-2 focus-visible:ring-[var(--color-primary-strong)]/40"
+              className="min-w-0 flex-1 self-stretch bg-transparent text-sm text-[var(--color-text-ink)] outline-none placeholder:text-[var(--color-text-muted)]"
             />
-          </div>
+          </label>
 
           {selectFilters.map((f) => (
             <label
               key={f.name}
-              className="relative flex h-10 items-center gap-2 rounded-lg bg-[var(--color-tint-primary)] pl-3 pr-8 text-sm"
+              className="relative flex min-h-11 items-center gap-2 rounded-lg border border-[#6f7387] bg-[var(--color-tint-primary)] pl-3 pr-8 text-sm focus-within:ring-2 focus-within:ring-[var(--color-primary-strong)]"
             >
               <ListFilter
                 className="size-3.5 shrink-0 text-[var(--color-text-secondary)]"
@@ -306,7 +309,7 @@ export function TridharmaFilterBar({
                 name={f.name}
                 defaultValue={f.defaultValue}
                 aria-label={f.label}
-                className="min-w-0 max-w-[170px] cursor-pointer appearance-none bg-transparent text-sm font-semibold text-[var(--color-text-ink)] outline-none"
+                className="min-w-0 max-w-[200px] cursor-pointer appearance-none self-stretch bg-transparent text-sm font-semibold text-[var(--color-text-ink)] outline-none"
               >
                 <option value="">{f.allLabel}</option>
                 {f.options.map((opt) => (
@@ -324,7 +327,7 @@ export function TridharmaFilterBar({
 
           <button
             type="submit"
-            className="inline-flex h-10 items-center gap-2 rounded-lg bg-[var(--color-primary-strong)] px-4 text-xs font-semibold tracking-[0.24px] text-[var(--color-text-inverse)] hover:bg-[var(--color-primary)]"
+            className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[var(--color-primary-strong)] px-4 text-xs font-semibold tracking-[0.24px] text-[var(--color-text-inverse)] hover:bg-[var(--color-primary)]"
           >
             <Search className="size-3.5" aria-hidden />
             Cari
@@ -332,7 +335,7 @@ export function TridharmaFilterBar({
 
           <Link
             href={resetHref}
-            className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-[var(--color-tint-primary)] px-3.5 text-xs font-semibold tracking-[0.24px] text-[var(--color-text-secondary)] hover:bg-[var(--color-tint-secondary)]"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-[#6f7387] bg-[var(--color-tint-primary)] px-3.5 text-xs font-semibold tracking-[0.24px] text-[var(--color-text-secondary)] hover:bg-[var(--color-tint-secondary)]"
           >
             <RotateCcw className="size-3.5" aria-hidden />
             Reset
@@ -431,7 +434,7 @@ export function TridharmaRowActions({
           title="Lihat detail"
           className={cn(
             buttonVariants({ variant: "ghost", size: "icon" }),
-            "size-8 text-[var(--color-primary-strong)] hover:bg-[var(--color-tint-secondary)]",
+            "size-11 text-[var(--color-primary-strong)] hover:bg-[var(--color-tint-secondary)]",
           )}
         >
           <Eye className="size-4.5" />
@@ -445,7 +448,7 @@ export function TridharmaRowActions({
           title="Edit"
           className={cn(
             buttonVariants({ variant: "ghost", size: "icon" }),
-            "size-8 text-[var(--color-primary-strong)] hover:bg-[var(--color-tint-secondary)]",
+            "size-11 text-[var(--color-primary-strong)] hover:bg-[var(--color-tint-secondary)]",
           )}
         >
           <Pencil className="size-4" />

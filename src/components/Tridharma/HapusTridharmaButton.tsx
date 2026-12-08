@@ -107,7 +107,7 @@ export default function HapusTridharmaButton({
         onClick={buka}
         aria-label={`Hapus ${entityLabel}: ${judul}`}
         title="Hapus"
-        className="flex size-8 items-center justify-center rounded-lg text-[var(--color-danger-solid)] hover:bg-[var(--color-danger-bg)]"
+        className="flex size-11 items-center justify-center rounded-lg text-[var(--color-danger-solid)] hover:bg-[var(--color-danger-bg)]"
       >
         <Trash2 className="size-4.5" aria-hidden />
       </button>
@@ -179,7 +179,7 @@ export default function HapusTridharmaButton({
                 type="button"
                 onClick={() => setTahap("tutup")}
                 disabled={tahap === "proses"}
-                className="h-10 rounded-lg bg-[var(--color-bg-surface)] text-sm font-semibold text-[var(--color-text-ink)] shadow-[0_1px_3px_rgba(11,42,76,0.25)] hover:bg-[var(--color-tint-neutral)] disabled:opacity-50"
+                className="min-h-11 rounded-lg bg-[var(--color-bg-surface)] text-sm font-semibold text-[var(--color-text-ink)] shadow-[0_1px_3px_rgba(11,42,76,0.25)] hover:bg-[var(--color-tint-neutral)] disabled:opacity-50"
               >
                 Batal
               </button>
@@ -188,7 +188,7 @@ export default function HapusTridharmaButton({
                 onClick={konfirmasi}
                 disabled={tahap === "proses"}
                 className={cn(
-                  "h-10 rounded-lg bg-[var(--color-danger-solid)] text-sm font-semibold text-[var(--color-text-inverse)] shadow-[0_1px_3px_rgba(11,42,76,0.25)] hover:opacity-90 disabled:opacity-60",
+                  "min-h-11 rounded-lg bg-[var(--color-danger-solid)] text-sm font-semibold text-[var(--color-text-inverse)] shadow-[0_1px_3px_rgba(11,42,76,0.25)] hover:opacity-90 disabled:opacity-60",
                 )}
               >
                 {tahap === "proses" ? "Menghapus..." : "Hapus"}

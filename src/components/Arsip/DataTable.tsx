@@ -109,7 +109,7 @@ function DataTablePagination({
   const canNext = page < totalPages && !disabled;
 
   const navBtnBase =
-    "inline-flex h-8 items-center justify-center gap-1 rounded-lg px-3 text-[11px] font-bold leading-3.5 tracking-[0.44px] transition-colors";
+    "inline-flex min-h-11 items-center justify-center gap-1 rounded-lg border border-[#6f7387] px-3.5 text-[11px] font-bold leading-3.5 tracking-[0.44px] transition-colors";
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#eaedff] bg-[#f2f3ff]/60 px-6 py-3.5">
@@ -150,7 +150,7 @@ function DataTablePagination({
             <span
               className={cn(
                 navBtnBase,
-                "cursor-not-allowed bg-[#eaedff] text-[#757684] opacity-50",
+                "cursor-not-allowed bg-[#eaedff] text-[#5e606e] opacity-60",
               )}
             >
               <ChevronLeft className="size-3.5" aria-hidden />
@@ -178,7 +178,7 @@ function DataTablePagination({
             item === "ellipsis" ? (
               <span
                 key={`ellipsis-${idx}`}
-                className="w-6 text-center text-xs font-bold text-[#757684]"
+                className="w-6 text-center text-xs font-bold text-[#5e606e]"
               >
                 ...
               </span>
@@ -188,7 +188,7 @@ function DataTablePagination({
                 href={buildHref(item)}
                 aria-current={item === page ? "page" : undefined}
                 className={cn(
-                  "flex size-8 items-center justify-center rounded-lg text-xs font-semibold tracking-[0.24px] transition-colors",
+                  "flex size-11 items-center justify-center rounded-lg border border-[#6f7387] text-xs font-semibold tracking-[0.24px] transition-colors",
                   item === page
                     ? "bg-[#1e40af] text-white"
                     : "bg-[#eaedff] text-[#131b2e] hover:bg-[#dde1ff]",
@@ -205,7 +205,7 @@ function DataTablePagination({
                 onClick={() => onPageChange?.(item)}
                 aria-current={item === page ? "page" : undefined}
                 className={cn(
-                  "size-8 rounded-lg p-0 text-xs font-semibold tracking-[0.24px]",
+                  "size-11 rounded-lg border border-[#6f7387] p-0 text-xs font-semibold tracking-[0.24px]",
                   item === page
                     ? "bg-[#1e40af] text-white hover:bg-[#1e40af] hover:text-white"
                     : "bg-[#eaedff] text-[#131b2e] hover:bg-[#dde1ff]",
@@ -233,7 +233,7 @@ function DataTablePagination({
             <span
               className={cn(
                 navBtnBase,
-                "cursor-not-allowed bg-[#eaedff] text-[#757684] opacity-50",
+                "cursor-not-allowed bg-[#eaedff] text-[#5e606e] opacity-60",
               )}
             >
               Selanjutnya
@@ -331,7 +331,7 @@ export function DataTable<T>({
             <TableRow className="border-0 hover:bg-transparent">
               <TableCell
                 colSpan={columns.length}
-                className="px-6 py-12 text-center text-sm text-[#757684]"
+                className="px-6 py-12 text-center text-sm text-[#5e606e]"
               >
                 {loadingMessage}
               </TableCell>
