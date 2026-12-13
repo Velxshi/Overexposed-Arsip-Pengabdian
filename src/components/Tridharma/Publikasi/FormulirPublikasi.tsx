@@ -6,7 +6,11 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft, Send } from "lucide-react";
 import { cn } from "@/lib/utils";
 import InputPenulis, { parsePenulis } from "@/components/Tridharma/InputPenulis";
-import { toastTambah } from "@/components/Tridharma/toast-tambah";
+import {
+  ConfirmActionDialog,
+  ResultFeedbackDialog,
+} from "@/components/ui/action-dialog";
+import { withFreshOnRevisit } from "@/components/ui/fresh-on-revisit";
 
 const JENIS = ["Jurnal", "Conference Proceeding", "Prosiding", "Buku Chapter"];
 const KUARTIL = ["Q1", "Q2", "Q3", "Q4"];
@@ -67,7 +71,7 @@ type Awal = {
 const denganNilai = (opsi: string[], nilai?: string) =>
   nilai && !opsi.includes(nilai) ? [nilai, ...opsi] : opsi;
 
-export default function FormulirPublikasi({
+function FormulirPublikasiInner({
   ketua,
   awal,
 }: {
@@ -85,65 +89,19 @@ export default function FormulirPublikasi({
     pesan: string;
   } | null>(null);
   const [mengirim, setMengirim] = React.useState(false);
+  const [pendingPayload, setPendingPayload] = React.useState<Record<
+    string,
+    unknown
+  > | null>(null);
+  const [feedback, setFeedback] = React.useState<{
+    variant: "success" | "error";
+    title: string;
+    message: string;
+  } | null>(null);
 
-  async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    if (mengirim) return;
-
-    const fd = new FormData(e.currentTarget);
-    const get = (k: string) => String(fd.get(k) ?? "").trim();
-    const tahun = Number.parseInt(get("tahun"), 10);
-
-    if (!Number.isFinite(tahun) || tahun < 1900 || tahun > 2100) {
-      setStatus({
-        ok: false,
-        pesan: "Tahun terbit harus berupa angka tahun yang valid.",
-      });
-      return;
-    }
-
-    const daftarPenulis = parsePenulis(penulisTeks);
-    if (!awal && daftarPenulis.length === 0) {
-      setStatus({
-        ok: false,
-        pesan:
-          "Isi minimal satu penulis. Pisahkan beberapa penulis dengan titik koma (;).",
-      });
-      return;
-    }
-
-    const isian = {
-      judul: get("judul"),
-      tahun,
-      jurnal: get("jurnal") || null,
-      jenis: get("jenis") || null,
-      kuartil: get("kuartil") || null,
-      akreditasi: get("akreditasi") || null,
-      doi: get("doi") || null,
-      penerbit: get("penerbit") || null,
-      link: get("link") || null,
-      sitasi: Number(get("sitasi") || 0),
-    };
-    // Saat edit hanya kolom yang diubah yang dikirim, supaya data lama tidak tertimpa atau ditolak API.
-    const berubah = awal
-      ? Object.fromEntries(
-          Object.entries(isian).filter(([kunci, nilai]) => nilai !== (awal[kunci as keyof typeof isian] || (kunci === "sitasi" ? 0 : null))),
-        )
-      : isian;
-    const payload = {
-      ...berubah,
-      // Saat edit, penulis hanya dikirim bila diubah.
-      ...(daftarPenulis.length > 0 && penulisTeks !== awal?.penulis
-        ? { penulis: daftarPenulis.join("; ") }
-        : {}),
-    };
-
-    if (awal && Object.keys(payload).length === 0) {
-      setStatus({ ok: false, pesan: "Tidak ada perubahan untuk disimpan." });
-      return;
-    }
-
+  async function kirimPayload(payload: Record<string, unknown>) {
     setMengirim(true);
+    setPendingPayload(null);
     setStatus(null);
 
     try {
@@ -160,39 +118,112 @@ export default function FormulirPublikasi({
       } | null;
 
       if (!res.ok) {
-        setStatus({
-          ok: false,
-          pesan: body?.message ?? "Gagal menyimpan data publikasi.",
-        });
+        const pesan = body?.message ?? "Gagal menyimpan data publikasi.";
+        setStatus({ ok: false, pesan });
         setMengirim(false);
         return;
       }
 
-      setStatus({
-        ok: true,
-        pesan: body?.message ?? "Publikasi berhasil disimpan.",
-      });
+      const pesan =
+        body?.message ??
+        (awal
+          ? "Perubahan publikasi berhasil disimpan."
+          : "Publikasi berhasil disimpan.");
+      setStatus({ ok: true, pesan });
       setMengirim(false);
-
-      if (!awal) {
-        toastTambah(body, "Publikasi berhasil disimpan.");
-        router.push("/tridharma/publikasi");
-        router.refresh();
-      } else {
-        router.refresh();
-      }
-    } catch {
-      setStatus({
-        ok: false,
-        pesan:
-          "Tidak dapat terhubung ke server. Periksa koneksi lalu coba lagi.",
+      setFeedback({
+        variant: "success",
+        title: awal ? "Perubahan publikasi disimpan" : "Publikasi berhasil disimpan",
+        message: pesan,
       });
+    } catch {
+      const pesan =
+        "Tidak dapat terhubung ke server. Periksa koneksi lalu coba lagi.";
+      setStatus({ ok: false, pesan });
       setMengirim(false);
     }
   }
 
+  function onSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (mengirim) return;
+
+    const fd = new FormData(e.currentTarget);
+    const get = (k: string) => String(fd.get(k) ?? "").trim();
+    const tahun = Number.parseInt(get("tahun"), 10);
+
+    if (!Number.isFinite(tahun) || tahun < 1900 || tahun > 2100) {
+      const pesan = "Tahun terbit harus berupa angka tahun yang valid.";
+      setStatus({ ok: false, pesan });
+      return;
+    }
+
+    const daftarPenulis = parsePenulis(penulisTeks);
+    if (!awal && daftarPenulis.length === 0) {
+      const pesan =
+        "Isi minimal satu penulis. Pisahkan beberapa penulis dengan titik koma (;).";
+      setStatus({ ok: false, pesan });
+      return;
+    }
+
+    const isian = {
+      judul: get("judul"),
+      tahun,
+      jurnal: get("jurnal") || null,
+      jenis: get("jenis") || null,
+      kuartil: get("kuartil") || null,
+      akreditasi: get("akreditasi") || null,
+      doi: get("doi") || null,
+      penerbit: get("penerbit") || null,
+      link: get("link") || null,
+      sitasi: Number(get("sitasi") || 0),
+    };
+    const berubah = awal
+      ? Object.fromEntries(
+          Object.entries(isian).filter(
+            ([kunci, nilai]) =>
+              nilai !==
+              (awal[kunci as keyof typeof isian] ||
+                (kunci === "sitasi" ? 0 : null)),
+          ),
+        )
+      : isian;
+    const payload = {
+      ...berubah,
+      ...(daftarPenulis.length > 0 && penulisTeks !== awal?.penulis
+        ? { penulis: daftarPenulis.join("; ") }
+        : {}),
+    };
+
+    if (awal && Object.keys(payload).length === 0) {
+      const pesan = "Tidak ada perubahan untuk disimpan.";
+      setStatus({ ok: false, pesan });
+      return;
+    }
+
+    if (awal) {
+      setPendingPayload(payload);
+      return;
+    }
+
+    void kirimPayload(payload);
+  }
+
+  function handleFeedbackClose() {
+    const wasSuccess = feedback?.variant === "success";
+    setFeedback(null);
+    if (wasSuccess) {
+      router.push("/tridharma/publikasi");
+      router.refresh();
+    }
+  }
+
   return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-6 px-6 pt-4">
+    <form
+      onSubmit={onSubmit}
+      className="flex w-full flex-1 flex-col justify-between bg-[var(--color-bg-page)]"
+    >
+      <div className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col gap-6 px-4 py-6 sm:px-6">
       <section className={cardClass}>
         <h1 className="font-heading text-[28px] font-bold leading-9 tracking-[-0.7px] text-[var(--color-text-ink)]">
           {modeEdit ? "Edit Data Publikasi" : "Formulir Data Publikasi"}
@@ -335,28 +366,50 @@ export default function FormulirPublikasi({
           {status.pesan}
         </p>
       )}
+      </div>
 
-      <div className="sticky bottom-0 -mx-6 flex items-center justify-between gap-3 border-t border-[var(--color-border-strong)] bg-[var(--color-bg-surface)] px-6 py-4 shadow-sm">
+      <div className="sticky bottom-0 z-20 mt-auto flex min-h-20 flex-wrap items-center justify-between gap-3 border-t border-[var(--color-border-strong)] bg-[var(--color-bg-surface)]/95 px-4 py-3 shadow-[0_-4px_16px_rgba(11,42,76,0.06)] backdrop-blur-[6px] sm:px-8">
         <Link
           href="/tridharma/publikasi"
-          className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--color-text-ink)] hover:text-[var(--color-text-ink)]"
+          className="inline-flex min-h-11 items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold text-[var(--color-text-ink)] hover:bg-[var(--color-tint-primary)]"
         >
-          <ArrowLeft className="size-4" aria-hidden />
+          <ArrowLeft className="size-4" aria-hidden="true" />
           Batal / Kembali ke Direktori
         </Link>
         <button
           type="submit"
           disabled={mengirim}
-          className="inline-flex h-11 items-center gap-2 rounded-lg bg-[var(--color-primary-strong)] px-5 text-sm font-semibold text-[var(--color-text-inverse)] hover:bg-[var(--color-primary)] disabled:opacity-60"
+          className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[var(--color-primary-strong)] px-5 text-sm font-semibold text-[var(--color-text-inverse)] hover:bg-[var(--color-primary)] disabled:opacity-60"
         >
           {mengirim
             ? "Menyimpan..."
             : modeEdit
               ? "Simpan Perubahan"
               : "Simpan Publikasi"}
-          <Send className="size-4" aria-hidden />
+          <Send className="size-4" aria-hidden="true" />
         </button>
       </div>
+
+      <ConfirmActionDialog
+        open={pendingPayload !== null}
+        loading={mengirim}
+        title="Simpan perubahan publikasi?"
+        description="Perubahan pada data publikasi ini akan disimpan."
+        onCancel={() => setPendingPayload(null)}
+        onConfirm={() => {
+          if (pendingPayload) void kirimPayload(pendingPayload);
+        }}
+      />
+
+      <ResultFeedbackDialog
+        open={feedback !== null}
+        variant={feedback?.variant ?? "success"}
+        title={feedback?.title ?? ""}
+        message={feedback?.message ?? ""}
+        onClose={handleFeedbackClose}
+      />
     </form>
   );
 }
+
+export default withFreshOnRevisit(FormulirPublikasiInner);

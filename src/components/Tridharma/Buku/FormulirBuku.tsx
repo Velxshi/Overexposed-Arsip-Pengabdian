@@ -27,7 +27,11 @@ import {
   BUKU_JUDUL_MAKS,
   BUKU_PENERBIT_MAKS,
 } from "@/lib/buku-config";
-import { toastTambah } from "@/components/Tridharma/toast-tambah";
+import {
+  ConfirmActionDialog,
+  ResultFeedbackDialog,
+} from "@/components/ui/action-dialog";
+import { withFreshOnRevisit } from "@/components/ui/fresh-on-revisit";
 
 type Nilai = {
   judul: string;
@@ -131,6 +135,12 @@ export function FormulirBuku({
   const [siap, setSiap] = React.useState(false);
   const [pesanDraf, setPesanDraf] = React.useState<string | null>(null);
   const [submitting, setSubmitting] = React.useState(false);
+  const [confirmEditOpen, setConfirmEditOpen] = React.useState(false);
+  const [feedback, setFeedback] = React.useState<{
+    variant: "success" | "error";
+    title: string;
+    message: string;
+  } | null>(null);
   const [error, setError] = React.useState<string | null>(null);
   const [sukses, setSukses] = React.useState<string | null>(null);
   const errorRef = React.useRef<HTMLDivElement>(null);
@@ -212,16 +222,30 @@ export function FormulirBuku({
     setError(null);
     setSukses(null);
     if (!dataAwal && parsePenulis(nilai.penulis).length === 0) {
-      setError("Isi minimal satu penulis. Pisahkan beberapa penulis dengan titik koma (;).");
+      const pesan =
+        "Isi minimal satu penulis. Pisahkan beberapa penulis dengan titik koma (;).";
+      setError(pesan);
       return;
     }
+
+    if (dataAwal) {
+      setConfirmEditOpen(true);
+      return;
+    }
+
+    void kirimBuku();
+  };
+
+  async function kirimBuku() {
+    if (submitting) return;
     setSubmitting(true);
+    setConfirmEditOpen(false);
     try {
-      // Saat edit, isian nama hanya dikirim bila diubah. Teks lama dari SINTA atau data sebelumnya
-      // bisa memuat karakter yang ditolak API, dan tidak boleh menggagalkan perubahan lain.
       const namaDikirim = Object.fromEntries(
         (["penulis"] as const)
-          .filter((k) => (dataAwal ? nilai[k] !== awal[k] : parsePenulis(nilai[k]).length > 0))
+          .filter((k) =>
+            dataAwal ? nilai[k] !== awal[k] : parsePenulis(nilai[k]).length > 0,
+          )
           .map((k) => [k, parsePenulis(nilai[k]).join("; ") || null]),
       );
 
@@ -231,7 +255,6 @@ export function FormulirBuku({
         kategori: nilai.jenis.trim() || null,
         penerbit: nilai.penerbit.trim() || null,
         isbn: nilai.isbn.trim() || null,
-        // Saat edit hanya dikirim bila diubah.
         ...(!dataAwal || nilai.tempat_terbit !== awal.tempat_terbit
           ? { tempat_terbit: nilai.tempat_terbit.trim() || null }
           : {}),
@@ -251,34 +274,47 @@ export function FormulirBuku({
       } | null;
 
       if (!res.ok) {
-        setError(body?.message ?? "Gagal menyimpan data buku.");
+        const pesan = body?.message ?? "Gagal menyimpan data buku.";
+        setError(pesan);
         return;
       }
 
-      if (dataAwal) {
-        setSukses(body?.message ?? "Perubahan buku berhasil disimpan.");
-        router.refresh();
-        return;
-      }
-
-      if (kunciDraf) {
+      if (!dataAwal && kunciDraf) {
         try {
           localStorage.removeItem(kunciDraf);
         } catch {
           // abaikan
         }
       }
-      toastTambah(body, "Buku berhasil disimpan.");
-      router.push(kembali);
-      router.refresh();
+
+      const pesan =
+        body?.message ??
+        (dataAwal
+          ? "Perubahan buku berhasil disimpan."
+          : "Buku berhasil disimpan.");
+      setSukses(pesan);
+      setFeedback({
+        variant: "success",
+        title: dataAwal ? "Perubahan buku disimpan" : "Buku berhasil disimpan",
+        message: pesan,
+      });
     } catch {
-      setError(
-        "Tidak dapat terhubung ke server. Periksa koneksi lalu coba lagi.",
-      );
+      const pesan =
+        "Tidak dapat terhubung ke server. Periksa koneksi lalu coba lagi.";
+      setError(pesan);
     } finally {
       setSubmitting(false);
     }
-  };
+  }
+
+  function handleFeedbackClose() {
+    const wasSuccess = feedback?.variant === "success";
+    setFeedback(null);
+    if (wasSuccess) {
+      router.push(kembali);
+      router.refresh();
+    }
+  }
 
   const opsiJenis =
     nilai.jenis && !BUKU_JENIS_SARAN.includes(nilai.jenis)
@@ -289,9 +325,9 @@ export function FormulirBuku({
     <form
       onSubmit={handleSubmit}
       aria-busy={submitting}
-      className="flex min-h-full w-full flex-col bg-[#faf8ff]"
+      className="flex w-full flex-1 flex-col justify-between bg-[#faf8ff]"
     >
-      <div className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col gap-6 p-8">
+      <div className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col gap-6 px-4 py-6 sm:px-8">
         {pesanDraf && !sukses && (
           <div
             role="status"
@@ -518,36 +554,53 @@ export function FormulirBuku({
         </section>
       </div>
 
-      <div className="sticky bottom-0 flex h-20 items-center justify-between gap-4 bg-white/95 px-8 shadow-[0_-4px_16px_rgba(0,0,0,0.06)] backdrop-blur-[6px]">
+      <div className="sticky bottom-0 z-20 mt-auto flex min-h-20 flex-wrap items-center justify-between gap-4 border-t border-[var(--color-border-default)] bg-white/95 px-4 py-3 shadow-[0_-4px_16px_rgba(11,42,76,0.06)] backdrop-blur-[6px] sm:px-8">
         <Link
           href={kembali}
           aria-disabled={submitting}
-          className="inline-flex items-center gap-3 rounded-md px-4 py-2.5 text-sm font-semibold text-[#444653] hover:bg-[#f2f3ff] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1e40af]"
+          className="inline-flex min-h-11 items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold text-[#444653] hover:bg-[#f2f3ff] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1e40af]"
         >
-          <ArrowLeft className="size-4" aria-hidden />
+          <ArrowLeft className="size-4" aria-hidden="true" />
           Batal / Kembali ke Direktori
         </Link>
 
         <Button
           type="submit"
           disabled={submitting}
-          className="h-10 min-w-[160px] gap-1.5 rounded-md bg-[#1e40af] px-4 text-sm font-semibold text-white shadow-md hover:bg-[#1e40af]/90 disabled:opacity-80"
+          className="min-h-11 min-w-[164px] gap-1.5 rounded-lg bg-[#00288e] px-5 text-sm font-semibold text-white shadow-sm hover:bg-[#0101b7] disabled:opacity-80"
         >
           {submitting ? (
             <>
-              <Loader2 className="size-3.5 animate-spin" aria-hidden />
+              <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
               Menyimpan...
             </>
           ) : (
             <>
               {modeEdit ? "Simpan Perubahan" : "Simpan Buku"}
-              <Send className="size-3.5" aria-hidden />
+              <Send className="size-3.5" aria-hidden="true" />
             </>
           )}
         </Button>
       </div>
+
+      <ConfirmActionDialog
+        open={confirmEditOpen}
+        loading={submitting}
+        title="Simpan perubahan buku?"
+        description="Perubahan pada data buku ini akan disimpan."
+        onCancel={() => setConfirmEditOpen(false)}
+        onConfirm={() => void kirimBuku()}
+      />
+
+      <ResultFeedbackDialog
+        open={feedback !== null}
+        variant={feedback?.variant ?? "success"}
+        title={feedback?.title ?? ""}
+        message={feedback?.message ?? ""}
+        onClose={handleFeedbackClose}
+      />
     </form>
   );
 }
 
-export default FormulirBuku;
+export default withFreshOnRevisit(FormulirBuku);

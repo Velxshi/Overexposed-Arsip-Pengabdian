@@ -10,10 +10,9 @@ import {
   X,
   XCircle,
 } from "lucide-react";
-import { toast } from "sonner";
-
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { ResultFeedbackDialog } from "@/components/ui/action-dialog";
 
 export type StatusValidasiArsip = "Pending" | "Diterima" | "Ditolak";
 type KeputusanValidasi = "Diterima" | "Ditolak";
@@ -106,18 +105,18 @@ function ValidasiArsipDialog({
       role="presentation"
     >
       <div
-        className="fixed inset-0 bg-[#131b2e]/50 backdrop-blur-[2px]"
+        className="anim-dialog-overlay-in fixed inset-0 bg-[#0b2a4c]/50 backdrop-blur-[2px]"
         onClick={() => {
           if (!loading) onCancel();
         }}
-        aria-hidden
+        aria-hidden="true"
       />
 
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="relative my-auto flex w-full max-w-lg flex-col gap-5 whitespace-normal rounded-2xl bg-white p-6 shadow-[0_16px_48px_rgba(19,27,46,0.24)]"
+        className="anim-dialog-panel-in relative my-auto flex w-full max-w-lg flex-col gap-5 whitespace-normal rounded-2xl bg-white p-6 shadow-[0_16px_48px_rgba(19,27,46,0.24)]"
       >
         {/* Header modal */}
         <div className="flex items-start justify-between gap-3">
@@ -314,6 +313,11 @@ export default function ValidasiArsipActions({
   const [catatan, setCatatan] = useState(catatanSekarang ?? "");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [feedback, setFeedback] = useState<{
+    variant: "success" | "error";
+    title: string;
+    message: string;
+  } | null>(null);
 
   function openDialog(targetMode: KeputusanValidasi) {
     setMode(targetMode);
@@ -358,27 +362,34 @@ export default function ValidasiArsipActions({
       if (!res.ok) {
         const msg = body?.message ?? "Gagal memvalidasi arsip.";
         setError(msg);
-        toast.error("Validasi arsip gagal", { description: msg });
         setLoading(false);
+        setFeedback({
+          variant: "error",
+          title: "Validasi arsip gagal",
+          message: msg,
+        });
         return;
       }
 
-      toast.success(
-        mode === "Diterima"
-          ? "Arsip berhasil diterima"
-          : "Arsip berhasil ditolak",
-        {
-          description: body?.message ?? `"${judul}" telah diperbarui.`,
-        },
-      );
       setOpen(false);
       setLoading(false);
-      router.refresh();
+      setFeedback({
+        variant: "success",
+        title:
+          mode === "Diterima"
+            ? "Arsip berhasil diterima"
+            : "Arsip berhasil ditolak",
+        message: body?.message ?? `"${judul}" telah diperbarui.`,
+      });
     } catch {
       const msg = "Tidak dapat terhubung ke server. Silakan coba lagi.";
       setError(msg);
-      toast.error("Validasi arsip gagal", { description: msg });
       setLoading(false);
+      setFeedback({
+        variant: "error",
+        title: "Validasi arsip gagal",
+        message: msg,
+      });
     }
   }
 
@@ -459,6 +470,18 @@ export default function ValidasiArsipActions({
         onConfirm={handleConfirm}
         onCancel={() => {
           if (!loading) setOpen(false);
+        }}
+      />
+
+      <ResultFeedbackDialog
+        open={feedback !== null}
+        variant={feedback?.variant ?? "success"}
+        title={feedback?.title ?? ""}
+        message={feedback?.message ?? ""}
+        onClose={() => {
+          const wasSuccess = feedback?.variant === "success";
+          setFeedback(null);
+          if (wasSuccess) router.refresh();
         }}
       />
     </>

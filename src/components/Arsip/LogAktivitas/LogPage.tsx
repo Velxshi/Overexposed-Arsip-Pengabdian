@@ -567,6 +567,7 @@ export function LogAktivitasPage({ className }: { className?: string }) {
         getRowKey={(row) => row.id}
         loading={loading}
         loadingMessage="Memuat log aktivitas..."
+        error={error || undefined}
         emptyState={
           q !== "" || aksi !== "semua" || rentang !== "all"
             ? {

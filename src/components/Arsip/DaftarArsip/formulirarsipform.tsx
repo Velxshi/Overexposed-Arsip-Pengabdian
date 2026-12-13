@@ -23,6 +23,11 @@ import {
 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import {
+  ConfirmActionDialog,
+  ResultFeedbackDialog,
+} from "@/components/ui/action-dialog";
+import { withFreshOnRevisit } from "@/components/ui/fresh-on-revisit";
 
 /* ---------- Tipe ---------- */
 
@@ -166,7 +171,7 @@ function RetensiField({ label, value }: { label: string; value: string }) {
 
 /* ---------- Form ---------- */
 
-export default function FormulirArsipForm({
+function FormulirArsipFormInner({
   kategori,
   penciptaUnit,
   mode = "create",
@@ -183,6 +188,12 @@ export default function FormulirArsipForm({
   const router = useRouter();
   const [v, setV] = useState<Values>(initialValues ?? INITIAL);
   const [submitting, setSubmitting] = useState(false);
+  const [confirmEditOpen, setConfirmEditOpen] = useState(false);
+  const [feedback, setFeedback] = useState<{
+    variant: "success" | "error";
+    title: string;
+    message: string;
+  } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const errorRef = useRef<HTMLDivElement>(null);
 
@@ -219,28 +230,33 @@ export default function FormulirArsipForm({
   const linkTrim = v.linkBerkas.trim();
   const linkValid = linkTrim !== "" && isValidHttpUrl(linkTrim);
 
-  async function onSubmit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    if (submitting) return;
+  function validateBeforeSend(): boolean {
     setError(null);
 
     if (!linkTrim) {
-      setError("Link berkas arsip wajib diisi.");
-      return;
+      const msg = "Link berkas arsip wajib diisi.";
+      setError(msg);
+      return false;
     }
     if (!linkValid) {
-      setError("Link berkas tidak valid. Gunakan alamat yang diawali http:// atau https://");
-      return;
+      const msg = "Link berkas tidak valid. Gunakan alamat yang diawali http:// atau https://";
+      setError(msg);
+      return false;
     }
     if (isEdit && !arsipId) {
-      setError("ID arsip tidak ditemukan.");
-      return;
+      const msg = "ID arsip tidak ditemukan.";
+      setError(msg);
+      return false;
     }
+    return true;
+  }
 
+  async function kirimArsip() {
+    if (submitting) return;
     setSubmitting(true);
+    setConfirmEditOpen(false);
 
     try {
-      // Nama field mengikuti yang dibaca parseArsipPayload di API
       const payload = {
         nomor_arsip: v.nomorArsip.trim(),
         nomor_surat: v.nomorSurat.trim(),
@@ -261,24 +277,60 @@ export default function FormulirArsipForm({
       } | null;
 
       if (!res.ok) {
-        setError(data?.message ?? "Gagal menyimpan arsip.");
+        const msg = data?.message ?? "Gagal menyimpan arsip.";
+        setError(msg);
         setSubmitting(false);
         return;
       }
 
-      router.push(DAFTAR_PATH);
-      router.refresh();
+      setSubmitting(false);
+      setFeedback({
+        variant: "success",
+        title: isEdit ? "Perubahan arsip disimpan" : "Arsip berhasil disimpan",
+        message:
+          data?.message ??
+          (isEdit
+            ? "Data arsip berhasil diperbarui dan status validasi dikembalikan ke Menunggu Validasi."
+            : "Berkas arsip baru berhasil ditambahkan ke direktori."),
+      });
     } catch {
-      setError(
-        "Tidak dapat terhubung ke server. Periksa koneksi lalu coba lagi.",
-      );
+      const msg = "Tidak dapat terhubung ke server. Periksa koneksi lalu coba lagi.";
+      setError(msg);
       setSubmitting(false);
     }
   }
 
+  function onSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (submitting) return;
+    if (!validateBeforeSend()) return;
+
+    if (isEdit) {
+      setConfirmEditOpen(true);
+      return;
+    }
+
+    void kirimArsip();
+  }
+
+  function handleFeedbackClose() {
+    const wasSuccess = feedback?.variant === "success";
+    setFeedback(null);
+    if (wasSuccess) {
+      router.push(DAFTAR_PATH);
+      router.refresh();
+    }
+  }
+
   return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-6 px-6 py-6">
-      {error && (
+    <form onSubmit={onSubmit} className="flex flex-1 flex-col justify-between bg-[#faf8ff]">
+      <div className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col gap-6 px-4 py-6 sm:px-6">
+        <div className="flex items-center rounded-xl bg-white px-6 py-4 shadow-[0_1px_1px_rgba(0,0,0,0.05)]">
+          <h1 className="text-2xl font-bold leading-8 tracking-[-0.5px] text-[#131b2e] sm:text-[28px] sm:leading-9">
+            {isEdit ? "Ubah Berkas Arsip" : "Formulir Berkas Arsip"}
+          </h1>
+        </div>
+        {error && (
         <div
           ref={errorRef}
           role="alert"
@@ -487,30 +539,50 @@ export default function FormulirArsipForm({
           </div>
         </Field>
       </SectionCard>
+      </div>
 
       {/* Action bar */}
-      <div className="sticky bottom-0 z-20 -mx-6 mt-2 flex h-20 items-center justify-between bg-white/95 px-8 shadow-[0_-4px_16px_rgba(0,0,0,0.06)] backdrop-blur-[6px]">
+      <div className="sticky bottom-0 z-20 mt-auto flex min-h-20 flex-wrap items-center justify-between gap-3 border-t border-[var(--color-border-default)] bg-white/95 px-4 py-3 shadow-[0_-4px_16px_rgba(11,42,76,0.06)] backdrop-blur-[6px] sm:px-8">
         <Link
           href={DAFTAR_PATH}
-          className="flex items-center gap-3 rounded-md py-2.5 pr-4 text-sm font-semibold leading-5 text-[#444653] hover:text-[#131b2e]"
+          className="inline-flex min-h-11 items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold leading-5 text-[#444653] hover:bg-[#f2f3ff] hover:text-[#131b2e]"
         >
-          <ArrowLeft className="size-3" aria-hidden />
+          <ArrowLeft className="size-3.5" aria-hidden="true" />
           Batal / Kembali ke Direktori
         </Link>
 
         <button
           type="submit"
           disabled={submitting}
-          className="flex h-10 items-center gap-2 rounded-md bg-[#1e40af] px-5 text-sm font-semibold text-white shadow-md hover:bg-[#1e3a9f] disabled:cursor-not-allowed disabled:opacity-60"
+          className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#00288e] px-5 text-sm font-semibold text-white shadow-sm hover:bg-[#0101b7] disabled:cursor-not-allowed disabled:opacity-60"
         >
           {submitting
             ? "Menyimpan..."
             : isEdit
               ? "Simpan Perubahan"
               : "Simpan Arsip"}
-          <Send className="size-3.5" aria-hidden />
+          <Send className="size-3.5" aria-hidden="true" />
         </button>
       </div>
+
+      <ConfirmActionDialog
+        open={confirmEditOpen}
+        loading={submitting}
+        title="Simpan perubahan arsip?"
+        description="Perubahan pada arsip ini akan disimpan dan status validasi dikembalikan ke Menunggu Validasi."
+        onCancel={() => setConfirmEditOpen(false)}
+        onConfirm={() => void kirimArsip()}
+      />
+
+      <ResultFeedbackDialog
+        open={feedback !== null}
+        variant={feedback?.variant ?? "success"}
+        title={feedback?.title ?? ""}
+        message={feedback?.message ?? ""}
+        onClose={handleFeedbackClose}
+      />
     </form>
   );
 }
+
+export default withFreshOnRevisit(FormulirArsipFormInner);

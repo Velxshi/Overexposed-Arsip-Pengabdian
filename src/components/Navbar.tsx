@@ -4,26 +4,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import {
-  Home,
-  LayoutDashboard,
-  Inbox,
-  ShieldCheck,
-  FolderUp,
-  ScrollText,
-  FileText,
-  Microscope,
-  HeartHandshake,
-  ClipboardCheck,
-  BookOpen,
-  GraduationCap,
-  TableProperties,
-  Users,
-  LogIn,
-  Menu,
-  X,
-  type LucideIcon,
-} from "lucide-react";
+import { Home, LayoutDashboard, Inbox, ShieldCheck, FolderUp, ScrollText, FileText, Microscope, HeartHandshake, ClipboardCheck, BookOpen, GraduationCap, TableProperties, Users, LogIn, Menu, X, type LucideIcon } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { getArsipPermissions } from "@/lib/rbac";
@@ -144,22 +125,10 @@ function isNavItemActive(pathname: string, item: NavItem): boolean {
     return pathname === item.href;
   }
   const prefixes = item.matchPrefixes ?? [item.href];
-  return prefixes.some(
-    (prefix) =>
-      pathname === prefix ||
-      (prefix !== "/" && pathname.startsWith(`${prefix}/`)),
-  );
+  return prefixes.some((prefix) => pathname === prefix || (prefix !== "/" && pathname.startsWith(`${prefix}/`)));
 }
 
-function NavLink({
-  item,
-  active,
-  onSelect,
-}: {
-  item: NavItem;
-  active: boolean;
-  onSelect?: () => void;
-}) {
+function NavLink({ item, active, onSelect }: { item: NavItem; active: boolean; onSelect?: () => void }) {
   const Icon = item.icon;
   return (
     <Link
@@ -170,37 +139,41 @@ function NavLink({
       className={cn(
         "group flex h-13 w-full items-center gap-3 rounded-xl px-4 text-base transition-[background-color,color,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.99] motion-reduce:transition-none lg:h-15 lg:text-lg",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-        active
-          ? "bg-[#0000B8] font-semibold text-white shadow-sm"
-          : "font-normal text-slate-600 hover:translate-x-1 hover:bg-slate-100 hover:text-slate-900",
+        active ? "bg-[#0000B8] font-semibold text-white shadow-sm" : "font-normal text-slate-600 hover:translate-x-1 hover:bg-slate-100 hover:text-slate-900",
       )}
     >
-      <Icon
-        className={cn(
-          "size-6 shrink-0 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none lg:size-7",
-          !active && "group-hover:scale-105",
-        )}
-        strokeWidth={1.75}
-      />
+      <Icon className={cn("size-6 shrink-0 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none lg:size-7", !active && "group-hover:scale-105")} strokeWidth={1.75} />
       <span className="truncate">{item.label}</span>
     </Link>
   );
 }
 
 function Logo() {
+  const uid = React.useId();
+  const gradGold = `${uid}-gold`;
+  const gradNavy = `${uid}-navy`;
+
   return (
     <svg
-      viewBox="0 0 56 56"
-      className="size-12 shrink-0 lg:size-14"
+      viewBox="0 0 804 997"
+      preserveAspectRatio="xMidYMid meet"
+      className="h-12 w-auto shrink-0 lg:h-14"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
     >
-      <path d="M22 4 L50 28 L22 52 L22 40 L36 28 L22 16 Z" fill="#14234F" />
-      <path
-        d="M4 10 L24 28 L4 46 L4 36 L14 28 L4 20 Z"
-        fill="#F5A300"
-        stroke="#14234F"
-        strokeWidth="2"
-      />
+      <path d="M101.716 755.235L0.708008 656.248L271.408 381.507L0.708008 105.757L100.705 6.76929L474.433 381.507L101.716 755.235Z" fill={`url(#${gradGold})`} stroke="black" />
+      <path d="M770.386 995.633H568.371L276.459 699.681L600.693 375.447L326.963 102.726L427.97 0.708862L802.708 375.447L478.474 699.681L770.386 995.633Z" fill={`url(#${gradNavy})`} stroke="black" />
+      <defs>
+        <linearGradient id={gradGold} x1="237.571" y1="6.76929" x2="237.571" y2="755.235" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#FFC100" />
+          <stop offset="1" stopColor="#FF9500" />
+        </linearGradient>
+        <linearGradient id={gradNavy} x1="539.584" y1="0.708862" x2="539.584" y2="995.633" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#20427A" />
+          <stop offset="1" stopColor="#23294F" />
+        </linearGradient>
+      </defs>
     </svg>
   );
 }
@@ -226,11 +199,7 @@ function isProtectedClientPath(pathname: string): boolean {
   );
 }
 
-export function AppSidebar({
-  className,
-  permissions,
-  ...props
-}: AppSidebarProps) {
+export function AppSidebar({ className, permissions, ...props }: AppSidebarProps) {
   const pathname = usePathname();
   const router = useRouter();
   const live = useLiveSession(pathname);
@@ -256,18 +225,14 @@ export function AppSidebar({
     );
   }, [live.loaded, live.user, permissions]);
 
-  const wasAuthenticatedRef = React.useRef<boolean>(
-    Boolean(permissions?.isAuthenticated),
-  );
+  const wasAuthenticatedRef = React.useRef<boolean>(Boolean(permissions?.isAuthenticated));
   const syncedAuthKeyRef = React.useRef<string | null>(null);
 
   React.useEffect(() => {
     if (!live.loaded) return;
     if (pathname === "/login" || pathname.startsWith("/login/")) return;
 
-    const liveKey = live.user
-      ? `${live.user.sub}:${live.user.role}:${live.user.dosen_id ?? ""}`
-      : "guest";
+    const liveKey = live.user ? `${live.user.sub}:${live.user.role}:${live.user.dosen_id ?? ""}` : "guest";
 
     if (wasAuthenticatedRef.current && !live.user) {
       // Sesi baru saja kedaluwarsa saat tab terbuka: segarkan halaman atau arahkan ke /login bila di rute privat.
@@ -283,8 +248,7 @@ export function AppSidebar({
 
     if (live.user) {
       wasAuthenticatedRef.current = true;
-      const serverOutOfSync =
-        !permissions?.isAuthenticated || permissions.role !== live.user.role;
+      const serverOutOfSync = !permissions?.isAuthenticated || permissions.role !== live.user.role;
       if (serverOutOfSync && syncedAuthKeyRef.current !== liveKey) {
         syncedAuthKeyRef.current = liveKey;
         router.refresh();
@@ -318,16 +282,13 @@ export function AppSidebar({
       groups
         .map((group) => ({
           ...group,
-          items: group.items.filter(
-            (item) => !item.izin || effectivePermissions?.[item.izin],
-          ),
+          items: group.items.filter((item) => !item.izin || effectivePermissions?.[item.izin]),
         }))
         .filter((group) => group.items.length > 0),
     [effectivePermissions],
   );
 
-  const isLoginPage =
-    pathname === "/login" || pathname.startsWith("/login/");
+  const isLoginPage = pathname === "/login" || pathname.startsWith("/login/");
   if (isLoginPage) {
     return null;
   }
@@ -336,17 +297,13 @@ export function AppSidebar({
 
   const renderSidebarContent = (onItemSelect?: () => void) => (
     <>
-      <div className="flex w-full flex-1 flex-col overflow-y-auto">
+      <div className="sidebar-scrollbar flex w-full flex-1 flex-col overflow-y-auto">
         <div className="flex items-center justify-between gap-2 px-4 py-5 lg:py-6">
           <div className="flex items-center gap-2">
             <Logo />
             <div className="leading-tight">
-              <p className="text-base font-extrabold tracking-wider text-[#0A2A8F]">
-                SI RPL UPI
-              </p>
-              <p className="text-xs font-semibold text-slate-700 lg:text-sm">
-                Arsip Program Studi - Data Tridharma Dosen
-              </p>
+              <p className="text-base font-extrabold tracking-wider text-[#0A2A8F]">SI RPL UPI</p>
+              <p className="text-xs font-semibold text-slate-700 lg:text-sm">Arsip Program Studi - Data Tridharma Dosen</p>
             </div>
           </div>
 
@@ -362,28 +319,14 @@ export function AppSidebar({
           )}
         </div>
 
-        <nav
-          className="flex w-full flex-col gap-1.5 px-2 pb-4 lg:gap-2"
-          aria-label="Navigasi utama"
-        >
-          <NavLink
-            item={mainItem}
-            active={isNavItemActive(pathname, mainItem)}
-            onSelect={onItemSelect}
-          />
+        <nav className="flex w-full flex-col gap-1.5 px-2 pb-4 lg:gap-2" aria-label="Navigasi utama">
+          <NavLink item={mainItem} active={isNavItemActive(pathname, mainItem)} onSelect={onItemSelect} />
 
           {visibleGroups.map((group) => (
             <div key={group.title} className="mt-4 flex flex-col gap-1">
-              <p className="px-4 pb-1 text-xs font-bold uppercase tracking-widest text-slate-500 lg:text-sm">
-                {group.title}
-              </p>
+              <p className="px-4 pb-1 text-xs font-bold uppercase tracking-widest text-slate-500 lg:text-sm">{group.title}</p>
               {group.items.map((item) => (
-                <NavLink
-                  key={item.href}
-                  item={item}
-                  active={isNavItemActive(pathname, item)}
-                  onSelect={onItemSelect}
-                />
+                <NavLink key={item.href} item={item} active={isNavItemActive(pathname, item)} onSelect={onItemSelect} />
               ))}
             </div>
           ))}
@@ -393,11 +336,7 @@ export function AppSidebar({
       {/* Footer hanya untuk pengunjung yang belum login (tombol keluar ada di dropdown profil TopBar) */}
       {!isAuthenticated && (
         <div className="w-full bg-[#F1F2FE] px-4 py-5 lg:py-6">
-          <Link
-            href="/login"
-            onClick={onItemSelect}
-            className="inline-flex items-center gap-2 text-base font-semibold text-[#00288e] hover:text-[#1e40af] lg:text-lg"
-          >
+          <Link href="/login" onClick={onItemSelect} className="inline-flex items-center gap-2 text-base font-semibold text-[#00288e] hover:text-[#1e40af] lg:text-lg">
             <LogIn className="size-6" strokeWidth={2} />
             Masuk Sistem
           </Link>
@@ -424,30 +363,18 @@ export function AppSidebar({
       </button>
 
       {/* Backdrop & Drawer untuk Tablet / Mobile (< 1024px) */}
-      <div
-        className={cn(
-          "fixed inset-0 z-50 lg:hidden",
-          mobileOpen ? "pointer-events-auto" : "pointer-events-none",
-        )}
-        role="dialog"
-        aria-modal={mobileOpen ? "true" : undefined}
-        aria-hidden={!mobileOpen}
-        aria-label="Menu navigasi"
-      >
+      <div className={cn("fixed inset-0 z-50 lg:hidden", mobileOpen ? "pointer-events-auto" : "pointer-events-none")} role="dialog" aria-modal={mobileOpen ? "true" : undefined} aria-hidden={!mobileOpen} aria-label="Menu navigasi">
         <div
           aria-hidden="true"
           onClick={closeMobile}
-          className={cn(
-            "fixed inset-0 bg-black/45 backdrop-blur-[2px] transition-opacity duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
-            mobileOpen ? "opacity-100" : "opacity-0",
-          )}
+          className={cn("fixed inset-0 bg-black/45 backdrop-blur-[2px] transition-opacity duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none", mobileOpen ? "opacity-100" : "opacity-0")}
         />
 
         <aside
           id="mobile-sidebar-drawer"
           inert={!mobileOpen ? true : undefined}
           className={cn(
-            "fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] flex-col overflow-y-auto bg-white shadow-2xl transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform motion-reduce:transition-none",
+            "fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] flex-col overflow-hidden bg-white shadow-2xl transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform motion-reduce:transition-none",
             mobileOpen ? "translate-x-0" : "-translate-x-full",
           )}
         >
@@ -456,13 +383,7 @@ export function AppSidebar({
       </div>
 
       {/* Sidebar Desktop (>= 1024px) */}
-      <aside
-        className={cn(
-          "inset-y-0 left-0 z-30 hidden w-64 shrink-0 flex-col overflow-y-auto border-r border-[#eaedff] bg-white lg:flex",
-          className,
-        )}
-        {...props}
-      >
+      <aside className={cn("inset-y-0 left-0 z-30 hidden w-64 shrink-0 flex-col overflow-hidden border-r border-[#eaedff] bg-white lg:flex", className)} {...props}>
         {renderSidebarContent()}
       </aside>
     </>

@@ -213,6 +213,30 @@ describe("parseArsipListFilters", () => {
   it.each(["abc", "0", "10000", "2026.5"])("menolak tahun %j", (tahun) => {
     expect(parseArsipListFilters(new URLSearchParams({ tahun })).ok).toBe(false);
   });
+
+  it("memfilter status retensi dan status validasi tanpa membedakan huruf besar kecil", () => {
+    const hasil = parseArsipListFilters(
+      new URLSearchParams({ retensi: "inaktif", validasi: "diterima" }),
+    );
+    expect(hasil).toEqual({
+      ok: true,
+      filters: {
+        search: "",
+        kategoriId: undefined,
+        kategoriKode: undefined,
+        tahun: undefined,
+        statusRetensi: "Inaktif",
+        statusValidasi: "Diterima",
+        page: 1,
+        pageSize: 10,
+      },
+    });
+  });
+
+  it("menolak parameter status retensi atau validasi yang tidak dikenal", () => {
+    expect(parseArsipListFilters(new URLSearchParams({ retensi: "arsip_lama" })).ok).toBe(false);
+    expect(parseArsipListFilters(new URLSearchParams({ validasi: "disetujui" })).ok).toBe(false);
+  });
 });
 
 describe("listArsipFromView", () => {
@@ -227,6 +251,8 @@ describe("listArsipFromView", () => {
     tanggal_arsip: new Date("2026-03-10T00:00:00.000Z"),
     retensi_aktif_tahun: 2,
     retensi_inaktif_tahun: 3,
+    status_retensi: "Aktif" as const,
+    status_validasi: "Pending" as const,
   };
 
   const awal = { search: "", page: 1, pageSize: 10 };
@@ -245,7 +271,7 @@ describe("listArsipFromView", () => {
     );
   });
 
-  it("memetakan baris view menjadi item daftar tanpa status retensi dan validasi", async () => {
+  it("memetakan baris view menjadi item daftar lengkap dengan status retensi dan status validasi", async () => {
     const hasil = await listArsipFromView(awal);
 
     expect(hasil.items).toEqual([
@@ -259,9 +285,24 @@ describe("listArsipFromView", () => {
         kategori: { kode: "ADM", nama: "Arsip Administrasi" },
         retensi_aktif_tahun: 2,
         retensi_inaktif_tahun: 3,
+        status_retensi: "Aktif",
+        status_validasi: "Pending",
       },
     ]);
-    expect(panggilanDaftar().teks).not.toMatch(/status/i);
+    expect(panggilanDaftar().teks).toContain('"status" AS "status_retensi"');
+    expect(panggilanDaftar().teks).toContain('"status_validasi"');
+  });
+
+  it("menyaring query berdasarkan statusRetensi dan statusValidasi", async () => {
+    await listArsipFromView({
+      ...awal,
+      statusRetensi: "Dimusnahkan",
+      statusValidasi: "Ditolak",
+    });
+    const { whereSql } = panggilanDaftar();
+    expect(whereSql.sql).toContain('"status" =');
+    expect(whereSql.sql).toContain('"status_validasi"::text =');
+    expect(whereSql.values).toEqual(["Dimusnahkan", "Ditolak"]);
   });
 
   describe("pencarian", () => {

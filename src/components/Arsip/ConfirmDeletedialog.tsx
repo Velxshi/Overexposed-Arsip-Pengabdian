@@ -2,7 +2,10 @@
 
 import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
-import { CircleAlert } from "lucide-react";
+import { CircleAlert, Loader2 } from "lucide-react";
+
+import { useAnimatedMount } from "@/components/ui/action-dialog";
+import { cn } from "@/lib/utils";
 
 type Props = {
   open: boolean;
@@ -26,6 +29,7 @@ export default function ConfirmDeleteDialog({
   const cancelRef = useRef<HTMLButtonElement>(null);
   const onCancelRef = useRef(onCancel);
   const loadingRef = useRef(loading);
+  const { mounted, closing } = useAnimatedMount(open);
 
   useEffect(() => {
     onCancelRef.current = onCancel;
@@ -35,10 +39,8 @@ export default function ConfirmDeleteDialog({
   useEffect(() => {
     if (!open) return;
 
-    // Fokus awal ke tombol Batal (aksi yang paling aman)
     cancelRef.current?.focus();
 
-    // Kunci scroll halaman selama modal terbuka
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
 
@@ -53,51 +55,51 @@ export default function ConfirmDeleteDialog({
     };
   }, [open]);
 
-  if (!open || typeof document === "undefined") return null;
+  if (!mounted || typeof document === "undefined") return null;
 
-  // Portal ke body: lepas dari style tabel (whitespace-nowrap, dll.)
-  // dan dari induk yang punya transform/overflow
   return createPortal(
     <div
       className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto p-4 font-(family-name:--font-plus-jakarta)"
       role="presentation"
     >
-      {/* Latar belakang */}
       <div
-        className="fixed inset-0 bg-[#131b2e]/50 backdrop-blur-[2px]"
+        className={cn(
+          "fixed inset-0 bg-[#0b2a4c]/50 backdrop-blur-[2px]",
+          closing ? "anim-dialog-overlay-out" : "anim-dialog-overlay-in",
+        )}
         onClick={() => {
           if (!loading) onCancel();
         }}
-        aria-hidden
+        aria-hidden="true"
       />
 
-      {/* Dialog */}
       <div
         role="alertdialog"
         aria-modal="true"
         aria-describedby="confirm-delete-message"
-        className="relative my-auto flex w-full max-w-110 flex-col items-center gap-5 whitespace-normal rounded-2xl bg-white px-5 pb-6 pt-8 shadow-[0_16px_48px_rgba(19,27,46,0.24)] sm:gap-6 sm:rounded-3xl sm:px-8 sm:pb-8 sm:pt-10"
+        className={cn(
+          "relative my-auto flex w-full max-w-md flex-col items-center gap-5 whitespace-normal rounded-2xl border border-[var(--color-border-default)] bg-[var(--color-bg-surface)] px-6 pb-6 pt-7 shadow-[0_16px_48px_rgba(11,42,76,0.24)]",
+          closing ? "anim-dialog-panel-out" : "anim-dialog-panel-in",
+        )}
       >
-        <CircleAlert
-          className="size-14 shrink-0 text-[#ba1a1a] sm:size-20"
-          strokeWidth={2.25}
-          aria-hidden
-        />
+        <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-[var(--color-danger-bg)] text-[var(--color-danger-solid)]">
+          <CircleAlert className="size-8" strokeWidth={2} aria-hidden="true" />
+        </span>
 
         <p
           id="confirm-delete-message"
-          className="w-full max-w-85 wrap-break-word text-center text-base font-medium leading-6 text-black sm:text-xl sm:leading-8"
+          className="w-full wrap-break-word text-center text-base font-semibold leading-6 text-[var(--color-text-ink)]"
         >
           {message}
         </p>
 
-        <div className="flex w-full items-center gap-3 sm:gap-4">
+        <div className="grid w-full grid-cols-2 gap-3">
           <button
             ref={cancelRef}
             type="button"
             onClick={onCancel}
             disabled={loading}
-            className="flex h-11 min-w-0 flex-1 items-center justify-center rounded-lg bg-white px-3 text-sm font-medium text-black shadow-[0_1px_4px_rgba(0,0,0,0.2)] hover:bg-[#f2f3ff] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1e40af]/40 disabled:cursor-not-allowed disabled:opacity-60 sm:h-12 sm:px-4 sm:text-base"
+            className="inline-flex min-h-11 items-center justify-center rounded-xl border border-[#6f7387] bg-[var(--color-bg-surface)] px-4 py-2.5 text-sm font-semibold text-[var(--color-text-ink)] transition-colors hover:bg-[var(--color-tint-neutral)] disabled:opacity-60"
           >
             {cancelLabel}
           </button>
@@ -105,9 +107,16 @@ export default function ConfirmDeleteDialog({
             type="button"
             onClick={onConfirm}
             disabled={loading}
-            className="flex h-11 min-w-0 flex-1 items-center justify-center rounded-lg bg-[#ba1a1a] px-3 text-sm font-medium text-white shadow-[0_1px_4px_rgba(0,0,0,0.2)] hover:bg-[#93000a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ba1a1a]/40 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 sm:h-12 sm:px-4 sm:text-base"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[var(--color-danger-solid)] px-4 py-2.5 text-sm font-semibold text-[var(--color-text-inverse)] shadow-sm transition-colors hover:bg-[#93000a] disabled:opacity-60"
           >
-            {loading ? "Menghapus..." : confirmLabel}
+            {loading ? (
+              <>
+                <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                Menghapus...
+              </>
+            ) : (
+              confirmLabel
+            )}
           </button>
         </div>
       </div>

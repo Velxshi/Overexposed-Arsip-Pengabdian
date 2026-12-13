@@ -6,6 +6,7 @@ import {
   Eye,
   FileStack,
   FolderOpen,
+  Info,
   Loader2,
   Pencil,
   Plus,
@@ -14,10 +15,13 @@ import {
   X,
 } from "lucide-react";
 import Link from "next/link";
-import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  ConfirmActionDialog,
+  ResultFeedbackDialog,
+} from "@/components/ui/action-dialog";
 import { cn } from "@/lib/utils";
 import ConfirmDeleteDialog from "../ConfirmDeletedialog";
 import DataTable, { type DataTableColumn } from "../DataTable";
@@ -109,6 +113,13 @@ export function KategoriArsipPage({
     retensiInaktif: 1,
   });
   const [savingEdit, setSavingEdit] = React.useState(false);
+  const [editError, setEditError] = React.useState<string | null>(null);
+  const [confirmEditOpen, setConfirmEditOpen] = React.useState(false);
+  const [feedback, setFeedback] = React.useState<{
+    variant: "success" | "error";
+    title: string;
+    message: string;
+  } | null>(null);
 
   // Hapus kategori
   const [deleteTarget, setDeleteTarget] = React.useState<KategoriArsip | null>(
@@ -207,6 +218,7 @@ export function KategoriArsipPage({
       return;
     }
     setEditTarget(item);
+    setEditError(null);
     setEditForm({
       kode: item.kode,
       nama: item.nama,
@@ -215,8 +227,14 @@ export function KategoriArsipPage({
     });
   }
 
-  async function submitEdit(e: React.FormEvent<HTMLFormElement>) {
+  function submitEdit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (!editTarget || savingEdit) return;
+    setEditError(null);
+    setConfirmEditOpen(true);
+  }
+
+  async function executeEdit() {
     if (!editTarget || savingEdit) return;
     setSavingEdit(true);
 
@@ -238,19 +256,21 @@ export function KategoriArsipPage({
         message?: string;
       } | null;
 
+      setConfirmEditOpen(false);
+
       if (!res.ok) {
-        toast.error("Kategori gagal diperbarui", {
-          description:
-            result?.message ?? "Terjadi kesalahan saat memperbarui kategori.",
-        });
+        setEditError(
+          result?.message ?? "Terjadi kesalahan saat memperbarui kategori.",
+        );
         return;
       }
 
-      toast.success("Kategori berhasil diperbarui", {
-        description:
-          result?.message ?? `"${editForm.nama}" telah diperbarui.`,
-      });
       setEditTarget(null);
+      setFeedback({
+        variant: "success",
+        title: "Kategori berhasil diperbarui",
+        message: result?.message ?? `"${editForm.nama}" telah diperbarui.`,
+      });
 
       if (data !== undefined) {
         router.refresh();
@@ -258,9 +278,8 @@ export function KategoriArsipPage({
         setReloadKey((k) => k + 1);
       }
     } catch {
-      toast.error("Kategori gagal diperbarui", {
-        description: "Tidak dapat terhubung ke server. Coba lagi.",
-      });
+      setConfirmEditOpen(false);
+      setEditError("Tidak dapat terhubung ke server. Coba lagi.");
     } finally {
       setSavingEdit(false);
     }
@@ -280,16 +299,22 @@ export function KategoriArsipPage({
         message?: string;
       } | null;
 
+      setDeleteTarget(null);
+
       if (!res.ok) {
-        toast.error("Kategori gagal dihapus", {
-          description:
+        setFeedback({
+          variant: "error",
+          title: "Kategori gagal dihapus",
+          message:
             result?.message ?? "Terjadi kesalahan saat menghapus kategori.",
         });
         return;
       }
 
-      toast.success("Kategori berhasil dihapus", {
-        description: result?.message ?? `"${target.nama}" telah dihapus.`,
+      setFeedback({
+        variant: "success",
+        title: "Kategori berhasil dihapus",
+        message: result?.message ?? `"${target.nama}" telah dihapus.`,
       });
       onDelete?.(target);
 
@@ -301,12 +326,14 @@ export function KategoriArsipPage({
         setReloadKey((k) => k + 1);
       }
     } catch {
-      toast.error("Kategori gagal dihapus", {
-        description: "Tidak dapat terhubung ke server. Coba lagi.",
+      setDeleteTarget(null);
+      setFeedback({
+        variant: "error",
+        title: "Kategori gagal dihapus",
+        message: "Tidak dapat terhubung ke server. Coba lagi.",
       });
     } finally {
       setDeleting(false);
-      setDeleteTarget(null);
     }
   }
 
@@ -524,12 +551,12 @@ export function KategoriArsipPage({
           role="dialog"
           aria-modal="true"
           aria-labelledby="detail-kategori-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-[2px]"
+          className="anim-dialog-overlay-in fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-[2px]"
           onClick={(e) => {
             if (e.target === e.currentTarget) setViewTarget(null);
           }}
         >
-          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
+          <div className="anim-dialog-panel-in w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <span className="inline-flex rounded bg-[#e2e7ff] px-2.5 py-0.5 font-mono text-xs font-bold text-[#00288e]">
@@ -589,21 +616,7 @@ export function KategoriArsipPage({
               </div>
             </dl>
 
-            <div className="mt-6 flex justify-end gap-2">
-              {canManage && (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  onClick={() => {
-                    const target = viewTarget;
-                    setViewTarget(null);
-                    handleEditClick(target);
-                  }}
-                  className="rounded-lg bg-[#eaedff] px-4 text-xs font-semibold text-[#131b2e] hover:bg-[#dde1ff]"
-                >
-                  Ubah Kategori
-                </Button>
-              )}
+            <div className="mt-6 flex justify-end">
               <Button
                 type="button"
                 onClick={() => setViewTarget(null)}
@@ -622,7 +635,7 @@ export function KategoriArsipPage({
           role="dialog"
           aria-modal="true"
           aria-labelledby="edit-kategori-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-[2px]"
+          className="anim-dialog-overlay-in fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-[2px]"
           onClick={(e) => {
             if (e.target === e.currentTarget && !savingEdit) {
               setEditTarget(null);
@@ -631,7 +644,7 @@ export function KategoriArsipPage({
         >
           <form
             onSubmit={submitEdit}
-            className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl"
+            className="anim-dialog-panel-in w-full max-w-md rounded-2xl bg-white p-6 shadow-xl"
           >
             <div className="flex items-center justify-between">
               <h2
@@ -650,6 +663,16 @@ export function KategoriArsipPage({
                 <X className="size-4.5" />
               </button>
             </div>
+
+            {editError && (
+              <div
+                role="alert"
+                className="mt-4 flex items-start gap-2 rounded-xl bg-[#ffdad6] px-4 py-3 text-sm font-semibold text-[#93000a]"
+              >
+                <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
+                {editError}
+              </div>
+            )}
 
             <div className="mt-4 flex flex-col gap-4">
               <div className="flex flex-col gap-1.5">
@@ -759,6 +782,19 @@ export function KategoriArsipPage({
         </div>
       )}
 
+      <ConfirmActionDialog
+        open={confirmEditOpen}
+        loading={savingEdit}
+        title="Simpan perubahan kategori?"
+        description={
+          editTarget
+            ? `Perubahan pada kategori "${editForm.nama || editTarget.nama}" (${editForm.kode.toUpperCase() || editTarget.kode}) akan disimpan.`
+            : undefined
+        }
+        onCancel={() => setConfirmEditOpen(false)}
+        onConfirm={executeEdit}
+      />
+
       <ConfirmDeleteDialog
         open={deleteTarget !== null}
         loading={deleting}
@@ -769,6 +805,14 @@ export function KategoriArsipPage({
         }
         onCancel={() => setDeleteTarget(null)}
         onConfirm={confirmDelete}
+      />
+
+      <ResultFeedbackDialog
+        open={feedback !== null}
+        variant={feedback?.variant ?? "success"}
+        title={feedback?.title ?? ""}
+        message={feedback?.message ?? ""}
+        onClose={() => setFeedback(null)}
       />
     </div>
   );

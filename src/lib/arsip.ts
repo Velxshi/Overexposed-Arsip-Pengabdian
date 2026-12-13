@@ -3,8 +3,22 @@ import { Prisma, type StatusValidasi } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 import { KATEGORI_INT_MAX, KATEGORI_SMALLINT_MAX, parseKategoriIdParam, parseKategoriJsonBody, parseKategoriSmallInt } from "@/lib/kategori";
 import { getArsipPermissions } from "@/lib/rbac";
-import { hitungRetensi, type HasilRetensi } from "@/lib/retensi";
+import { hitungRetensi, type HasilRetensi, type StatusRetensi } from "@/lib/retensi";
 import { getSession, type LocalSessionPayload } from "@/lib/session";
+
+export type { StatusRetensi };
+
+const STATUS_RETENSI_MAP: Record<string, StatusRetensi> = {
+  aktif: "Aktif",
+  inaktif: "Inaktif",
+  dimusnahkan: "Dimusnahkan",
+};
+
+const STATUS_VALIDASI_MAP: Record<string, StatusValidasi> = {
+  pending: "Pending",
+  diterima: "Diterima",
+  ditolak: "Ditolak",
+};
 
 const DEFAULT_ARSIP_PAGE_SIZE = 10;
 const MAX_ARSIP_PAGE_SIZE = 50;
@@ -83,6 +97,8 @@ export interface ArsipListFilters {
   kategoriId?: number;
   kategoriKode?: string;
   tahun?: number;
+  statusRetensi?: StatusRetensi;
+  statusValidasi?: StatusValidasi;
   page: number;
   pageSize: number;
 }
@@ -128,6 +144,36 @@ export function parseArsipListFilters(params: URLSearchParams): { ok: true; filt
   const tahunParsed = parseOptionalPositiveInt(params.get("tahun"), "tahun", 9999);
   if (!tahunParsed.ok) return tahunParsed;
 
+  let statusRetensi: StatusRetensi | undefined;
+  const rawRetensi = (
+    params.get("status_retensi") ??
+    params.get("statusRetensi") ??
+    params.get("retensi") ??
+    ""
+  ).trim();
+  if (rawRetensi) {
+    const mapped = STATUS_RETENSI_MAP[rawRetensi.toLowerCase()];
+    if (!mapped) {
+      return { ok: false, message: "Parameter status retensi tidak valid." };
+    }
+    statusRetensi = mapped;
+  }
+
+  let statusValidasi: StatusValidasi | undefined;
+  const rawValidasi = (
+    params.get("status_validasi") ??
+    params.get("statusValidasi") ??
+    params.get("validasi") ??
+    ""
+  ).trim();
+  if (rawValidasi) {
+    const mapped = STATUS_VALIDASI_MAP[rawValidasi.toLowerCase()];
+    if (!mapped) {
+      return { ok: false, message: "Parameter status validasi tidak valid." };
+    }
+    statusValidasi = mapped;
+  }
+
   const page = Math.max(1, Number.parseInt(params.get("page") ?? "1", 10) || 1);
   const rawPageSize = Number.parseInt(params.get("pageSize") ?? params.get("limit") ?? String(DEFAULT_ARSIP_PAGE_SIZE), 10);
   const pageSize = Number.isInteger(rawPageSize) ? Math.min(MAX_ARSIP_PAGE_SIZE, Math.max(1, rawPageSize)) : DEFAULT_ARSIP_PAGE_SIZE;
@@ -139,6 +185,8 @@ export function parseArsipListFilters(params: URLSearchParams): { ok: true; filt
       kategoriId,
       kategoriKode,
       tahun: tahunParsed.value,
+      ...(statusRetensi ? { statusRetensi } : {}),
+      ...(statusValidasi ? { statusValidasi } : {}),
       page,
       pageSize,
     },
@@ -194,16 +242,14 @@ interface VArsipListRow {
   tanggal_arsip: Date;
   retensi_aktif_tahun: number;
   retensi_inaktif_tahun: number;
+  status_retensi?: StatusRetensi;
+  status_validasi?: StatusValidasi;
 }
 
 export function escapeLikePattern(value: string): string {
   return value.replace(/[\\%_]/g, "\\$&");
 }
 
-/**
- * Daftar arsip dari PostgreSQL view v_arsip sesuai PRD 6.3 & issue.
- * Sengaja TIDAK memilih atau mengembalikan status retensi, status validasi, maupun catatan validasi.
- */
 export async function listArsipFromView(filters: ArsipListFilters) {
   const conditions: Prisma.Sql[] = [];
 
@@ -224,6 +270,14 @@ export async function listArsipFromView(filters: ArsipListFilters) {
     conditions.push(Prisma.sql`("tanggal_arsip" >= ${startDate}::date AND "tanggal_arsip" < ${endDate}::date)`);
   }
 
+  if (filters.statusRetensi !== undefined) {
+    conditions.push(Prisma.sql`"status" = ${filters.statusRetensi}`);
+  }
+
+  if (filters.statusValidasi !== undefined) {
+    conditions.push(Prisma.sql`"status_validasi"::text = ${filters.statusValidasi}`);
+  }
+
   const whereSql = conditions.length > 0 ? Prisma.sql`WHERE ${Prisma.join(conditions, " AND ")}` : Prisma.empty;
 
   const offset = (filters.page - 1) * filters.pageSize;
@@ -240,7 +294,9 @@ export async function listArsipFromView(filters: ArsipListFilters) {
         "kategori_nama",
         "tanggal_arsip",
         "retensi_aktif_tahun",
-        "retensi_inaktif_tahun"
+        "retensi_inaktif_tahun",
+        "status" AS "status_retensi",
+        "status_validasi"
       FROM "v_arsip"
       ${whereSql}
       ORDER BY "tanggal_arsip" DESC, "id" DESC
@@ -270,6 +326,14 @@ export async function listArsipFromView(filters: ArsipListFilters) {
       },
       retensi_aktif_tahun: row.retensi_aktif_tahun,
       retensi_inaktif_tahun: row.retensi_inaktif_tahun,
+      status_retensi:
+        row.status_retensi ??
+        hitungRetensi(
+          row.tanggal_arsip,
+          row.retensi_aktif_tahun,
+          row.retensi_inaktif_tahun,
+        ).status,
+      status_validasi: row.status_validasi ?? "Pending",
     })),
     pagination: {
       page: filters.page,

@@ -155,7 +155,118 @@
   }
   html {
     @apply font-sans;
+    scrollbar-gutter: stable;
   }
+}
+
+@keyframes dialog-overlay-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes dialog-overlay-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes dialog-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes dialog-panel-out {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(6px) scale(0.97);
+  }
+}
+
+.anim-dialog-overlay-in {
+  animation: dialog-overlay-in 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.anim-dialog-overlay-out {
+  animation: dialog-overlay-out 150ms ease-in both;
+}
+
+.anim-dialog-panel-in {
+  animation: dialog-panel-in 210ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.anim-dialog-panel-out {
+  animation: dialog-panel-out 150ms ease-in both;
+}
+
+dialog[open] {
+  animation: dialog-panel-in 210ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+dialog[open]::backdrop {
+  animation: dialog-overlay-in 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+dialog[open][data-closing="true"] {
+  animation: dialog-panel-out 150ms ease-in both;
+}
+
+dialog[open][data-closing="true"]::backdrop {
+  animation: dialog-overlay-out 150ms ease-in both;
+}
+
+.sidebar-scrollbar {
+  scrollbar-gutter: stable;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  .sidebar-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+  }
+
+  .sidebar-scrollbar:hover,
+  .sidebar-scrollbar:focus-within {
+    scrollbar-color: var(--color-border-strong) transparent;
+  }
+}
+
+.sidebar-scrollbar::-webkit-scrollbar {
+  width: 6px;
+}
+
+.sidebar-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.sidebar-scrollbar::-webkit-scrollbar-thumb {
+  background-color: transparent;
+  border-radius: 9999px;
+}
+
+.sidebar-scrollbar:hover::-webkit-scrollbar-thumb,
+.sidebar-scrollbar:focus-within::-webkit-scrollbar-thumb {
+  background-color: var(--color-border-strong);
+}
+
+.sidebar-scrollbar:hover::-webkit-scrollbar-thumb:hover {
+  background-color: var(--color-text-muted);
 }
 
 @media (prefers-reduced-motion: reduce) {

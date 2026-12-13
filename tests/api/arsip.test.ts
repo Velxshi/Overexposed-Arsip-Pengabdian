@@ -124,6 +124,21 @@ describe("GET /api/arsip (daftar)", () => {
     expect(mocks.db.$queryRaw).not.toHaveBeenCalled();
   });
 
+  it("meneruskan filter status retensi dan status validasi serta menolak nilai tidak sah", async () => {
+    await GET(new NextRequest(`${URL_ARSIP}?retensi=Aktif&validasi=Pending`));
+    const daftar = mocks.db.$queryRaw.mock.calls.find(
+      (panggilan: unknown[]) => !(panggilan[0] as string[]).join("").includes("COUNT(*)"),
+    ) as unknown[];
+    const [, whereSql] = daftar as [unknown, { sql: string; values: unknown[] }];
+
+    expect(whereSql.sql).toContain('"status" =');
+    expect(whereSql.sql).toContain('"status_validasi"::text =');
+    expect(whereSql.values).toEqual(["Aktif", "Pending"]);
+
+    const invalidRes = await GET(new NextRequest(`${URL_ARSIP}?retensi=tidak_ada`));
+    expect(invalidRes.status).toBe(400);
+  });
+
   it("500 bila database gagal", async () => {
     mocks.db.$queryRaw.mockRejectedValue(new Error("db mati"));
     expect((await GET(new NextRequest(URL_ARSIP))).status).toBe(500);

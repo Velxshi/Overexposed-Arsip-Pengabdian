@@ -1,21 +1,22 @@
-// app/(dashboard)/arsip/kategori/formulir/page.tsx
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
-import { CheckCircle2 } from "lucide-react";
+import { useRouter } from "next/navigation";
 
 import FormulirKategoriArsip, {
   type FormKategoriArsipValues,
 } from "@/components/Arsip/Kategori/FormulirKategoriArsip";
+import { ResultFeedbackDialog } from "@/components/ui/action-dialog";
 
 export default function Page() {
-  const [success, setSuccess] = React.useState(false);
-  const [formKey, setFormKey] = React.useState(0); // untuk mengosongkan form setelah sukses
+  const router = useRouter();
+  const [feedback, setFeedback] = React.useState<{
+    variant: "success" | "error";
+    title: string;
+    message: string;
+  } | null>(null);
 
   async function handleSubmit(values: FormKategoriArsipValues) {
-    setSuccess(false);
-
     const res = await fetch("/api/arsip/kategori", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -27,50 +28,48 @@ export default function Page() {
       }),
     });
 
-    const text = await res.text();
-    console.log("POST /api/arsip/kategori ->", res.status, text);
-
-    let data: { message?: string } | null = null;
-    try {
-      data = JSON.parse(text);
-    } catch {
-      // response bukan JSON
-    }
+    const data = (await res.json().catch(() => null)) as {
+      message?: string;
+    } | null;
 
     if (!res.ok) {
-      throw new Error(data?.message ?? `Gagal menyimpan (status ${res.status}).`);
+      const pesan = data?.message ?? `Gagal menyimpan kategori (status ${res.status}).`;
+      throw new Error(pesan);
     }
 
-    setSuccess(true);
-    setFormKey((k) => k + 1); // reset isi form
+    setFeedback({
+      variant: "success",
+      title: "Kategori berhasil disimpan.",
+      message:
+        data?.message ??
+        `Kategori "${values.nama}" (${values.kode.toUpperCase()}) telah ditambahkan.`,
+    });
+  }
+
+  function handleFeedbackClose() {
+    const wasSuccess = feedback?.variant === "success";
+    setFeedback(null);
+    if (wasSuccess) {
+      router.push("/arsip/kategori");
+      router.refresh();
+    }
   }
 
   return (
-    <div className="flex min-h-full flex-col">
-      {success && (
-        <div className="mx-auto w-full max-w-[1280px] px-8 pt-8">
-          <div className="flex items-center justify-between rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">
-            <span className="flex items-center gap-2">
-              <CheckCircle2 className="size-4" />
-              Kategori berhasil disimpan.
-            </span>
-            <Link
-              href="/arsip/kategori"
-              className="font-semibold underline underline-offset-2"
-            >
-              Lihat daftar kategori
-            </Link>
-          </div>
-        </div>
-      )}
-
+    <div className="flex flex-1 flex-col">
       <FormulirKategoriArsip
-        key={formKey}
         onSubmit={handleSubmit}
         onCancel={() => {
-          // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-          window.location.href = "/arsip/kategori";
+          router.push("/arsip/kategori");
         }}
+      />
+
+      <ResultFeedbackDialog
+        open={feedback !== null}
+        variant={feedback?.variant ?? "success"}
+        title={feedback?.title ?? ""}
+        message={feedback?.message ?? ""}
+        onClose={handleFeedbackClose}
       />
     </div>
   );

@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
+import { withFreshOnRevisit } from "@/components/ui/fresh-on-revisit";
 
 export type FormKategoriArsipValues = {
   kode: string;
@@ -64,7 +65,7 @@ const inputClass =
 const numberInputClass =
   "pr-[84px] [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none";
 
-export function FormulirKategoriArsip({
+function FormulirKategoriArsipInner({
   defaultValues,
   onSubmit,
   onCancel,
@@ -115,13 +116,13 @@ export function FormulirKategoriArsip({
     <form
       onSubmit={handleSubmit}
       aria-busy={isLoading}
-      className={cn("flex min-h-full w-full flex-col bg-[#faf8ff]", className)}
+      className={cn("flex w-full flex-1 flex-col justify-between bg-[#faf8ff]", className)}
     >
-      <div className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col gap-6 p-8">
+      <div className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col gap-6 px-4 py-6 sm:px-8">
         {/* Page title */}
-        <div className="flex items-center rounded-xl bg-white px-6 shadow-[0_1px_1px_rgba(0,0,0,0.05)]">
-          <h1 className="text-[28px] font-bold leading-9 tracking-[-0.7px] text-[#131b2e]">
-            Formulir Kategori Arsip
+        <div className="flex items-center rounded-xl bg-white px-6 py-4 shadow-[0_1px_1px_rgba(0,0,0,0.05)]">
+          <h1 className="text-2xl font-bold leading-8 tracking-[-0.5px] text-[#131b2e] sm:text-[28px] sm:leading-9">
+            {defaultValues ? "Ubah Kategori Arsip" : "Formulir Kategori Arsip"}
           </h1>
         </div>
 
@@ -244,32 +245,32 @@ export function FormulirKategoriArsip({
       </div>
 
       {/* Sticky action bar */}
-      <div className="sticky bottom-0 flex h-20 items-center justify-between bg-white/95 px-8 shadow-[0_-4px_16px_rgba(0,0,0,0.06)] backdrop-blur-[6px]">
+      <div className="sticky bottom-0 z-20 mt-auto flex min-h-20 flex-wrap items-center justify-between gap-3 border-t border-[var(--color-border-default)] bg-white/95 px-4 py-3 shadow-[0_-4px_16px_rgba(11,42,76,0.06)] backdrop-blur-[6px] sm:px-8">
         <Button
           type="button"
           variant="ghost"
           disabled={isLoading}
           onClick={onCancel}
-          className="h-auto gap-3 rounded-md py-2.5 pr-4 text-sm font-semibold text-[#444653] hover:bg-[#f2f3ff] hover:text-[#444653]"
+          className="min-h-11 gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold text-[#444653] hover:bg-[#f2f3ff] hover:text-[#131b2e]"
         >
-          <ArrowLeft className="size-3" />
+          <ArrowLeft className="size-3.5" aria-hidden="true" />
           Batal / Kembali ke Direktori
         </Button>
 
         <Button
           type="submit"
           disabled={isLoading}
-          className="h-10 min-w-[144px] gap-1.5 rounded-md bg-[#1e40af] px-4 text-sm font-semibold text-white shadow-md hover:bg-[#1e40af]/90 disabled:opacity-80"
+          className="min-h-11 min-w-[164px] gap-2 rounded-lg bg-[#00288e] px-5 text-sm font-semibold text-white shadow-sm hover:bg-[#0101b7] disabled:opacity-80"
         >
           {isLoading ? (
             <>
-              <Loader2 className="size-3.5 animate-spin" />
+              <Loader2 className="size-4 animate-spin" aria-hidden="true" />
               Menyimpan...
             </>
           ) : (
             <>
-              Simpan Arsip
-              <Send className="size-3.5" />
+              {defaultValues ? "Simpan Perubahan" : "Simpan Kategori"}
+              <Send className="size-3.5" aria-hidden="true" />
             </>
           )}
         </Button>
@@ -277,5 +278,9 @@ export function FormulirKategoriArsip({
     </form>
   );
 }
+
+export const FormulirKategoriArsip = withFreshOnRevisit(
+  FormulirKategoriArsipInner,
+);
 
 export default FormulirKategoriArsip;

@@ -15,9 +15,11 @@ import {
   Trash2,
   X,
 } from "lucide-react";
-import { toast } from "sonner";
-
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import {
+  ConfirmActionDialog,
+  ResultFeedbackDialog,
+} from "@/components/ui/action-dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -31,6 +33,7 @@ import {
   type JenisBerkas,
   type Semester,
 } from "@/lib/pengajaran-config";
+import { withFreshOnRevisit } from "@/components/ui/fresh-on-revisit";
 
 /* ---------- Gaya bersama (mengikuti formulir Tridharma lain) ---------- */
 
@@ -142,6 +145,16 @@ function Kerangka({
   const router = useRouter();
   const modeEdit = id !== undefined;
   const [submitting, setSubmitting] = React.useState(false);
+  const [pendingPayload, setPendingPayload] = React.useState<Record<
+    string,
+    unknown
+  > | null>(null);
+  const [feedback, setFeedback] = React.useState<{
+    variant: "success" | "error";
+    title: string;
+    message: string;
+    targetHref?: string;
+  } | null>(null);
   const [error, setError] = React.useState<string | null>(null);
   const errorRef = React.useRef<HTMLDivElement>(null);
 
@@ -149,18 +162,9 @@ function Kerangka({
     if (error) errorRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
   }, [error]);
 
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    if (submitting) return;
-    setError(null);
-
-    const payload = bangunPayload();
-    if (typeof payload === "string") {
-      setError(payload);
-      return;
-    }
-
+  async function kirimPengajaran(payload: Record<string, unknown>) {
     setSubmitting(true);
+    setPendingPayload(null);
     try {
       const res = await fetch(modeEdit ? `${endpoint}/${id}` : endpoint, {
         method: modeEdit ? "PATCH" : "POST",
@@ -172,7 +176,8 @@ function Kerangka({
         data?: { id?: number };
       } | null;
       if (!res.ok) {
-        setError(body?.message ?? "Gagal menyimpan data.");
+        const pesan = body?.message ?? "Gagal menyimpan data.";
+        setError(pesan);
         return;
       }
       let href = kembaliHref;
@@ -184,24 +189,57 @@ function Kerangka({
         if (lanjut?.pesan) pesan = lanjut.pesan;
         peringatan = lanjut?.peringatan;
       }
-      if (peringatan) toast.warning(peringatan, { duration: 9000 });
-      else toast.success(pesan);
-      router.push(href);
-      router.refresh();
+      setFeedback({
+        variant: "success",
+        title: modeEdit ? "Perubahan berhasil disimpan" : "Berhasil disimpan",
+        message: peringatan ?? pesan,
+        targetHref: href,
+      });
     } catch {
-      setError("Tidak dapat terhubung ke server. Periksa koneksi lalu coba lagi.");
+      const pesan =
+        "Tidak dapat terhubung ke server. Periksa koneksi lalu coba lagi.";
+      setError(pesan);
     } finally {
       setSubmitting(false);
     }
+  }
+
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (submitting) return;
+    setError(null);
+
+    const payload = bangunPayload();
+    if (typeof payload === "string") {
+      setError(payload);
+      return;
+    }
+
+    if (modeEdit) {
+      setPendingPayload(payload);
+      return;
+    }
+
+    void kirimPengajaran(payload);
   };
+
+  function handleFeedbackClose() {
+    const targetHref = feedback?.targetHref;
+    const wasSuccess = feedback?.variant === "success";
+    setFeedback(null);
+    if (wasSuccess && targetHref) {
+      router.push(targetHref);
+      router.refresh();
+    }
+  }
 
   return (
     <form
       onSubmit={handleSubmit}
       aria-busy={submitting}
-      className="flex min-h-full w-full flex-col bg-[var(--color-bg-page,transparent)]"
+      className="flex w-full flex-1 flex-col justify-between bg-[var(--color-bg-page,transparent)]"
     >
-      <div className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col gap-6 p-8">
+      <div className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col gap-6 px-4 py-6 sm:px-8">
         <div className="flex flex-wrap items-center gap-4 rounded-xl bg-[var(--color-bg-surface)] px-8 py-7 shadow-[0_1px_2px_rgba(0,0,0,0.05)]">
           <h1
             className={cn(
@@ -250,33 +288,52 @@ function Kerangka({
         )}
       </div>
 
-      <div className="sticky bottom-0 flex h-20 items-center justify-between gap-4 bg-[var(--color-bg-surface)]/95 px-8 shadow-[0_-4px_16px_rgba(0,0,0,0.06)] backdrop-blur-[6px]">
+      <div className="sticky bottom-0 z-20 mt-auto flex min-h-20 flex-wrap items-center justify-between gap-4 border-t border-[var(--color-border-default)] bg-[var(--color-bg-surface)]/95 px-4 py-3 shadow-[0_-4px_16px_rgba(11,42,76,0.06)] backdrop-blur-[6px] sm:px-8">
         <Link
           href={kembaliHref}
-          className="inline-flex items-center gap-3 rounded-md px-4 py-2.5 text-sm font-semibold text-[var(--color-text-secondary)] hover:bg-[var(--color-tint-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-strong)]"
+          className="inline-flex min-h-11 items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold text-[var(--color-text-secondary)] hover:bg-[var(--color-tint-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-strong)]"
         >
-          <ArrowLeft className="size-4" aria-hidden />
+          <ArrowLeft className="size-4" aria-hidden="true" />
           {kembaliLabel}
         </Link>
 
         <Button
           type="submit"
           disabled={submitting}
-          className="h-10 min-w-[160px] gap-1.5 rounded-md bg-[var(--color-primary-strong)] px-4 text-sm font-semibold text-[var(--color-text-inverse)] shadow-md hover:bg-[var(--color-primary)] disabled:opacity-80"
+          className="min-h-11 min-w-[164px] gap-1.5 rounded-lg bg-[var(--color-primary-strong)] px-5 text-sm font-semibold text-[var(--color-text-inverse)] shadow-sm hover:bg-[var(--color-primary)] disabled:opacity-80"
         >
           {submitting ? (
             <>
-              <Loader2 className="size-3.5 animate-spin" aria-hidden />
+              <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
               Menyimpan...
             </>
           ) : (
             <>
               {tombolSimpan}
-              <Send className="size-3.5" aria-hidden />
+              <Send className="size-3.5" aria-hidden="true" />
             </>
           )}
         </Button>
       </div>
+
+      <ConfirmActionDialog
+        open={pendingPayload !== null}
+        loading={submitting}
+        title={`Simpan perubahan?`}
+        description="Perubahan pada data pengajaran ini akan disimpan."
+        onCancel={() => setPendingPayload(null)}
+        onConfirm={() => {
+          if (pendingPayload) void kirimPengajaran(pendingPayload);
+        }}
+      />
+
+      <ResultFeedbackDialog
+        open={feedback !== null}
+        variant={feedback?.variant ?? "success"}
+        title={feedback?.title ?? ""}
+        message={feedback?.message ?? ""}
+        onClose={handleFeedbackClose}
+      />
     </form>
   );
 }
@@ -428,7 +485,7 @@ export interface OpsiMatkul {
   sks: number;
 }
 
-export function FormulirKelas({
+function FormulirKelasInner({
   matkul,
   awal,
   kembaliHref,
@@ -587,7 +644,7 @@ export function FormulirKelas({
 
 /* ---------- Formulir Berkas ---------- */
 
-export function FormulirBerkas({
+function FormulirBerkasInner({
   kelasId,
   kelasLabel,
   awal,
@@ -710,7 +767,7 @@ export function FormulirBerkas({
 
 /* ---------- Formulir Mata Kuliah ---------- */
 
-export function FormulirMatkul({
+function FormulirMatkulInner({
   awal,
 }: {
   awal?: { id: number; kode: string; nama: string; sks: number };
@@ -786,3 +843,9 @@ export function FormulirMatkul({
     </Kerangka>
   );
 }
+
+export const FormulirKelas = withFreshOnRevisit(FormulirKelasInner);
+
+export const FormulirBerkas = withFreshOnRevisit(FormulirBerkasInner);
+
+export const FormulirMatkul = withFreshOnRevisit(FormulirMatkulInner);

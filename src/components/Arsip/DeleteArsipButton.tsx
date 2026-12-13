@@ -3,22 +3,28 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Trash2 } from "lucide-react";
-import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import { ResultFeedbackDialog } from "@/components/ui/action-dialog";
 import ConfirmDeleteDialog from "./ConfirmDeletedialog";
-
 
 export default function DeleteArsipButton({
   id,
   judul,
+  redirectTo,
 }: {
   id: string;
   judul: string;
+  redirectTo?: string;
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [feedback, setFeedback] = useState<{
+    variant: "success" | "error";
+    title: string;
+    message: string;
+  } | null>(null);
 
   async function onConfirm() {
     if (loading) return;
@@ -32,26 +38,40 @@ export default function DeleteArsipButton({
         message?: string;
       } | null;
 
+      setLoading(false);
+      setOpen(false);
+
       if (!res.ok) {
-        toast.error("Arsip gagal dihapus", {
-          description: data?.message ?? "Terjadi kesalahan saat menghapus arsip.",
+        setFeedback({
+          variant: "error",
+          title: "Arsip gagal dihapus",
+          message: data?.message ?? "Terjadi kesalahan saat menghapus arsip.",
         });
-        setLoading(false);
-        setOpen(false);
         return;
       }
 
-      toast.success("Arsip berhasil dihapus", {
-        description: data?.message ?? `"${judul}" telah dihapus.`,
+      setFeedback({
+        variant: "success",
+        title: "Arsip berhasil dihapus",
+        message: data?.message ?? `"${judul}" telah dihapus dari direktori.`,
       });
-      setOpen(false);
-      router.refresh(); // ambil ulang data tabel dan total arsip
     } catch {
-      toast.error("Arsip gagal dihapus", {
-        description: "Tidak dapat terhubung ke server. Coba lagi.",
-      });
       setLoading(false);
       setOpen(false);
+      setFeedback({
+        variant: "error",
+        title: "Arsip gagal dihapus",
+        message: "Tidak dapat terhubung ke server. Coba lagi.",
+      });
+    }
+  }
+
+  function handleFeedbackClose() {
+    const wasSuccess = feedback?.variant === "success";
+    setFeedback(null);
+    if (wasSuccess) {
+      if (redirectTo) router.push(redirectTo);
+      router.refresh();
     }
   }
 
@@ -63,11 +83,10 @@ export default function DeleteArsipButton({
         size="icon"
         aria-label={`Hapus ${judul}`}
         onClick={() => setOpen(true)}
-        className="size-6.75 text-[#ba1a1a] hover:bg-red-50"
+        className="size-9 text-[var(--color-danger-solid)] hover:bg-[var(--color-danger-bg)] sm:size-8"
       >
-        <Trash2 className="size-4" />
+        <Trash2 className="size-4" aria-hidden="true" />
       </Button>
-
 
       <ConfirmDeleteDialog
         message={`Apakah Anda yakin untuk menghapus arsip "${judul}"?`}
@@ -77,6 +96,14 @@ export default function DeleteArsipButton({
         loading={loading}
         onCancel={() => setOpen(false)}
         onConfirm={onConfirm}
+      />
+
+      <ResultFeedbackDialog
+        open={feedback !== null}
+        variant={feedback?.variant ?? "success"}
+        title={feedback?.title ?? ""}
+        message={feedback?.message ?? ""}
+        onClose={handleFeedbackClose}
       />
     </>
   );

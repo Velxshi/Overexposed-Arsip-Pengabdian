@@ -16,9 +16,8 @@ import {
   Shield,
   UserCheck,
 } from "lucide-react";
-import { toast } from "sonner";
-
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { ResultFeedbackDialog } from "@/components/ui/action-dialog";
 import { SINTA_AUTHOR_PROFILE_URL } from "@/components/Tridharma/TridharmaPageComponents";
 import { cn } from "@/lib/utils";
 
@@ -65,6 +64,11 @@ export default function ProfilClient({
   const [galat, setGalat] = React.useState<string | null>(null);
   const [pesanSukses, setPesanSukses] = React.useState<string | null>(null);
   const [konfirmasiBuka, setKonfirmasiBuka] = React.useState<boolean>(false);
+  const [feedback, setFeedback] = React.useState<{
+    variant: "success" | "error";
+    title: string;
+    message: string;
+  } | null>(null);
 
   const dialogRef = React.useRef<HTMLDialogElement>(null);
 
@@ -116,7 +120,6 @@ export default function ProfilClient({
       if (!res.ok) {
         const pesan = body?.message ?? "Gagal menyimpan SINTA ID.";
         setGalat(pesan);
-        toast.error(pesan);
         return;
       }
 
@@ -127,7 +130,11 @@ export default function ProfilClient({
       setInputSintaId(hasilSinta);
       setSedangEdit(false);
       setPesanSukses(pesan);
-      toast.success(pesan);
+      setFeedback({
+        variant: "success",
+        title: "SINTA ID berhasil disimpan",
+        message: pesan,
+      });
 
       window.dispatchEvent(new Event("app:session-updated"));
       router.refresh();
@@ -135,7 +142,6 @@ export default function ProfilClient({
       const pesan =
         "Tidak dapat terhubung ke server. Periksa koneksi lalu coba lagi.";
       setGalat(pesan);
-      toast.error(pesan);
     } finally {
       setMenyimpan(false);
     }
@@ -590,6 +596,14 @@ export default function ProfilClient({
           </div>
         </dialog>
       )}
+
+      <ResultFeedbackDialog
+        open={feedback !== null}
+        variant={feedback?.variant ?? "success"}
+        title={feedback?.title ?? ""}
+        message={feedback?.message ?? ""}
+        onClose={() => setFeedback(null)}
+      />
     </div>
   );
 }

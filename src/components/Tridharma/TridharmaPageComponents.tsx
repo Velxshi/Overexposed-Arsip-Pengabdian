@@ -1,19 +1,12 @@
 import * as React from "react";
 import Link from "next/link";
-import {
-  ChevronDown,
-  Eye,
-  ListFilter,
-  Pencil,
-  Plus,
-  RotateCcw,
-  Search,
-} from "lucide-react";
+import { Eye, Pencil, Plus } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { buttonVariants } from "@/components/ui/button";
 import DaftarDosen from "@/components/Tridharma/DaftarDosen";
 import SinkronButton from "@/components/Tridharma/SinkronButton";
+import { TridharmaFilterForm } from "@/components/Tridharma/TridharmaFilterForm";
 export { PageSizeSelect } from "@/components/Tridharma/PageSizeSelect";
 
 export type TridharmaSearchParams = Record<
@@ -263,84 +256,15 @@ export function TridharmaFilterBar({
   return (
     <div className={cn("p-4", className)}>
       <div className="flex flex-wrap items-start gap-3">
-        <form
-          method="get"
-          action={basePath}
-          className="flex min-w-0 flex-1 flex-wrap items-center gap-3"
-        >
-          {hiddenInputs &&
-            Object.entries(hiddenInputs).map(([k, v]) =>
-              v !== undefined ? (
-                <input key={k} type="hidden" name={k} value={String(v)} />
-              ) : null,
-            )}
-
-          <label className="flex min-h-11 min-w-[220px] flex-1 items-center gap-2 rounded-lg border border-[#6f7387] bg-[var(--color-tint-primary)] pl-3.5 pr-3 focus-within:ring-2 focus-within:ring-[var(--color-primary-strong)]">
-            <Search
-              className="pointer-events-none size-[15px] shrink-0 text-[var(--color-text-secondary)]"
-              aria-hidden
-            />
-            <span className="text-xs font-semibold text-[var(--color-text-secondary)]">
-              Cari:
-            </span>
-            <input
-              type="search"
-              name="q"
-              defaultValue={searchDefaultValue}
-              placeholder={searchPlaceholder}
-              aria-label={searchAriaLabel}
-              className="min-w-0 flex-1 self-stretch bg-transparent text-sm text-[var(--color-text-ink)] outline-none placeholder:text-[var(--color-text-muted)]"
-            />
-          </label>
-
-          {selectFilters.map((f) => (
-            <label
-              key={f.name}
-              className="relative flex min-h-11 items-center gap-2 rounded-lg border border-[#6f7387] bg-[var(--color-tint-primary)] pl-3 pr-8 text-sm focus-within:ring-2 focus-within:ring-[var(--color-primary-strong)]"
-            >
-              <ListFilter
-                className="size-3.5 shrink-0 text-[var(--color-text-secondary)]"
-                aria-hidden
-              />
-              <span className="text-xs font-semibold text-[var(--color-text-secondary)]">
-                {f.label}
-              </span>
-              <select
-                name={f.name}
-                defaultValue={f.defaultValue}
-                aria-label={f.label}
-                className="min-w-0 max-w-[200px] cursor-pointer appearance-none self-stretch bg-transparent text-sm font-semibold text-[var(--color-text-ink)] outline-none"
-              >
-                <option value="">{f.allLabel}</option>
-                {f.options.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown
-                className="pointer-events-none absolute right-2.5 top-1/2 size-[10px] -translate-y-1/2 text-[var(--color-text-secondary)]"
-                aria-hidden
-              />
-            </label>
-          ))}
-
-          <button
-            type="submit"
-            className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[var(--color-primary-strong)] px-4 text-xs font-semibold tracking-[0.24px] text-[var(--color-text-inverse)] hover:bg-[var(--color-primary)]"
-          >
-            <Search className="size-3.5" aria-hidden />
-            Cari
-          </button>
-
-          <Link
-            href={resetHref}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-[#6f7387] bg-[var(--color-tint-primary)] px-3.5 text-xs font-semibold tracking-[0.24px] text-[var(--color-text-secondary)] hover:bg-[var(--color-tint-secondary)]"
-          >
-            <RotateCcw className="size-3.5" aria-hidden />
-            Reset
-          </Link>
-        </form>
+        <TridharmaFilterForm
+          basePath={basePath}
+          searchPlaceholder={searchPlaceholder}
+          searchAriaLabel={searchAriaLabel}
+          searchDefaultValue={searchDefaultValue}
+          hiddenInputs={hiddenInputs}
+          selectFilters={selectFilters}
+          resetHref={resetHref}
+        />
 
         {bisaSinkron && <SinkronButton />}
       </div>

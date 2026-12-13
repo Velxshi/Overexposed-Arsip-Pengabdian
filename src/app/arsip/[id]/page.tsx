@@ -182,7 +182,11 @@ async function DetailArsipContent({
                 Ubah Arsip
               </Link>
               <div className="flex items-center rounded-lg bg-white px-2 py-1 shadow-[0_1px_2px_rgba(0,0,0,0.05)]">
-                <DeleteArsipButton id={String(arsip.id)} judul={arsip.judul} />
+                <DeleteArsipButton
+                  id={String(arsip.id)}
+                  judul={arsip.judul}
+                  redirectTo="/arsip/daftar"
+                />
               </div>
             </>
           )}

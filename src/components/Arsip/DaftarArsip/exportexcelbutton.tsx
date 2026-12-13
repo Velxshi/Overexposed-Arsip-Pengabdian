@@ -10,6 +10,8 @@ type ExportRow = {
   kategori: string;
   noBerkas: string;
   tanggal: string;
+  statusRetensi?: string;
+  statusValidasi?: string;
 };
 
 // Excel dengan pengaturan regional Indonesia membaca titik koma (;) sebagai pemisah.
@@ -30,11 +32,27 @@ function csvCell(value: unknown) {
 }
 
 function buildCsv(rows: ExportRow[]) {
-  const header = ["No", "Judul Arsip", "Kategori", "No. Berkas / Surat", "Tanggal Arsip"];
+  const header = [
+    "No",
+    "Judul Arsip",
+    "Kategori",
+    "No. Berkas / Surat",
+    "Tanggal Arsip",
+    "Status Retensi",
+    "Status Validasi",
+  ];
   const lines = [
     header.map(csvCell).join(DELIMITER),
     ...rows.map((r, i) =>
-      [i + 1, r.judul, r.kategori, r.noBerkas, r.tanggal]
+      [
+        i + 1,
+        r.judul,
+        r.kategori,
+        r.noBerkas,
+        r.tanggal,
+        r.statusRetensi ?? "-",
+        r.statusValidasi ?? "-",
+      ]
         .map(csvCell)
         .join(DELIMITER),
     ),
@@ -89,7 +107,7 @@ export default function ExportExcelButton({ rows }: { rows: ExportRow[] }) {
       <button
         type="button"
         onClick={onExport}
-        className="flex items-center gap-1 rounded bg-[#eaedff] px-2.5 py-1 text-[11px] font-bold leading-3.5acking-[0.44px] text-[#444653] hover:bg-[#dde1ff]"
+        className="flex items-center gap-1 rounded bg-[#eaedff] px-2.5 py-1 text-[11px] font-bold leading-3.5 tracking-[0.44px] text-[#0b2a4c] hover:bg-[#dde1ff]"
       >
         <Download className="size-2.5" aria-hidden />
         Ekspor Excel

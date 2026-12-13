@@ -7,6 +7,8 @@ type PrintRow = {
   kategori: string;
   noBerkas: string;
   tanggal: string;
+  statusRetensi?: string;
+  statusValidasi?: string;
 };
 
 type Props = {
@@ -41,6 +43,8 @@ function buildHtml({ rows, page, total }: Props) {
         <td>${esc(r.kategori)}</td>
         <td>${esc(r.noBerkas)}</td>
         <td class="c">${esc(r.tanggal)}</td>
+        <td class="c">${esc(r.statusRetensi ?? "-")}</td>
+        <td class="c">${esc(r.statusValidasi ?? "-")}</td>
       </tr>`,
     )
     .join("");
@@ -80,6 +84,8 @@ function buildHtml({ rows, page, total }: Props) {
         <th>Kategori</th>
         <th>No. Berkas / Surat</th>
         <th class="c">Tanggal Arsip</th>
+        <th class="c">Status Retensi</th>
+        <th class="c">Status Validasi</th>
       </tr>
     </thead>
     <tbody>${body}</tbody>

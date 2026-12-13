@@ -2,91 +2,147 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import {
-  Calendar,
-  ChevronDown,
+  CheckCircle2,
+  Clock,
   Eye,
   Pencil,
   Plus,
   RotateCcw,
   Search,
   Table2,
+  XCircle,
 } from "lucide-react";
 
+import type { StatusValidasi } from "@/generated/prisma/client";
 import { cn } from "@/lib/utils";
 import { db } from "@/lib/db";
 import {
   listArsipFromView,
   parseArsipListFilters,
   requireArsipViewer,
+  type StatusRetensi,
 } from "@/lib/arsip";
 import { getArsipPermissions } from "@/lib/rbac";
 import { buttonVariants } from "@/components/ui/button";
 import DataTable, { type DataTableColumn } from "../DataTable";
 import ExportExcelButton from "./exportexcelbutton";
 import PrintButton from "./Printbutton";
+import {
+  ArsipFilterBar,
+  ArsipListProvider,
+  ArsipTableBusy,
+} from "./ArsipListNavigation";
 import DeleteArsipButton from "../DeleteArsipButton";
-
-/* ---------- Konfigurasi ---------- */
 
 const BASE_PATH = "/arsip/daftar";
 const PAGE_SIZE = 10;
 
-// Nama query param, sesuai yang dibaca parseArsipListFilters di lib/arsip.ts
 const PARAM = {
   q: "search",
   kategori: "kategoriId",
   tahun: "tahun",
+  retensi: "retensi",
+  validasi: "validasi",
   page: "page",
   limit: "pageSize",
 } as const;
 
+const FILTER_KEYS = [
+  PARAM.q,
+  PARAM.kategori,
+  PARAM.tahun,
+  PARAM.retensi,
+  PARAM.validasi,
+] as const;
+
 type SearchParams = Record<string, string | string[] | undefined>;
 type ArsipItem = Awaited<ReturnType<typeof listArsipFromView>>["items"][number];
 
-type Row = {
+export type ArsipTableRow = {
   id: string;
   judul: string;
   kategori: string;
   noBerkas: string;
   tanggal: string;
+  statusRetensi: StatusRetensi;
+  statusValidasi: StatusValidasi;
 };
 
 type KategoriOption = { id: string; nama: string };
 
-/* ---------- Style kategori ---------- */
+const RETENSI_STYLE: Record<
+  StatusRetensi,
+  { badge: string; dot: string; label: string }
+> = {
+  Aktif: {
+    badge: "bg-[var(--color-success-bg)] text-[var(--color-success-text)]",
+    dot: "bg-[var(--color-success-text)]",
+    label: "Aktif",
+  },
+  Inaktif: {
+    badge: "bg-[var(--color-warning-bg)] text-[var(--color-warning-text)]",
+    dot: "bg-[var(--color-warning-text)]",
+    label: "Inaktif",
+  },
+  Dimusnahkan: {
+    badge: "bg-[var(--color-danger-bg)] text-[var(--color-danger-solid)]",
+    dot: "bg-[var(--color-danger-solid)]",
+    label: "Dimusnahkan",
+  },
+};
 
-const defaultStyle = {
-  badge: "bg-[#eaedff] text-[#444653]",
-  dot: "bg-[#757684]",
+const VALIDASI_STYLE: Record<
+  StatusValidasi,
+  { badge: string; label: string; Icon: typeof Clock }
+> = {
+  Pending: {
+    badge: "bg-[var(--color-warning-bg)] text-[var(--color-warning-text)]",
+    label: "Menunggu",
+    Icon: Clock,
+  },
+  Diterima: {
+    badge: "bg-[var(--color-success-bg)] text-[var(--color-success-text)]",
+    label: "Diterima",
+    Icon: CheckCircle2,
+  },
+  Ditolak: {
+    badge: "bg-[var(--color-danger-bg)] text-[var(--color-danger-solid)]",
+    label: "Ditolak",
+    Icon: XCircle,
+  },
+};
+
+const defaultKategoriStyle = {
+  badge: "bg-[#eaedff] text-[#0b2a4c]",
+  dot: "bg-[#444653]",
 };
 
 const kategoriStyle: Record<string, { badge: string; dot: string }> = {
   Kemahasiswaan: { badge: "bg-[#c9e6ff] text-[#001e2f]", dot: "bg-[#006591]" },
-  Keuangan: { badge: "bg-[#e2e7ff] text-[#173bab]", dot: "bg-[#1e40af]" },
-  Kurikulum: { badge: "bg-[#dde1ff] text-[#173bab]", dot: "bg-[#00288e]" },
+  Keuangan: { badge: "bg-[#e2e7ff] text-[#00288e]", dot: "bg-[#1e40af]" },
+  Kurikulum: { badge: "bg-[#dde1ff] text-[#00288e]", dot: "bg-[#00288e]" },
   Kerjasama: { badge: "bg-[#c9e6ff] text-[#001e2f]", dot: "bg-[#006591]" },
-  "Sarana & Prasarana": defaultStyle,
+  "Sarana & Prasarana": defaultKategoriStyle,
 };
-
-/* ---------- Data ---------- */
 
 function first(v: string | string[] | undefined) {
   return Array.isArray(v) ? v[0] : v;
 }
 
-function toRow(a: ArsipItem): Row {
+function toRow(a: ArsipItem): ArsipTableRow {
   return {
     id: String(a.id),
     judul: a.judul,
     kategori: a.kategori.nama,
     noBerkas: a.nomor_surat || a.nomor_arsip,
-    // tanggal_arsip bertipe date (tanpa jam), jadi dibaca sebagai UTC
     tanggal: new Date(a.tanggal_arsip).toLocaleDateString("id-ID", {
       timeZone: "UTC",
       day: "2-digit",
       month: "2-digit",
       year: "numeric",
     }),
+    statusRetensi: a.status_retensi,
+    statusValidasi: a.status_validasi,
   };
 }
 
@@ -104,7 +160,7 @@ async function getDaftarData(sp: SearchParams) {
   const { canManageArsip } = getArsipPermissions(auth.session);
 
   const query = new URLSearchParams();
-  for (const key of [PARAM.q, PARAM.kategori, PARAM.tahun, PARAM.page]) {
+  for (const key of [...FILTER_KEYS, PARAM.page]) {
     const v = first(sp[key])?.trim();
     if (v) query.set(key, v);
   }
@@ -113,7 +169,7 @@ async function getDaftarData(sp: SearchParams) {
   const parsed = parseArsipListFilters(query);
   if (!parsed.ok) {
     return {
-      rows: [] as Row[],
+      rows: [] as ArsipTableRow[],
       total: 0,
       page: 1,
       totalPages: 1,
@@ -131,20 +187,23 @@ async function getDaftarData(sp: SearchParams) {
   };
 }
 
-/* ---------- Helper pagination ---------- */
-
-function buildHref(sp: SearchParams, page: number) {
+function buildHref(
+  sp: SearchParams,
+  overrides: Partial<Record<(typeof FILTER_KEYS)[number] | "page", string>>,
+) {
   const query = new URLSearchParams();
-  for (const key of [PARAM.q, PARAM.kategori, PARAM.tahun]) {
-    const v = first(sp[key])?.trim();
-    if (v) query.set(key, v);
+  for (const key of FILTER_KEYS) {
+    const val =
+      key in overrides
+        ? overrides[key]?.trim()
+        : first(sp[key])?.trim();
+    if (val) query.set(key, val);
   }
-  if (page > 1) query.set(PARAM.page, String(page));
+  const nextPage = overrides.page ? Number(overrides.page) : 1;
+  if (nextPage > 1) query.set(PARAM.page, String(nextPage));
   const qs = query.toString();
   return qs ? `${BASE_PATH}?${qs}` : BASE_PATH;
 }
-
-/* ---------- Sub-komponen ---------- */
 
 async function TambahArsipButton() {
   const auth = await requireArsipViewer();
@@ -157,10 +216,10 @@ async function TambahArsipButton() {
       href="/arsip/daftar/formulir"
       className={cn(
         buttonVariants(),
-        "h-auto gap-2 rounded-lg bg-[#00288e] px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-[#001f6f]",
+        "min-h-11 gap-2 rounded-xl bg-[#00288e] px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-[#0101b7]",
       )}
     >
-      <Plus className="size-3" aria-hidden />
+      <Plus className="size-3.5" aria-hidden="true" />
       Tambah Arsip
     </Link>
   );
@@ -168,113 +227,14 @@ async function TambahArsipButton() {
 
 function PageHeader() {
   return (
-    <div className="flex items-center justify-between px-6 py-4">
-      <h1 className="text-[28px] font-bold leading-9 tracking-[-0.7px] text-black">
+    <div className="flex flex-wrap items-center justify-between gap-3 px-4 pt-5 sm:px-6">
+      <h1 className="text-2xl font-bold leading-8 tracking-[-0.5px] text-[var(--color-text-ink)] sm:text-[28px] sm:leading-9">
         Daftar Arsip
       </h1>
       <Suspense fallback={null}>
         <TambahArsipButton />
       </Suspense>
     </div>
-  );
-}
-
-const selectClass =
-  "h-10 w-full appearance-none rounded-lg border-0 bg-[#f2f3ff] pl-3 pr-8 text-sm text-[#131b2e] outline-none focus-visible:ring-2 focus-visible:ring-[#1e40af]/40";
-
-function FilterBar({
-  sp,
-  kategori,
-}: {
-  sp: SearchParams;
-  kategori: KategoriOption[];
-}) {
-  const thisYear = new Date().getFullYear();
-  const years = Array.from({ length: 6 }, (_, i) => thisYear - i);
-
-  return (
-    <form
-      method="get"
-      action={BASE_PATH}
-      className="rounded-xl bg-white p-4 shadow-[0_1px_1px_rgba(0,0,0,0.05)]"
-    >
-      <div className="grid grid-cols-12 items-center gap-x-3.75 gap-y-3">
-        {/* Search */}
-        <div className="relative col-span-12 md:col-span-5">
-          <Search
-            className="pointer-events-none absolute left-3.5 top-1/2 size-3.75 -translate-y-1/2 text-[#757684]"
-            aria-hidden
-          />
-          <input
-            type="search"
-            name={PARAM.q}
-            defaultValue={first(sp[PARAM.q]) ?? ""}
-            placeholder="Cari judul arsip atau nomor berkas/surat..."
-            aria-label="Cari arsip"
-            className="h-10 w-full rounded-lg border-0 bg-[#f2f3ff] pl-10 pr-4 text-sm text-[#131b2e] placeholder:text-[#757684] outline-none focus-visible:ring-2 focus-visible:ring-[#1e40af]/40"
-          />
-        </div>
-
-        {/* Kategori */}
-        <div className="relative col-span-6 md:col-span-3">
-          <select
-            name={PARAM.kategori}
-            defaultValue={first(sp[PARAM.kategori]) ?? ""}
-            aria-label="Filter kategori"
-            className={selectClass}
-          >
-            <option value="">Semua Kategori</option>
-            {kategori.map((k) => (
-              <option key={k.id} value={k.id}>
-                {k.nama}
-              </option>
-            ))}
-          </select>
-          <ChevronDown
-            className="pointer-events-none absolute right-2.5 top-1/2 size-2.25 -translate-y-1/2 text-[#444653]"
-            aria-hidden
-          />
-        </div>
-
-        {/* Tahun */}
-        <div className="relative col-span-6 md:col-span-2">
-          <select
-            name={PARAM.tahun}
-            defaultValue={first(sp[PARAM.tahun]) ?? ""}
-            aria-label="Filter tahun"
-            className={selectClass}
-          >
-            <option value="">Semua Tahun</option>
-            {years.map((y) => (
-              <option key={y} value={y}>
-                {y}
-              </option>
-            ))}
-          </select>
-          <Calendar
-            className="pointer-events-none absolute right-2.5 top-1/2 size-3.5 -translate-y-1/2 text-[#444653]"
-            aria-hidden
-          />
-        </div>
-
-        {/* Aksi */}
-        <div className="col-span-12 flex items-center gap-2 md:col-span-2">
-          <Link
-            href={BASE_PATH}
-            className="flex h-10 flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#eaedff] px-3 text-xs font-semibold tracking-[0.24px] text-[#444653] hover:bg-[#dde1ff]"
-          >
-            <RotateCcw className="size-3" aria-hidden />
-            Reset
-          </Link>
-          <button
-            type="submit"
-            className="flex h-10 flex-1 items-center justify-center rounded-lg bg-[#1e40af] px-3 text-xs font-semibold tracking-[0.24px] text-white hover:bg-[#1e3a9f]"
-          >
-            Terapkan
-          </button>
-        </div>
-      </div>
-    </form>
   );
 }
 
@@ -286,7 +246,7 @@ function TabelArsip({
   sp,
   canManageArsip,
 }: {
-  rows: Row[];
+  rows: ArsipTableRow[];
   total: number;
   page: number;
   totalPages: number;
@@ -295,34 +255,30 @@ function TabelArsip({
 }) {
   const from = total === 0 ? 0 : (page - 1) * PAGE_SIZE + 1;
   const to = (page - 1) * PAGE_SIZE + rows.length;
-  const hasFilter = Boolean(
-    first(sp[PARAM.q])?.trim() ||
-      first(sp[PARAM.kategori])?.trim() ||
-      first(sp[PARAM.tahun])?.trim(),
-  );
+  const hasFilter = FILTER_KEYS.some((key) => Boolean(first(sp[key])?.trim()));
 
-  const columns: DataTableColumn<Row>[] = [
+  const columns: DataTableColumn<ArsipTableRow>[] = [
     {
       key: "judul",
       header: "Judul Arsip",
-      headerClassName: "w-100",
+      headerClassName: "min-w-[240px]",
       cellClassName:
-        "whitespace-normal py-5 pr-6 text-sm font-semibold leading-5 text-black",
+        "whitespace-normal py-4 pr-5 text-sm font-semibold leading-5 text-[#131b2e]",
       render: (row) => row.judul,
     },
     {
       key: "kategori",
       header: "Kategori",
       render: (row) => {
-        const style = kategoriStyle[row.kategori] ?? defaultStyle;
+        const style = kategoriStyle[row.kategori] ?? defaultKategoriStyle;
         return (
           <span
             className={cn(
-              "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-bold leading-3.5 tracking-[0.44px]",
+              "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-bold leading-3.5 tracking-[0.3px]",
               style.badge,
             )}
           >
-            <span className={cn("size-1.5 rounded-full", style.dot)} />
+            <span className={cn("size-1.5 rounded-full", style.dot)} aria-hidden="true" />
             {row.kategori}
           </span>
         );
@@ -332,22 +288,59 @@ function TabelArsip({
       key: "noBerkas",
       header: "No. Berkas / Surat",
       cellClassName:
-        "text-xs font-semibold uppercase leading-4 tracking-[0.24px] text-black",
+        "text-xs font-semibold uppercase leading-4 tracking-[0.24px] text-[#131b2e]",
       render: (row) => row.noBerkas,
     },
     {
       key: "tanggal",
       header: "Tanggal Arsip",
-      headerClassName: "w-27.5 whitespace-normal",
+      headerClassName: "w-28 whitespace-normal",
       cellClassName:
-        "text-xs font-semibold leading-4 tracking-[0.24px] text-black",
+        "text-xs font-semibold leading-4 tracking-[0.24px] text-[#131b2e]",
       render: (row) => row.tanggal,
+    },
+    {
+      key: "statusRetensi",
+      header: "Status Retensi",
+      render: (row) => {
+        const st = RETENSI_STYLE[row.statusRetensi] ?? RETENSI_STYLE.Aktif;
+        return (
+          <span
+            className={cn(
+              "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-bold leading-3.5",
+              st.badge,
+            )}
+          >
+            <span className={cn("size-1.5 rounded-full", st.dot)} aria-hidden="true" />
+            {st.label}
+          </span>
+        );
+      },
+    },
+    {
+      key: "statusValidasi",
+      header: "Status Validasi",
+      render: (row) => {
+        const sv = VALIDASI_STYLE[row.statusValidasi] ?? VALIDASI_STYLE.Pending;
+        const Icon = sv.Icon;
+        return (
+          <span
+            className={cn(
+              "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-bold leading-3.5",
+              sv.badge,
+            )}
+          >
+            <Icon className="size-3.5 shrink-0" aria-hidden="true" />
+            {sv.label}
+          </span>
+        );
+      },
     },
     {
       key: "aksi",
       header: "Aksi",
       align: "right",
-      headerClassName: "w-40",
+      headerClassName: "w-36",
       render: (row) => (
         <div className="flex items-center justify-end gap-1">
           <Link
@@ -355,10 +348,10 @@ function TabelArsip({
             aria-label={`Lihat ${row.judul}`}
             className={cn(
               buttonVariants({ variant: "ghost", size: "icon" }),
-              "size-[27px] text-[#00288e] hover:bg-[#e2e7ff]",
+              "size-9 text-[#00288e] hover:bg-[#e2e7ff] sm:size-8",
             )}
           >
-            <Eye className="size-4" />
+            <Eye className="size-4" aria-hidden="true" />
           </Link>
           {canManageArsip && (
             <>
@@ -367,10 +360,10 @@ function TabelArsip({
                 aria-label={`Ubah ${row.judul}`}
                 className={cn(
                   buttonVariants({ variant: "ghost", size: "icon" }),
-                  "size-[27px] text-[#00288e] hover:bg-[#e2e7ff]",
+                  "size-9 text-[#00288e] hover:bg-[#e2e7ff] sm:size-8",
                 )}
               >
-                <Pencil className="size-4" />
+                <Pencil className="size-4" aria-hidden="true" />
               </Link>
               <DeleteArsipButton id={row.id} judul={row.judul} />
             </>
@@ -382,7 +375,8 @@ function TabelArsip({
 
   return (
     <DataTable
-      icon={<Table2 className="size-4 text-[#00288e]" aria-hidden />}
+      minWidthClassName="min-w-[880px]"
+      icon={<Table2 className="size-4 text-[#00288e]" aria-hidden="true" />}
       title="Data Rekapitulasi Berkas Arsip"
       headerActions={
         <>
@@ -396,16 +390,16 @@ function TabelArsip({
       emptyState={
         hasFilter
           ? {
-              icon: <Search className="size-6" aria-hidden />,
+              icon: <Search className="size-6" aria-hidden="true" />,
               title: "Arsip tidak ditemukan",
               description:
-                "Tidak ada berkas arsip yang cocok dengan kata kunci atau filter yang dipilih.",
+                "Tidak ada berkas arsip yang cocok dengan kata kunci atau filter status yang dipilih.",
               action: (
                 <Link
                   href={BASE_PATH}
-                  className="inline-flex min-h-[40px] items-center justify-center gap-2 rounded-lg bg-[#eaedff] px-4 py-2 text-xs font-semibold text-[#131b2e] hover:bg-[#dde1ff]"
+                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#eaedff] px-4 py-2 text-xs font-semibold text-[#131b2e] hover:bg-[#dde1ff]"
                 >
-                  <RotateCcw className="size-3.5" aria-hidden />
+                  <RotateCcw className="size-3.5" aria-hidden="true" />
                   Reset Pencarian & Filter
                 </Link>
               ),
@@ -420,10 +414,10 @@ function TabelArsip({
                   href="/arsip/daftar/formulir"
                   className={cn(
                     buttonVariants(),
-                    "h-auto min-h-[40px] gap-2 rounded-lg bg-[#00288e] px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-[#001f6f]",
+                    "min-h-11 gap-2 rounded-lg bg-[#00288e] px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-[#0101b7]",
                   )}
                 >
-                  <Plus className="size-3.5" aria-hidden />
+                  <Plus className="size-3.5" aria-hidden="true" />
                   Tambah Arsip Pertama
                 </Link>
               ) : undefined,
@@ -436,13 +430,11 @@ function TabelArsip({
         to,
         total,
         itemLabel: "arsip",
-        buildHref: (p) => buildHref(sp, p),
+        buildHref: (p) => buildHref(sp, { page: String(p) }),
       }}
     />
   );
 }
-
-/* ---------- Bagian yang butuh data (async) ---------- */
 
 async function DaftarArsipContent({
   searchParams,
@@ -455,31 +447,41 @@ async function DaftarArsipContent({
     getKategoriOptions(),
   ]);
 
+  const thisYear = new Date().getFullYear();
+  const years = Array.from({ length: 6 }, (_, i) => thisYear - i);
+  const current = {
+    search: (first(sp[PARAM.q]) ?? "").trim(),
+    kategoriId: (first(sp[PARAM.kategori]) ?? "").trim(),
+    tahun: (first(sp[PARAM.tahun]) ?? "").trim(),
+    retensi: (first(sp[PARAM.retensi]) ?? "").trim(),
+    validasi: (first(sp[PARAM.validasi]) ?? "").trim(),
+  };
+
   return (
-    <>
-      <FilterBar sp={sp} kategori={kategori} />
-      <TabelArsip
-        rows={data.rows}
-        total={data.total}
-        page={data.page}
-        totalPages={data.totalPages}
-        sp={sp}
-        canManageArsip={data.canManageArsip}
-      />
-    </>
+    <ArsipListProvider>
+      <ArsipFilterBar current={current} kategori={kategori} years={years} />
+      <ArsipTableBusy>
+        <TabelArsip
+          rows={data.rows}
+          total={data.total}
+          page={data.page}
+          totalPages={data.totalPages}
+          sp={sp}
+          canManageArsip={data.canManageArsip}
+        />
+      </ArsipTableBusy>
+    </ArsipListProvider>
   );
 }
 
 function DaftarArsipSkeleton() {
   return (
     <>
-      <div className="h-18 animate-pulse rounded-xl bg-white" />
+      <div className="h-28 animate-pulse rounded-xl bg-white" />
       <div className="h-130 animate-pulse rounded-xl bg-white" />
     </>
   );
 }
-
-/* ---------- Halaman ---------- */
 
 export default function DaftarArsipPage({
   searchParams,
@@ -487,9 +489,9 @@ export default function DaftarArsipPage({
   searchParams: Promise<SearchParams>;
 }) {
   return (
-    <div className="flex flex-col gap-4 pb-6 font-(family-name:--font-plus-jakarta)">
+    <div className="flex flex-1 flex-col gap-4 pb-6 font-(family-name:--font-plus-jakarta)">
       <PageHeader />
-      <div className="flex flex-col gap-6 px-6">
+      <div className="flex flex-col gap-6 px-4 sm:px-6">
         <Suspense fallback={<DaftarArsipSkeleton />}>
           <DaftarArsipContent searchParams={searchParams} />
         </Suspense>
