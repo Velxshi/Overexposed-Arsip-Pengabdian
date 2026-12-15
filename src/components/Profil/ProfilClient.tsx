@@ -186,7 +186,7 @@ export default function ProfilClient({
     <div className="mx-auto flex w-full max-w-[1040px] flex-col gap-6 px-4 py-6 sm:px-6">
       {/* Header Profil */}
       <section className="overflow-hidden rounded-2xl border border-[var(--color-border-default)] bg-[var(--color-bg-surface)] shadow-[0_1px_3px_rgba(11,42,76,0.06)]">
-        <div className="bg-[var(--color-primary)] px-6 py-5 text-white sm:px-8">
+        <div className="bg-[var(--color-primary)] px-6 py-5 text-white dark:bg-[#13295c] sm:px-8">
           <p className="text-[11px] font-bold uppercase tracking-[0.6px] text-[var(--color-secondary)]">
             Akun Pengguna
           </p>
@@ -373,7 +373,7 @@ export default function ProfilClient({
                 <div>
                   <Link
                     href="/tridharma"
-                    className="inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-[var(--color-success-text)] px-3.5 text-xs font-semibold text-white transition-opacity hover:opacity-90"
+                    className="inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-[var(--color-success-text)] px-3.5 text-xs font-semibold text-[var(--color-text-inverse)] transition-opacity hover:opacity-90"
                   >
                     Tarik Data SINTA di Dashboard Tridharma
                     <ArrowRight className="size-3.5" aria-hidden />
@@ -418,7 +418,7 @@ export default function ProfilClient({
                   <button
                     type="button"
                     onClick={mulaiEdit}
-                    className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[var(--color-primary-strong)] px-5 text-sm font-semibold text-white transition-colors hover:bg-[var(--color-primary)]"
+                    className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[var(--color-primary-strong)] px-5 text-sm font-semibold text-[var(--color-text-inverse)] transition-colors hover:bg-[var(--color-primary)]"
                   >
                     <Pencil className="size-4" aria-hidden />
                     Ubah SINTA ID
@@ -455,7 +455,7 @@ export default function ProfilClient({
                       }}
                       placeholder="Contoh: 6681751"
                       aria-describedby="sinta-id-hint"
-                      className="h-11 w-full rounded-xl border border-[var(--color-border-strong)] bg-white px-3.5 font-mono text-sm font-semibold text-[var(--color-text-ink)] placeholder:font-sans placeholder:font-normal placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/20 disabled:opacity-60"
+                      className="h-11 w-full rounded-xl border border-[var(--color-border-strong)] bg-[var(--color-bg-surface)] px-3.5 font-mono text-sm font-semibold text-[var(--color-text-ink)] placeholder:font-sans placeholder:font-normal placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/20 disabled:opacity-60"
                     />
                     <p
                       id="sinta-id-hint"
@@ -502,7 +502,7 @@ export default function ProfilClient({
                       (sintaIdTersimpan !== null &&
                         trimmedInput === sintaIdTersimpan)
                     }
-                    className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[var(--color-primary-strong)] px-5 text-sm font-semibold text-white transition-colors hover:bg-[var(--color-primary)] disabled:cursor-not-allowed disabled:opacity-50"
+                    className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[var(--color-primary-strong)] px-5 text-sm font-semibold text-[var(--color-text-inverse)] transition-colors hover:bg-[var(--color-primary)] disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {menyimpan
                       ? "Menyimpan..."
@@ -516,7 +516,7 @@ export default function ProfilClient({
                       type="button"
                       onClick={batalEdit}
                       disabled={menyimpan}
-                      className="inline-flex min-h-11 items-center justify-center rounded-xl border border-[var(--color-border-strong)] bg-white px-4 text-sm font-semibold text-[var(--color-text-ink)] transition-colors hover:bg-[var(--color-tint-neutral)] disabled:opacity-50"
+                      className="inline-flex min-h-11 items-center justify-center rounded-xl border border-[var(--color-border-strong)] bg-[var(--color-bg-surface)] px-4 text-sm font-semibold text-[var(--color-text-ink)] transition-colors hover:bg-[var(--color-tint-neutral)] disabled:opacity-50"
                     >
                       Batal
                     </button>
@@ -571,7 +571,7 @@ export default function ProfilClient({
               type="button"
               onClick={() => setKonfirmasiBuka(false)}
               disabled={menyimpan}
-              className="inline-flex min-h-11 items-center justify-center rounded-xl border border-[var(--color-border-strong)] bg-white px-4 text-sm font-semibold text-[var(--color-text-ink)] transition-colors hover:bg-[var(--color-tint-neutral)]"
+              className="inline-flex min-h-11 items-center justify-center rounded-xl border border-[var(--color-border-strong)] bg-[var(--color-bg-surface)] px-4 text-sm font-semibold text-[var(--color-text-ink)] transition-colors hover:bg-[var(--color-tint-neutral)]"
             >
               Batal
             </button>
@@ -579,7 +579,7 @@ export default function ProfilClient({
               type="button"
               onClick={() => void kirimSimpan(trimmedInput)}
               disabled={menyimpan}
-              className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[var(--color-primary-strong)] px-4 text-sm font-semibold text-white transition-colors hover:bg-[var(--color-primary)] disabled:opacity-60"
+              className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[var(--color-primary-strong)] px-4 text-sm font-semibold text-[var(--color-text-inverse)] transition-colors hover:bg-[var(--color-primary)] disabled:opacity-60"
             >
               {menyimpan ? "Menyimpan..." : "Ya, Ganti SINTA ID"}
             </button>

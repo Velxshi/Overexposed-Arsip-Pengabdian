@@ -105,7 +105,7 @@ function ValidasiArsipDialog({
       role="presentation"
     >
       <div
-        className="anim-dialog-overlay-in fixed inset-0 bg-[#0b2a4c]/50 backdrop-blur-[2px]"
+        className="anim-dialog-overlay-in fixed inset-0 bg-[#0b2a4c]/50 backdrop-blur-[2px] dark:bg-black/65"
         onClick={() => {
           if (!loading) onCancel();
         }}
@@ -116,7 +116,7 @@ function ValidasiArsipDialog({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="anim-dialog-panel-in relative my-auto flex w-full max-w-lg flex-col gap-5 whitespace-normal rounded-2xl bg-white p-6 shadow-[0_16px_48px_rgba(19,27,46,0.24)]"
+        className="anim-dialog-panel-in relative my-auto flex w-full max-w-lg flex-col gap-5 whitespace-normal rounded-2xl border border-[var(--color-border-default)] bg-[var(--color-bg-surface)] p-6 shadow-[0_16px_48px_rgba(19,27,46,0.24)]"
       >
         {/* Header modal */}
         <div className="flex items-start justify-between gap-3">
@@ -125,8 +125,8 @@ function ValidasiArsipDialog({
               className={cn(
                 "flex size-11 shrink-0 items-center justify-center rounded-xl",
                 isTolak
-                  ? "bg-[#ffdad6] text-[#ba1a1a]"
-                  : "bg-[#6ffbbe] text-[#00563a]",
+                  ? "bg-[var(--color-danger-bg)] text-[var(--color-danger-solid)]"
+                  : "bg-[var(--color-success-bg)] text-[var(--color-success-text)]",
               )}
             >
               {isTolak ? (
@@ -138,11 +138,11 @@ function ValidasiArsipDialog({
             <div>
               <h2
                 id={titleId}
-                className="text-lg font-bold leading-6 text-[#131b2e]"
+                className="text-lg font-bold leading-6 text-[var(--color-text-ink)]"
               >
                 {isTolak ? "Tolak Validasi Arsip" : "Terima Validasi Arsip"}
               </h2>
-              <p className="mt-0.5 text-xs text-[#444653]">
+              <p className="mt-0.5 text-xs text-[var(--color-text-secondary)]">
                 Keputusan validasi akan langsung diperbarui dan tercatat di log aktivitas.
               </p>
             </div>
@@ -153,17 +153,17 @@ function ValidasiArsipDialog({
             onClick={onCancel}
             disabled={loading}
             aria-label="Tutup dialog validasi"
-            className="flex size-9 shrink-0 items-center justify-center rounded-lg text-[#444653] transition-colors hover:bg-[#f2f3ff] hover:text-[#131b2e] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1e40af]/40 disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex size-9 shrink-0 items-center justify-center rounded-lg text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-tint-primary)] hover:text-[var(--color-text-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-strong)]/40 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <X className="size-4" aria-hidden />
           </button>
         </div>
 
         {/* Ringkasan arsip yang sedang divalidasi */}
-        <div className="rounded-xl bg-[#f2f3ff] p-4">
-          <p className="text-sm font-bold leading-5 text-[#131b2e]">{judul}</p>
-          <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#444653]">
-            <span className="font-mono font-semibold text-[#00288e]">
+        <div className="rounded-xl bg-[var(--color-tint-primary)] p-4">
+          <p className="text-sm font-bold leading-5 text-[var(--color-text-ink)]">{judul}</p>
+          <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--color-text-secondary)]">
+            <span className="font-mono font-semibold text-[var(--color-primary-strong)]">
               {nomorArsip}
             </span>
             {nomorSurat && nomorSurat !== nomorArsip && (
@@ -175,7 +175,7 @@ function ValidasiArsipDialog({
               href={linkBerkas}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-2.5 inline-flex items-center gap-1.5 text-xs font-semibold text-[#00288e] underline hover:text-[#1e40af]"
+              className="mt-2.5 inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--color-primary-strong)] underline hover:text-[var(--color-primary)]"
             >
               <ExternalLink className="size-3.5" aria-hidden />
               Periksa Berkas Digital
@@ -185,7 +185,7 @@ function ValidasiArsipDialog({
 
         {/* Pilihan keputusan (bisa ganti antara Diterima / Ditolak di dalam modal) */}
         <div className="flex flex-col gap-2">
-          <span className="text-xs font-bold uppercase tracking-[0.5px] text-[#444653]">
+          <span className="text-xs font-bold uppercase tracking-[0.5px] text-[var(--color-text-secondary)]">
             Keputusan Validasi
           </span>
           <div className="grid grid-cols-2 gap-2.5">
@@ -195,10 +195,10 @@ function ValidasiArsipDialog({
               onClick={() => onChangeMode("Diterima")}
               aria-pressed={!isTolak}
               className={cn(
-                "flex min-h-[44px] items-center justify-center gap-2 rounded-lg border px-3 py-2 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1e40af]/40 disabled:cursor-not-allowed disabled:opacity-60",
+                "flex min-h-[44px] items-center justify-center gap-2 rounded-lg border px-3 py-2 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-strong)]/40 disabled:cursor-not-allowed disabled:opacity-60",
                 !isTolak
-                  ? "border-[#00563a] bg-[#6ffbbe]/60 text-[#00563a]"
-                  : "border-[#eaedff] bg-white text-[#444653] hover:bg-[#f2f3ff]",
+                  ? "border-[var(--color-success-text)] bg-[var(--color-success-bg)] text-[var(--color-success-text)]"
+                  : "border-[var(--color-border-default)] bg-[var(--color-bg-surface)] text-[var(--color-text-secondary)] hover:bg-[var(--color-tint-primary)]",
               )}
             >
               <CheckCircle2 className="size-4" aria-hidden />
@@ -210,10 +210,10 @@ function ValidasiArsipDialog({
               onClick={() => onChangeMode("Ditolak")}
               aria-pressed={isTolak}
               className={cn(
-                "flex min-h-[44px] items-center justify-center gap-2 rounded-lg border px-3 py-2 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ba1a1a]/40 disabled:cursor-not-allowed disabled:opacity-60",
+                "flex min-h-[44px] items-center justify-center gap-2 rounded-lg border px-3 py-2 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-danger-solid)]/40 disabled:cursor-not-allowed disabled:opacity-60",
                 isTolak
-                  ? "border-[#ba1a1a] bg-[#ffdad6]/70 text-[#ba1a1a]"
-                  : "border-[#eaedff] bg-white text-[#444653] hover:bg-[#f2f3ff]",
+                  ? "border-[var(--color-danger-solid)] bg-[var(--color-danger-bg)] text-[var(--color-danger-solid)]"
+                  : "border-[var(--color-border-default)] bg-[var(--color-bg-surface)] text-[var(--color-text-secondary)] hover:bg-[var(--color-tint-primary)]",
               )}
             >
               <XCircle className="size-4" aria-hidden />
@@ -226,11 +226,11 @@ function ValidasiArsipDialog({
         <div className="flex flex-col gap-1.5">
           <label
             htmlFor={noteId}
-            className="text-xs font-bold uppercase tracking-[0.5px] text-[#444653]"
+            className="text-xs font-bold uppercase tracking-[0.5px] text-[var(--color-text-secondary)]"
           >
             {isTolak ? (
               <>
-                Catatan Penolakan <span className="text-[#ba1a1a]">*</span>
+                Catatan Penolakan <span className="text-[var(--color-danger-solid)]">*</span>
               </>
             ) : (
               "Catatan Validasi (Opsional)"
@@ -249,14 +249,14 @@ function ValidasiArsipDialog({
                 : "Tambahkan catatan singkat jika diperlukan..."
             }
             className={cn(
-              "w-full rounded-lg border bg-[#f2f3ff] px-3.5 py-2.5 text-sm text-[#131b2e] placeholder:text-[#757684] outline-none transition-colors focus-visible:ring-2",
+              "w-full rounded-lg border bg-[var(--color-tint-primary)] px-3.5 py-2.5 text-sm text-[var(--color-text-ink)] placeholder:text-[var(--color-text-muted)] outline-none transition-colors focus-visible:ring-2",
               error
-                ? "border-[#ba1a1a] focus-visible:ring-[#ba1a1a]/30"
-                : "border-transparent focus-visible:border-[#1e40af] focus-visible:ring-[#1e40af]/30",
+                ? "border-[var(--color-danger-solid)] focus-visible:ring-[var(--color-danger-solid)]/30"
+                : "border-[var(--color-border-strong)] focus-visible:border-[var(--color-primary-strong)] focus-visible:ring-[var(--color-primary-strong)]/30",
             )}
           />
           {error && (
-            <p role="alert" className="text-xs font-semibold text-[#ba1a1a]">
+            <p role="alert" className="text-xs font-semibold text-[var(--color-danger-solid)]">
               {error}
             </p>
           )}
@@ -269,7 +269,7 @@ function ValidasiArsipDialog({
             type="button"
             onClick={onCancel}
             disabled={loading}
-            className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-[#eaedff] px-4 py-2 text-sm font-semibold text-[#444653] transition-colors hover:bg-[#dde1ff] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1e40af]/40 disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-[var(--color-border-strong)] bg-[var(--color-tint-primary)] px-4 py-2 text-sm font-semibold text-[var(--color-text-ink)] transition-colors hover:bg-[var(--color-tint-secondary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-strong)]/40 disabled:cursor-not-allowed disabled:opacity-60"
           >
             Batal
           </button>
@@ -278,10 +278,10 @@ function ValidasiArsipDialog({
             onClick={onConfirm}
             disabled={loading}
             className={cn(
-              "inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg px-5 py-2 text-sm font-semibold text-white shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60",
+              "inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg px-5 py-2 text-sm font-semibold text-[var(--color-text-inverse)] shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60",
               isTolak
-                ? "bg-[#ba1a1a] hover:bg-[#93000a] focus-visible:ring-[#ba1a1a]/40"
-                : "bg-[#00563a] hover:bg-[#00442e] focus-visible:ring-[#00563a]/40",
+                ? "bg-[var(--color-danger-solid)] hover:bg-[#93000a] focus-visible:ring-[var(--color-danger-solid)]/40 dark:hover:bg-[#fca5a5]"
+                : "bg-[var(--color-success-text)] hover:opacity-90 focus-visible:ring-[var(--color-success-text)]/40",
             )}
           >
             {loading
@@ -404,7 +404,7 @@ export default function ValidasiArsipActions({
             <button
               type="button"
               onClick={() => openDialog("Diterima")}
-              className="inline-flex min-h-[42px] items-center gap-2 rounded-lg bg-[#00563a] px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#00442e] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00563a]/40"
+              className="inline-flex min-h-[42px] items-center gap-2 rounded-lg bg-[var(--color-success-text)] px-4 py-2 text-sm font-semibold text-[var(--color-text-inverse)] shadow-sm transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-success-text)]/40"
             >
               <Check className="size-4" aria-hidden />
               Terima Arsip
@@ -414,7 +414,7 @@ export default function ValidasiArsipActions({
             <button
               type="button"
               onClick={() => openDialog("Ditolak")}
-              className="inline-flex min-h-[42px] items-center gap-2 rounded-lg bg-[#ba1a1a] px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#93000a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ba1a1a]/40"
+              className="inline-flex min-h-[42px] items-center gap-2 rounded-lg bg-[var(--color-danger-solid)] px-4 py-2 text-sm font-semibold text-[var(--color-text-inverse)] shadow-sm transition-colors hover:bg-[#93000a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-danger-solid)]/40 dark:hover:bg-[#fca5a5]"
             >
               <X className="size-4" aria-hidden />
               Tolak Arsip
@@ -431,7 +431,7 @@ export default function ValidasiArsipActions({
               aria-label={`Terima arsip ${judul}`}
               title="Terima arsip"
               onClick={() => openDialog("Diterima")}
-              className="size-[27px] text-[#00563a] hover:bg-[#6ffbbe]/60 hover:text-[#00563a]"
+              className="size-[27px] text-[var(--color-success-text)] hover:bg-[var(--color-success-bg)] hover:text-[var(--color-success-text)]"
             >
               <Check className="size-4" aria-hidden />
             </Button>
@@ -444,7 +444,7 @@ export default function ValidasiArsipActions({
               aria-label={`Tolak arsip ${judul}`}
               title="Tolak arsip"
               onClick={() => openDialog("Ditolak")}
-              className="size-[27px] text-[#ba1a1a] hover:bg-[#ffdad6]/70 hover:text-[#ba1a1a]"
+              className="size-[27px] text-[var(--color-danger-solid)] hover:bg-[var(--color-danger-bg)] hover:text-[var(--color-danger-solid)]"
             >
               <X className="size-4" aria-hidden />
             </Button>

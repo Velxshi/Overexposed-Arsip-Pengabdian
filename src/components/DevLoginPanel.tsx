@@ -137,7 +137,7 @@ export function DevLoginPanel({
 
             <a
               href="/sso/logout"
-              className="inline-flex min-h-[44px] items-center justify-center rounded-[10px] border border-[var(--color-border-strong)] bg-white px-4 py-2 text-[13px] font-semibold text-[var(--color-danger-solid)] transition-colors hover:bg-[var(--color-danger-bg)]"
+              className="inline-flex min-h-[44px] items-center justify-center rounded-[10px] border border-[var(--color-border-strong)] bg-[var(--color-bg-surface)] px-4 py-2 text-[13px] font-semibold text-[var(--color-danger-solid)] transition-colors hover:bg-[var(--color-danger-bg)]"
             >
               Keluar
             </a>
@@ -149,7 +149,7 @@ export function DevLoginPanel({
       <section aria-label="Login SSO SACIBIRU" className="flex flex-col gap-3">
         <a
           href="/sso/login"
-          className="inline-flex min-h-[48px] w-full items-center justify-center rounded-[12px] bg-[var(--color-primary)] px-5 py-3 text-[14px] font-bold text-white transition-colors hover:bg-[var(--color-primary-strong)]"
+          className="inline-flex min-h-[48px] w-full items-center justify-center rounded-[12px] bg-[var(--color-primary-strong)] px-5 py-3 text-[14px] font-bold text-[var(--color-text-inverse)] transition-colors hover:bg-[var(--color-primary)]"
         >
           Masuk dengan SSO SACIBIRU
         </a>
@@ -158,7 +158,7 @@ export function DevLoginPanel({
         </p>
         <a
           href="/sso/logout"
-          className="inline-flex min-h-11 w-full items-center justify-center rounded-[12px] border border-[#6f7387] bg-[var(--color-bg-surface)] px-4 py-2 text-[13px] font-semibold text-[var(--color-text-primary)] transition-colors hover:bg-[var(--color-tint-neutral)]"
+          className="inline-flex min-h-11 w-full items-center justify-center rounded-[12px] border border-[var(--color-border-strong)] bg-[var(--color-bg-surface)] px-4 py-2 text-[13px] font-semibold text-[var(--color-text-primary)] transition-colors hover:bg-[var(--color-tint-neutral)]"
         >
           Keluar dari sesi SSO (Ganti akun)
         </a>
@@ -197,7 +197,7 @@ export function DevLoginPanel({
                     className={`flex min-h-[52px] items-start gap-3 rounded-[12px] border p-3.5 transition-colors ${
                       isSelected
                         ? "border-[var(--color-primary)] bg-[var(--color-tint-primary)]/50"
-                        : "border-[var(--color-border-default)] bg-white hover:bg-[var(--color-bg-page)]/60"
+                        : "border-[var(--color-border-default)] bg-[var(--color-bg-surface)] hover:bg-[var(--color-bg-page)]/60"
                     }`}
                   >
                     <input
@@ -232,7 +232,7 @@ export function DevLoginPanel({
                 id={destinationSelectId}
                 value={destination}
                 onChange={(e) => setDestination(e.target.value)}
-                className="min-h-[44px] w-full rounded-[10px] border border-[var(--color-border-strong)] bg-white px-3 py-2 text-[13px] font-semibold text-[var(--color-text-ink)]"
+                className="min-h-[44px] w-full rounded-[10px] border border-[var(--color-border-strong)] bg-[var(--color-bg-surface)] px-3 py-2 text-[13px] font-semibold text-[var(--color-text-ink)]"
               >
                 <option value="">
                   Otomatis sesuai peran (Dashboard Arsip / Tridharma)
@@ -262,7 +262,7 @@ export function DevLoginPanel({
             <button
               type="submit"
               disabled={isSubmitting}
-              className="inline-flex min-h-[48px] w-full items-center justify-center rounded-[12px] bg-[var(--color-text-primary)] px-5 py-3 text-[14px] font-bold text-white transition-colors hover:bg-[var(--color-primary-strong)] disabled:opacity-60"
+              className="inline-flex min-h-[48px] w-full items-center justify-center rounded-[12px] bg-[var(--color-text-primary)] px-5 py-3 text-[14px] font-bold text-[var(--color-text-inverse)] transition-colors hover:bg-[var(--color-primary-strong)] disabled:opacity-60"
             >
               {isSubmitting
                 ? "Memproses login..."

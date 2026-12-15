@@ -21,7 +21,7 @@ async function KontenTambahPengabdian() {
   if (session.dosen_id === null) {
     return (
       <div className="mx-auto w-full max-w-[1280px] p-8">
-        <section className="rounded-xl bg-white p-6 text-sm text-[#444653] shadow-[0_1px_2px_rgba(0,0,0,0.05)]">
+        <section className="rounded-xl border border-[var(--color-border-default)] bg-[var(--color-bg-surface)] p-6 text-sm text-[var(--color-text-secondary)] shadow-[0_1px_2px_rgba(0,0,0,0.05)]">
           Akun ini belum terhubung ke data dosen. Isi SINTA ID terlebih dahulu
           agar data pengabdian bisa ditambahkan.
         </section>
@@ -43,7 +43,7 @@ export default function Page() {
   return (
     <Suspense
       fallback={
-        <div className="p-8 text-sm text-[#444653]">Memuat formulir...</div>
+        <div className="p-8 text-sm text-[var(--color-text-secondary)]">Memuat formulir...</div>
       }
     >
       <KontenTambahPengabdian />

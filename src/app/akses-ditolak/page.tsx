@@ -13,7 +13,7 @@ function PesanAksesDitolak({ dariSso }: { dariSso: boolean }) {
   return (
     <section
       aria-labelledby="judul-akses-ditolak"
-      className="my-auto w-full max-w-md rounded-[18px] bg-[var(--color-bg-surface)] p-6 text-center shadow-[0px_4px_20px_rgba(11,42,76,0.06)] sm:p-8"
+      className="my-auto w-full max-w-md rounded-[18px] border border-[var(--color-border-default)] bg-[var(--color-bg-surface)] p-6 text-center shadow-[0px_4px_20px_rgba(11,42,76,0.06)] sm:p-8"
     >
       <div className="mx-auto flex size-12 items-center justify-center rounded-xl bg-[var(--color-danger-bg)] text-[var(--color-danger-solid)]">
         <ShieldAlert className="size-6" aria-hidden="true" />
@@ -47,7 +47,7 @@ function PesanAksesDitolak({ dariSso }: { dariSso: boolean }) {
         </Link>
         <a
           href="/sso/logout"
-          className="inline-flex min-h-11 items-center justify-center rounded-[12px] border border-[#6f7387] bg-[var(--color-bg-surface)] px-5 py-2.5 text-sm font-semibold text-[var(--color-text-primary)] transition-colors hover:bg-[var(--color-tint-neutral)]"
+          className="inline-flex min-h-11 items-center justify-center rounded-[12px] border border-[var(--color-border-strong)] bg-[var(--color-bg-surface)] px-5 py-2.5 text-sm font-semibold text-[var(--color-text-primary)] transition-colors hover:bg-[var(--color-tint-neutral)]"
         >
           {dariSso ? "Keluar dari SSO & Ganti Akun" : "Keluar & Ganti Akun"}
         </a>

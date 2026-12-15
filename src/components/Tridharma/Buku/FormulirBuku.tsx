@@ -47,20 +47,20 @@ export interface FormulirBukuProps {
 
 function RequiredLabel({ htmlFor, children }: { htmlFor: string; children: React.ReactNode }) {
   return (
-    <Label htmlFor={htmlFor} className="gap-1 text-sm font-semibold leading-5 text-[#131b2e]">
+    <Label htmlFor={htmlFor} className="gap-1 text-sm font-semibold leading-5 text-[var(--color-text-ink)]">
       {children}
-      <span className="font-bold text-[#ba1a1a]">*</span>
+      <span className="font-bold text-[var(--color-danger-solid)]">*</span>
     </Label>
   );
 }
 
 const inputClass =
-  "h-11 rounded-lg border border-[#eaedff] bg-white px-3.5 py-3 text-sm text-[#131b2e] shadow-none placeholder:text-[#757684] focus-visible:border-[#1e40af] focus-visible:ring-1 focus-visible:ring-[#1e40af] disabled:cursor-not-allowed disabled:opacity-60";
+  "h-11 rounded-lg border border-[var(--color-border-strong)] bg-[var(--color-bg-surface)] px-3.5 py-3 text-sm text-[var(--color-text-ink)] shadow-none placeholder:text-[var(--color-text-muted)] focus-visible:border-[var(--color-primary-strong)] focus-visible:ring-1 focus-visible:ring-[var(--color-primary-strong)] disabled:cursor-not-allowed disabled:opacity-60";
 const selectClass = cn(inputClass, "w-full appearance-none pr-10 outline-none focus-visible:outline-none");
 
 const noSpinner = "[appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none";
 
-const cardClass = "rounded-xl bg-white p-8 shadow-[0_1px_2px_rgba(0,0,0,0.05)]";
+const cardClass = "rounded-xl border border-[var(--color-border-default)] bg-[var(--color-bg-surface)] p-8 shadow-[0_1px_2px_rgba(0,0,0,0.05)]";
 const headingFont = "font-[family-name:var(--font-lexend)]";
 
 function jamWib(d: Date): string {
@@ -262,17 +262,17 @@ function FormulirBukuInner({ namaSaya, draftKey, kembaliHref, awal: dataAwal }: 
   const opsiJenis = nilai.jenis && !BUKU_JENIS_SARAN.includes(nilai.jenis) ? [...BUKU_JENIS_SARAN, nilai.jenis] : BUKU_JENIS_SARAN;
 
   return (
-    <form onSubmit={handleSubmit} aria-busy={submitting} className="flex w-full flex-1 flex-col justify-between bg-[#faf8ff]">
+    <form onSubmit={handleSubmit} aria-busy={submitting} className="flex w-full flex-1 flex-col justify-between bg-[var(--color-bg-page)]">
       <div className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col gap-6 px-4 py-6 sm:px-8">
         {pesanDraf && !sukses && (
-          <div role="status" aria-live="polite" className="flex items-center gap-2.5 rounded-xl bg-[#d6f6e8] px-4 py-3 text-sm font-medium text-[#131b2e]">
-            <CheckCircle2 className="size-[18px] shrink-0 text-[#176f41]" aria-hidden />
+          <div role="status" aria-live="polite" className="flex items-center gap-2.5 rounded-xl bg-[var(--color-success-bg)] px-4 py-3 text-sm font-medium text-[var(--color-text-ink)]">
+            <CheckCircle2 className="size-[18px] shrink-0 text-[var(--color-success-text)]" aria-hidden />
             {pesanDraf}
           </div>
         )}
 
         {sukses && (
-          <div ref={suksesRef} role="status" className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">
+          <div ref={suksesRef} role="status" className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--color-success-text)]/30 bg-[var(--color-success-bg)] px-4 py-3 text-sm text-[var(--color-success-text)]">
             <span className="flex items-center gap-2">
               <CheckCircle2 className="size-4" aria-hidden />
               {sukses}
@@ -283,11 +283,11 @@ function FormulirBukuInner({ namaSaya, draftKey, kembaliHref, awal: dataAwal }: 
           </div>
         )}
 
-        <div className="flex flex-wrap items-center gap-4 rounded-xl bg-white px-8 py-7 shadow-[0_1px_2px_rgba(0,0,0,0.05)]">
-          <h1 className={cn(headingFont, "text-[28px] font-bold leading-9 tracking-[-0.7px] text-[#131b2e]")}>{modeEdit ? "Edit Data Buku" : "Formulir Data Buku"}</h1>
+        <div className="flex flex-wrap items-center gap-4 rounded-xl border border-[var(--color-border-default)] bg-[var(--color-bg-surface)] px-8 py-7 shadow-[0_1px_2px_rgba(0,0,0,0.05)]">
+          <h1 className={cn(headingFont, "text-[28px] font-bold leading-9 tracking-[-0.7px] text-[var(--color-text-ink)]")}>{modeEdit ? "Edit Data Buku" : "Formulir Data Buku"}</h1>
           {!modeEdit && (
-            <span className="inline-flex items-center gap-2 rounded-full bg-[#eaedff] px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.44px] text-[#444653]">
-              <span className="size-2 rounded-full bg-[#757684]" aria-hidden />
+            <span className="inline-flex items-center gap-2 rounded-full bg-[var(--color-tint-primary)] px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.44px] text-[var(--color-text-secondary)]">
+              <span className="size-2 rounded-full bg-[var(--color-text-muted)]" aria-hidden />
               Status: Draft (tersimpan otomatis)
             </span>
           )}
@@ -295,11 +295,11 @@ function FormulirBukuInner({ namaSaya, draftKey, kembaliHref, awal: dataAwal }: 
 
         {error && (
           <div ref={errorRef}>
-            <Alert variant="destructive" className="relative border-[#ba1a1a]/30 bg-[#ba1a1a]/5 pr-12 text-[#ba1a1a]">
+            <Alert variant="destructive" className="relative border-[var(--color-danger-solid)]/30 bg-[var(--color-danger-bg)] pr-12 text-[var(--color-danger-solid)]">
               <AlertCircle className="size-4" />
               <AlertTitle className="font-semibold">Gagal menyimpan</AlertTitle>
-              <AlertDescription className="text-[#ba1a1a]/90">{error}</AlertDescription>
-              <button type="button" aria-label="Tutup notifikasi" onClick={() => setError(null)} className="absolute right-3 top-3 rounded-md p-1 text-[#ba1a1a] hover:bg-[#ba1a1a]/10">
+              <AlertDescription className="text-[var(--color-danger-solid)]">{error}</AlertDescription>
+              <button type="button" aria-label="Tutup notifikasi" onClick={() => setError(null)} className="absolute right-3 top-3 rounded-md p-1 text-[var(--color-danger-solid)] hover:bg-[var(--color-danger-solid)]/10">
                 <X className="size-4" />
               </button>
             </Alert>
@@ -307,7 +307,7 @@ function FormulirBukuInner({ namaSaya, draftKey, kembaliHref, awal: dataAwal }: 
         )}
 
         <section className={cardClass}>
-          <h2 className={cn(headingFont, "mb-6 text-xl font-bold leading-7 text-[#131b2e]")}>Informasi Utama</h2>
+          <h2 className={cn(headingFont, "mb-6 text-xl font-bold leading-7 text-[var(--color-text-ink)]")}>Informasi Utama</h2>
 
           <fieldset disabled={submitting} className="m-0 flex min-w-0 flex-col gap-6 border-0 p-0">
             <div className="flex flex-col gap-1.5">
@@ -323,8 +323,8 @@ function FormulirBukuInner({ namaSaya, draftKey, kembaliHref, awal: dataAwal }: 
                 placeholder="Masukkan judul buku"
                 className={inputClass}
               />
-              <p id="judul-bantuan" className="flex items-center gap-1.5 pt-0.5 text-[13px] leading-[18px] text-[#444653]">
-                <CheckCircle2 className="size-[13px] shrink-0 text-[#176f41]" aria-hidden />
+              <p id="judul-bantuan" className="flex items-center gap-1.5 pt-0.5 text-[13px] leading-[18px] text-[var(--color-text-secondary)]">
+                <CheckCircle2 className="size-[13px] shrink-0 text-[var(--color-success-text)]" aria-hidden />
                 Judul sesuai dengan format RKAT Prodi Rekayasa Perangkat Lunak.
               </p>
             </div>
@@ -370,12 +370,12 @@ function FormulirBukuInner({ namaSaya, draftKey, kembaliHref, awal: dataAwal }: 
                       </option>
                     ))}
                   </select>
-                  <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 size-4 -translate-y-1/2 text-[#444653]" aria-hidden />
+                  <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 size-4 -translate-y-1/2 text-[var(--color-text-secondary)]" aria-hidden />
                 </div>
               </div>
             </div>
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="tempat_terbit" className="text-sm font-semibold leading-5 text-[#131b2e]">
+              <Label htmlFor="tempat_terbit" className="text-sm font-semibold leading-5 text-[var(--color-text-ink)]">
                 Tempat Terbit
               </Label>
               <Input id="tempat_terbit" name="tempat_terbit" maxLength={200} value={nilai.tempat_terbit} onChange={(e) => ubah("tempat_terbit", e.target.value)} placeholder="Contoh: Bandung" className={inputClass} />
@@ -384,7 +384,7 @@ function FormulirBukuInner({ namaSaya, draftKey, kembaliHref, awal: dataAwal }: 
         </section>
 
         <section className={cardClass}>
-          <h2 className={cn(headingFont, "text-xl font-bold leading-7 text-[#131b2e]")}>Penulis Buku</h2>
+          <h2 className={cn(headingFont, "text-xl font-bold leading-7 text-[var(--color-text-ink)]")}>Penulis Buku</h2>
 
           <fieldset disabled={submitting} className="m-0 min-w-0 border-0 p-0">
             <InputPenulis nilai={nilai.penulis} onChange={(v) => ubah("penulis", v)} wajib={!modeEdit} className={inputClass} />
@@ -392,17 +392,17 @@ function FormulirBukuInner({ namaSaya, draftKey, kembaliHref, awal: dataAwal }: 
         </section>
       </div>
 
-      <div className="sticky bottom-0 z-20 mt-auto flex min-h-20 flex-wrap items-center justify-between gap-4 border-t border-[var(--color-border-default)] bg-white/95 px-4 py-3 shadow-[0_-4px_16px_rgba(11,42,76,0.06)] backdrop-blur-[6px] sm:px-8">
+      <div className="sticky bottom-0 z-20 mt-auto flex min-h-20 flex-wrap items-center justify-between gap-4 border-t border-[var(--color-border-default)] bg-[var(--color-bg-surface)]/95 px-4 py-3 shadow-[0_-4px_16px_rgba(11,42,76,0.06)] backdrop-blur-[6px] sm:px-8">
         <Link
           href={kembali}
           aria-disabled={submitting}
-          className="inline-flex min-h-11 items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold text-[#444653] hover:bg-[#f2f3ff] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1e40af]"
+          className="inline-flex min-h-11 items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold text-[var(--color-text-secondary)] hover:bg-[var(--color-tint-primary)] hover:text-[var(--color-text-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-strong)]"
         >
           <ArrowLeft className="size-4" aria-hidden="true" />
           Batal / Kembali ke Direktori
         </Link>
 
-        <Button type="submit" disabled={submitting} className="min-h-11 min-w-[164px] gap-1.5 rounded-lg bg-[#00288e] px-5 text-sm font-semibold text-white shadow-sm hover:bg-[#0101b7] disabled:opacity-80">
+        <Button type="submit" disabled={submitting} className="min-h-11 min-w-[164px] gap-1.5 rounded-lg bg-[var(--color-primary-strong)] px-5 text-sm font-semibold text-[var(--color-text-inverse)] shadow-sm hover:bg-[var(--color-primary)] disabled:opacity-80">
           {submitting ? (
             <>
               <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />

@@ -112,45 +112,45 @@ const AKSI_STYLE: Record<
 > = {
   tambah: {
     label: "Tambah",
-    bg: "bg-[#6ffbbe]",
-    dot: "bg-[#00563a]",
-    text: "text-[#00563a]",
+    bg: "bg-[var(--color-success-bg)]",
+    dot: "bg-[var(--color-success-text)]",
+    text: "text-[var(--color-success-text)]",
   },
   edit: {
     label: "Edit",
-    bg: "bg-[#c9e6ff]",
-    dot: "bg-[#006591]",
-    text: "text-[#004c6e]",
+    bg: "bg-[var(--color-tint-sky)]",
+    dot: "bg-[var(--color-primary-strong)]",
+    text: "text-[var(--color-text-ink)]",
   },
   hapus: {
     label: "Hapus",
-    bg: "bg-[#ffdad6]",
-    dot: "bg-[#ba1a1a]",
-    text: "text-[#ba1a1a]",
+    bg: "bg-[var(--color-danger-bg)]",
+    dot: "bg-[var(--color-danger-solid)]",
+    text: "text-[var(--color-danger-solid)]",
   },
   validasi: {
     label: "Validasi",
-    bg: "bg-[#e2e7ff]",
-    dot: "bg-[#1e40af]",
-    text: "text-[#1e40af]",
+    bg: "bg-[var(--color-tint-secondary)]",
+    dot: "bg-[var(--color-primary-strong)]",
+    text: "text-[var(--color-primary-strong)]",
   },
   sinkron: {
     label: "Sinkron",
-    bg: "bg-[#fff1c2]",
-    dot: "bg-[#8a6100]",
-    text: "text-[#8a6100]",
+    bg: "bg-[var(--color-warning-bg)]",
+    dot: "bg-[var(--color-warning-text)]",
+    text: "text-[var(--color-warning-text)]",
   },
   login: {
     label: "Login",
-    bg: "bg-[#eaedff]",
-    dot: "bg-[#444653]",
-    text: "text-[#444653]",
+    bg: "bg-[var(--color-tint-primary)]",
+    dot: "bg-[var(--color-text-secondary)]",
+    text: "text-[var(--color-text-secondary)]",
   },
   login_gagal: {
     label: "Login Gagal",
-    bg: "bg-[#ffdad6]",
-    dot: "bg-[#ba1a1a]",
-    text: "text-[#ba1a1a]",
+    bg: "bg-[var(--color-danger-bg)]",
+    dot: "bg-[var(--color-danger-solid)]",
+    text: "text-[var(--color-danger-solid)]",
   },
 };
 
@@ -183,37 +183,37 @@ const STAT_CARDS = [
     label: "Total Aktivitas",
     suffix: "Log tercatat",
     icon: FileClock,
-    iconBg: "bg-[#e2e7ff]",
-    iconColor: "text-[#1e40af]",
+    iconBg: "bg-[var(--color-tint-secondary)]",
+    iconColor: "text-[var(--color-primary-strong)]",
   },
   {
     key: "tambah",
     label: "Aktivitas Tambah",
     suffix: "Data Baru",
     icon: CirclePlus,
-    iconBg: "bg-[#6ffbbe]",
-    iconColor: "text-[#00563a]",
+    iconBg: "bg-[var(--color-success-bg)]",
+    iconColor: "text-[var(--color-success-text)]",
   },
   {
     key: "edit",
     label: "Aktivitas Edit",
     suffix: "Pembaruan",
     icon: FilePen,
-    iconBg: "bg-[#c9e6ff]",
-    iconColor: "text-[#006591]",
+    iconBg: "bg-[var(--color-tint-sky)]",
+    iconColor: "text-[var(--color-primary-strong)]",
   },
   {
     key: "hapus",
     label: "Aktivitas Hapus",
     suffix: "Penghapusan",
     icon: Trash2,
-    iconBg: "bg-[#ffdad6]",
-    iconColor: "text-[#ba1a1a]",
+    iconBg: "bg-[var(--color-danger-bg)]",
+    iconColor: "text-[var(--color-danger-solid)]",
   },
 ] as const;
 
 const selectTriggerClass =
-  "h-10 w-auto min-w-[140px] gap-2 rounded-lg border-0 bg-[#f2f3ff] px-3 text-xs font-semibold tracking-[0.24px] text-[#131b2e] shadow-none focus-visible:ring-1 focus-visible:ring-[#1e40af]";
+  "h-10 w-auto min-w-[140px] gap-2 rounded-lg border border-[var(--color-border-strong)] bg-[var(--color-tint-primary)] px-3 text-xs font-semibold tracking-[0.24px] text-[var(--color-text-ink)] shadow-none focus-visible:ring-1 focus-visible:ring-[var(--color-primary-strong)]";
 
 /* ----------------------------- Component ----------------------------- */
 
@@ -350,10 +350,10 @@ export function LogAktivitasPage({ className }: { className?: string }) {
         const { tanggal, jam } = formatTanggal(row.waktu);
         return (
           <>
-            <p className="text-xs font-semibold leading-4 tracking-[0.24px] text-[#131b2e]">
+            <p className="text-xs font-semibold leading-4 tracking-[0.24px] text-[var(--color-text-ink)]">
               {tanggal}
             </p>
-            <p className="text-[11px] font-bold leading-[14px] tracking-[0.44px] text-[#444653]">
+            <p className="text-[11px] font-bold leading-[14px] tracking-[0.44px] text-[var(--color-text-secondary)]">
               {jam}
             </p>
           </>
@@ -366,11 +366,11 @@ export function LogAktivitasPage({ className }: { className?: string }) {
       headerClassName: "w-[240px]",
       render: (row) => (
         <>
-          <p className="text-xs font-semibold leading-4 tracking-[0.24px] text-[#131b2e]">
+          <p className="text-xs font-semibold leading-4 tracking-[0.24px] text-[var(--color-text-ink)]">
             {row.userNama}
           </p>
           {row.userPeran && (
-            <p className="text-[11px] font-bold leading-[14px] tracking-[0.44px] text-[#444653]">
+            <p className="text-[11px] font-bold leading-[14px] tracking-[0.44px] text-[var(--color-text-secondary)]">
               {row.userPeran}
             </p>
           )}
@@ -410,7 +410,7 @@ export function LogAktivitasPage({ className }: { className?: string }) {
             <p
               className={cn(
                 "text-xs font-semibold leading-4 tracking-[0.24px]",
-                isHapus ? "text-[#444653] line-through" : "text-[#00288e]",
+                isHapus ? "text-[var(--color-text-secondary)] line-through" : "text-[var(--color-primary-strong)]",
               )}
             >
               {row.judul}
@@ -418,7 +418,7 @@ export function LogAktivitasPage({ className }: { className?: string }) {
             <p
               className={cn(
                 "font-mono text-[11px] font-bold leading-[14px] tracking-[0.44px]",
-                isHapus ? "text-[#757684]" : "text-[#444653]",
+                isHapus ? "text-[var(--color-text-muted)]" : "text-[var(--color-text-secondary)]",
               )}
             >
               {row.kode}
@@ -432,24 +432,24 @@ export function LogAktivitasPage({ className }: { className?: string }) {
       header: "Keterangan",
       headerClassName: "min-w-[280px]",
       cellClassName:
-        "whitespace-normal text-sm leading-[22px] text-[#444653]",
+        "whitespace-normal text-sm leading-[22px] text-[var(--color-text-secondary)]",
       render: (row) => row.keterangan,
     },
   ];
 
   return (
     <div
-      className={cn("flex w-full flex-col gap-6 bg-[#faf8ff] p-6", className)}
+      className={cn("flex w-full flex-col gap-6 bg-[var(--color-bg-page)] p-6", className)}
     >
       {error && (
-        <div className="rounded-xl border border-[#ba1a1a]/30 bg-[#ba1a1a]/5 px-4 py-3 text-sm text-[#ba1a1a]">
+        <div className="rounded-xl border border-[var(--color-danger-solid)]/30 bg-[var(--color-danger-bg)] px-4 py-3 text-sm text-[var(--color-danger-solid)]">
           {error}
         </div>
       )}
 
       {/* Header */}
-      <div className="flex items-center justify-between rounded-xl bg-white p-6 shadow-[0_1px_1px_rgba(0,0,0,0.05)]">
-        <h1 className="text-[28px] font-bold leading-9 tracking-[-0.7px] text-black">
+      <div className="flex items-center justify-between rounded-xl border border-[var(--color-border-default)] bg-[var(--color-bg-surface)] p-6 shadow-[0_1px_1px_rgba(0,0,0,0.05)]">
+        <h1 className="text-[28px] font-bold leading-9 tracking-[-0.7px] text-[var(--color-text-ink)]">
           Log Aktivitas
         </h1>
       </div>
@@ -460,10 +460,10 @@ export function LogAktivitasPage({ className }: { className?: string }) {
           ({ key, label, suffix, icon: Icon, iconBg, iconColor }) => (
             <div
               key={key}
-              className="flex flex-col justify-between rounded-xl bg-white p-4 shadow-[0_1px_1px_rgba(0,0,0,0.05)]"
+              className="flex flex-col justify-between rounded-xl border border-[var(--color-border-default)] bg-[var(--color-bg-surface)] p-4 shadow-[0_1px_1px_rgba(0,0,0,0.05)]"
             >
               <div className="flex items-center justify-between pb-2">
-                <p className="text-xs font-semibold uppercase leading-4 tracking-[0.6px] text-[#444653]">
+                <p className="text-xs font-semibold uppercase leading-4 tracking-[0.6px] text-[var(--color-text-secondary)]">
                   {label}
                 </p>
                 <div
@@ -476,10 +476,10 @@ export function LogAktivitasPage({ className }: { className?: string }) {
                 </div>
               </div>
               <p className="flex items-baseline gap-2">
-                <span className="text-4xl font-bold leading-9 tracking-[-0.72px] text-[#131b2e]">
+                <span className="text-4xl font-bold leading-9 tracking-[-0.72px] text-[var(--color-text-ink)]">
                   {angkaKartu[key]}
                 </span>
-                <span className="text-[11px] font-medium leading-[14px] tracking-[0.44px] text-[#444653]">
+                <span className="text-[11px] font-medium leading-[14px] tracking-[0.44px] text-[var(--color-text-secondary)]">
                   {suffix}
                 </span>
               </p>
@@ -489,14 +489,14 @@ export function LogAktivitasPage({ className }: { className?: string }) {
       </div>
 
       {/* Filter & search toolbar */}
-      <div className="flex flex-col gap-4 rounded-xl bg-white p-4 shadow-[0_1px_1px_rgba(0,0,0,0.05)] md:flex-row md:items-center">
+      <div className="flex flex-col gap-4 rounded-xl border border-[var(--color-border-default)] bg-[var(--color-bg-surface)] p-4 shadow-[0_1px_1px_rgba(0,0,0,0.05)] md:flex-row md:items-center">
         <div className="relative w-full flex-1 md:max-w-[512px]">
-          <Search className="pointer-events-none absolute left-3 top-1/2 size-[15px] -translate-y-1/2 text-[#757684]" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 size-[15px] -translate-y-1/2 text-[var(--color-text-muted)]" />
           <Input
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
             placeholder="Cari nama pengguna atau kata kunci..."
-            className="h-10 rounded-lg border-0 bg-[#f2f3ff] pl-10 pr-4 text-sm text-[#131b2e] shadow-none placeholder:text-[#757684] focus-visible:ring-1 focus-visible:ring-[#1e40af]"
+            className="h-10 rounded-lg border border-[var(--color-border-strong)] bg-[var(--color-tint-primary)] pl-10 pr-4 text-sm text-[var(--color-text-ink)] shadow-none placeholder:text-[var(--color-text-muted)] focus-visible:ring-1 focus-visible:ring-[var(--color-primary-strong)]"
           />
         </div>
 
@@ -537,7 +537,7 @@ export function LogAktivitasPage({ className }: { className?: string }) {
               className={selectTriggerClass}
               aria-label="Filter rentang waktu"
             >
-              <Calendar className="size-4 text-[#757684]" />
+              <Calendar className="size-4 text-[var(--color-text-muted)]" />
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -551,7 +551,7 @@ export function LogAktivitasPage({ className }: { className?: string }) {
             type="button"
             variant="ghost"
             onClick={handleReset}
-            className="h-10 gap-1.5 rounded-lg bg-[#eaedff] px-4 text-xs font-semibold tracking-[0.24px] text-[#444653] hover:bg-[#e2e7ff] hover:text-[#444653]"
+            className="h-10 gap-1.5 rounded-lg border border-[var(--color-border-strong)] bg-[var(--color-tint-primary)] px-4 text-xs font-semibold tracking-[0.24px] text-[var(--color-text-ink)] hover:bg-[var(--color-tint-secondary)] hover:text-[var(--color-text-ink)]"
           >
             <FilterX className="size-[15px]" />
             Reset Filter
@@ -586,7 +586,7 @@ export function LogAktivitasPage({ className }: { className?: string }) {
                       setRentang("all");
                       setPage(1);
                     }}
-                    className="h-10 gap-1.5 rounded-lg bg-[#eaedff] px-4 text-xs font-semibold text-[#131b2e] hover:bg-[#dde1ff]"
+                    className="h-10 gap-1.5 rounded-lg bg-[var(--color-tint-primary)] px-4 text-xs font-semibold text-[var(--color-text-ink)] hover:bg-[var(--color-tint-secondary)]"
                   >
                     <FilterX className="size-3.5" aria-hidden />
                     Tampilkan Semua Log

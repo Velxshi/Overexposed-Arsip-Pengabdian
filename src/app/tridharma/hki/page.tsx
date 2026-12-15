@@ -55,9 +55,9 @@ const FILTER_KEYS = ["q", "tahun", "status", "jenis", "dosen", "pageSize"] as co
 const ACTIVE_FILTER_KEYS = ["q", "tahun", "status", "jenis"] as const;
 
 const STATUS_CLASS = {
-  disetujui: "bg-[#d6f6e8] text-[#176f41]",
-  proses: "bg-[#fdf0c9] text-[#8a5a00]",
-  lain: "bg-[#ececf3] text-[#444653]",
+  disetujui: "bg-[var(--color-success-bg)] text-[var(--color-success-text)]",
+  proses: "bg-[var(--color-warning-bg)] text-[var(--color-warning-text)]",
+  lain: "bg-[var(--color-tint-neutral)] text-[var(--color-text-secondary)]",
 } as const;
 
 function StatusBadge({ status }: { status: string | null }) {
@@ -81,7 +81,7 @@ function TipeBadge({ jenis }: { jenis: string | null }) {
     return <span className="text-xs text-[var(--color-text-muted)]">-</span>;
   }
   return (
-    <span className="inline-block whitespace-nowrap rounded-md bg-[#8dccf1]/60 px-2.5 py-0.5 text-[11px] font-semibold leading-4 text-[#00288e]">
+    <span className="inline-block whitespace-nowrap rounded-md bg-[var(--color-tint-sky)] px-2.5 py-0.5 text-[11px] font-semibold leading-4 text-[var(--color-primary-strong)]">
       {jenis}
     </span>
   );
@@ -290,6 +290,7 @@ async function HkiContent({
           <DaftarDosen
             dosen={daftarDosen}
             idSaya={session?.dosen_id}
+            idAktif={dosenId}
             hrefBase={`${BASE_PATH}?dosen=`}
             desc={`${daftarDosen.length} dosen`}
           />
@@ -337,6 +338,7 @@ async function HkiContent({
           <DaftarDosen
             dosen={daftarDosen}
             idSaya={session?.dosen_id}
+            idAktif={dosenId}
             hrefBase={`${BASE_PATH}?dosen=`}
             desc={`${daftarDosen.length} dosen`}
           />
@@ -396,7 +398,7 @@ async function HkiContent({
                     action: (
                       <Link
                         href={resetHref}
-                        className="inline-flex min-h-[40px] items-center justify-center gap-2 rounded-lg bg-[#eaedff] px-4 py-2 text-xs font-semibold text-[#131b2e] hover:bg-[#dde1ff]"
+                        className="inline-flex min-h-[40px] items-center justify-center gap-2 rounded-lg bg-[var(--color-tint-primary)] px-4 py-2 text-xs font-semibold text-[var(--color-text-ink)] hover:bg-[var(--color-tint-secondary)]"
                       >
                         <RotateCcw className="size-3.5" aria-hidden />
                         Reset Pencarian & Filter
@@ -416,7 +418,7 @@ async function HkiContent({
                           href={FORM_PATH}
                           className={cn(
                             buttonVariants(),
-                            "h-auto min-h-[40px] gap-2 rounded-lg bg-[var(--color-primary-strong)] px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-[var(--color-primary)]",
+                            "h-auto min-h-[40px] gap-2 rounded-lg bg-[var(--color-primary-strong)] px-5 py-2.5 text-sm font-semibold text-[var(--color-text-inverse)] shadow-sm hover:bg-[var(--color-primary)]",
                           )}
                         >
                           <Plus className="size-3.5" aria-hidden />

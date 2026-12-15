@@ -265,7 +265,7 @@ export default function PanelDosen({
       <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto]">
         <section
           aria-label="Ringkasan dosen"
-          className="flex items-center gap-5 rounded-xl bg-[var(--color-bg-surface)] p-6 shadow-sm"
+          className="flex items-center gap-5 rounded-xl border border-[var(--color-border-default)] bg-[var(--color-bg-surface)] p-6 shadow-sm"
         >
           <span className="flex size-16 shrink-0 items-center justify-center rounded-xl bg-[var(--color-tint-primary)] text-[var(--color-primary-strong)]">
             <Users className="size-8" aria-hidden />
@@ -281,7 +281,7 @@ export default function PanelDosen({
           type="button"
           onClick={() => dialog.current?.showModal()}
           disabled={!bolehSinkron || sibuk !== null || server !== "siap" || halaman.total === 0}
-          className="inline-flex h-11 cursor-pointer sm:self-center items-center justify-center gap-2 rounded-xl bg-[var(--color-primary-strong)] px-6 text-sm font-semibold text-white shadow-sm hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60 sm:min-w-60"
+          className="inline-flex h-11 cursor-pointer sm:self-center items-center justify-center gap-2 rounded-xl bg-[var(--color-primary-strong)] px-6 text-sm font-semibold text-[var(--color-text-inverse)] shadow-sm hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60 sm:min-w-60"
         >
           <RefreshCw
             className={cn("size-4", semuaBerjalan && "animate-spin motion-reduce:animate-none")}
@@ -295,7 +295,7 @@ export default function PanelDosen({
         ref={dialog}
         aria-labelledby="judul-sinkron-semua"
         aria-describedby="isi-sinkron-semua"
-        className="m-auto w-[calc(100%-2rem)] max-w-md rounded-xl bg-white p-6 text-[var(--color-text-ink)] shadow-lg backdrop:bg-black/40"
+        className="m-auto w-[calc(100%-2rem)] max-w-md rounded-xl border border-[var(--color-border-default)] bg-[var(--color-bg-surface)] p-6 text-[var(--color-text-ink)] shadow-lg backdrop:bg-black/45 dark:backdrop:bg-black/65"
       >
         <h2 id="judul-sinkron-semua" className="font-heading text-lg font-bold leading-7">
           Tarik data semua dosen?
@@ -320,7 +320,7 @@ export default function PanelDosen({
               mulai(SEMUA);
             }}
             disabled={sibuk !== null}
-            className="inline-flex h-11 cursor-pointer items-center rounded-lg bg-[var(--color-primary-strong)] px-4 text-sm font-semibold text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex h-11 cursor-pointer items-center rounded-lg bg-[var(--color-primary-strong)] px-4 text-sm font-semibold text-[var(--color-text-inverse)] hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
           >
             Ya, tarik semua
           </button>

@@ -109,23 +109,23 @@ function DataTablePagination({
   const canNext = page < totalPages && !disabled;
 
   const navBtnBase =
-    "inline-flex min-h-11 items-center justify-center gap-1 rounded-lg border border-[#6f7387] px-3.5 text-[11px] font-bold leading-3.5 tracking-[0.44px] transition-colors";
+    "inline-flex min-h-11 items-center justify-center gap-1 rounded-lg border border-[var(--color-border-strong)] px-3.5 text-[11px] font-bold leading-3.5 tracking-[0.44px] transition-colors";
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#eaedff] bg-[#f2f3ff]/60 px-6 py-3.5">
-      <div className="flex flex-wrap items-center gap-3 text-[13px] leading-4.5 text-[#444653]">
+    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--color-border-default)] bg-[var(--color-tint-primary)]/60 px-6 py-3.5">
+      <div className="flex flex-wrap items-center gap-3 text-[13px] leading-4.5 text-[var(--color-text-secondary)]">
         <p>
           Menampilkan{" "}
-          <span className="font-semibold text-[#131b2e]">
+          <span className="font-semibold text-[var(--color-text-ink)]">
             {from} - {to}
           </span>{" "}
-          dari <span className="font-semibold text-[#131b2e]">{total}</span>{" "}
+          dari <span className="font-semibold text-[var(--color-text-ink)]">{total}</span>{" "}
           {itemLabel}
         </p>
         {extraLeft && (
           <>
             <span
-              className="size-1 rounded-full bg-[#757684]"
+              className="size-1 rounded-full bg-[var(--color-text-muted)]"
               aria-hidden
             />
             {extraLeft}
@@ -140,7 +140,7 @@ function DataTablePagination({
               href={buildHref(page - 1)}
               className={cn(
                 navBtnBase,
-                "bg-[#eaedff] text-[#131b2e] hover:bg-[#dde1ff]",
+                "bg-[var(--color-tint-primary)] text-[var(--color-text-ink)] hover:bg-[var(--color-tint-secondary)]",
               )}
             >
               <ChevronLeft className="size-3.5" aria-hidden />
@@ -150,7 +150,7 @@ function DataTablePagination({
             <span
               className={cn(
                 navBtnBase,
-                "cursor-not-allowed bg-[#eaedff] text-[#5e606e] opacity-60",
+                "cursor-not-allowed bg-[var(--color-tint-primary)] text-[var(--color-text-muted)] opacity-60",
               )}
             >
               <ChevronLeft className="size-3.5" aria-hidden />
@@ -165,7 +165,7 @@ function DataTablePagination({
             onClick={() => onPageChange?.(page - 1)}
             className={cn(
               navBtnBase,
-              "bg-[#eaedff] text-[#131b2e] hover:bg-[#dde1ff] disabled:opacity-50",
+              "bg-[var(--color-tint-primary)] text-[var(--color-text-ink)] hover:bg-[var(--color-tint-secondary)] disabled:opacity-50",
             )}
           >
             <ChevronLeft className="size-3.5" aria-hidden />
@@ -178,7 +178,7 @@ function DataTablePagination({
             item === "ellipsis" ? (
               <span
                 key={`ellipsis-${idx}`}
-                className="w-6 text-center text-xs font-bold text-[#5e606e]"
+                className="w-6 text-center text-xs font-bold text-[var(--color-text-muted)]"
               >
                 ...
               </span>
@@ -188,10 +188,10 @@ function DataTablePagination({
                 href={buildHref(item)}
                 aria-current={item === page ? "page" : undefined}
                 className={cn(
-                  "flex size-11 items-center justify-center rounded-lg border border-[#6f7387] text-xs font-semibold tracking-[0.24px] transition-colors",
+                  "flex size-11 items-center justify-center rounded-lg border text-xs font-semibold tracking-[0.24px] transition-colors",
                   item === page
-                    ? "bg-[#1e40af] text-white"
-                    : "bg-[#eaedff] text-[#131b2e] hover:bg-[#dde1ff]",
+                    ? "border-[var(--color-primary-strong)] bg-[var(--color-primary-strong)] text-[var(--color-text-inverse)]"
+                    : "border-[var(--color-border-strong)] bg-[var(--color-tint-primary)] text-[var(--color-text-ink)] hover:bg-[var(--color-tint-secondary)]",
                 )}
               >
                 {item}
@@ -205,10 +205,10 @@ function DataTablePagination({
                 onClick={() => onPageChange?.(item)}
                 aria-current={item === page ? "page" : undefined}
                 className={cn(
-                  "size-11 rounded-lg border border-[#6f7387] p-0 text-xs font-semibold tracking-[0.24px]",
+                  "size-11 rounded-lg border p-0 text-xs font-semibold tracking-[0.24px]",
                   item === page
-                    ? "bg-[#1e40af] text-white hover:bg-[#1e40af] hover:text-white"
-                    : "bg-[#eaedff] text-[#131b2e] hover:bg-[#dde1ff]",
+                    ? "border-[var(--color-primary-strong)] bg-[var(--color-primary-strong)] text-[var(--color-text-inverse)] hover:bg-[var(--color-primary-strong)] hover:text-[var(--color-text-inverse)]"
+                    : "border-[var(--color-border-strong)] bg-[var(--color-tint-primary)] text-[var(--color-text-ink)] hover:bg-[var(--color-tint-secondary)]",
                 )}
               >
                 {item}
@@ -223,7 +223,7 @@ function DataTablePagination({
               href={buildHref(page + 1)}
               className={cn(
                 navBtnBase,
-                "bg-[#eaedff] text-[#131b2e] hover:bg-[#dde1ff]",
+                "bg-[var(--color-tint-primary)] text-[var(--color-text-ink)] hover:bg-[var(--color-tint-secondary)]",
               )}
             >
               Selanjutnya
@@ -233,7 +233,7 @@ function DataTablePagination({
             <span
               className={cn(
                 navBtnBase,
-                "cursor-not-allowed bg-[#eaedff] text-[#5e606e] opacity-60",
+                "cursor-not-allowed bg-[var(--color-tint-primary)] text-[var(--color-text-muted)] opacity-60",
               )}
             >
               Selanjutnya
@@ -248,7 +248,7 @@ function DataTablePagination({
             onClick={() => onPageChange?.(page + 1)}
             className={cn(
               navBtnBase,
-              "bg-[#eaedff] text-[#131b2e] hover:bg-[#dde1ff] disabled:opacity-50",
+              "bg-[var(--color-tint-primary)] text-[var(--color-text-ink)] hover:bg-[var(--color-tint-secondary)] disabled:opacity-50",
             )}
           >
             Selanjutnya
@@ -284,18 +284,18 @@ export function DataTable<T>({
   return (
     <section
       className={cn(
-        "overflow-hidden rounded-xl bg-white shadow-[0_1px_2px_rgba(0,0,0,0.05)]",
+        "overflow-hidden rounded-xl border border-[var(--color-border-default)] bg-[var(--color-bg-surface)] shadow-[0_1px_2px_rgba(0,0,0,0.05)]",
         className,
       )}
     >
       {topContent}
 
       {hasSubheader && (
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#eaedff] bg-white px-6 py-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--color-border-default)] bg-[var(--color-bg-surface)] px-6 py-4">
           <div className="flex items-center gap-2">
             {icon}
             {title && (
-              <h2 className="text-base font-bold leading-6 text-[#131b2e]">
+              <h2 className="text-base font-bold leading-6 text-[var(--color-text-ink)]">
                 {title}
               </h2>
             )}
@@ -307,13 +307,13 @@ export function DataTable<T>({
       )}
 
       <Table className={minWidthClassName}>
-        <TableHeader className="bg-[#f2f3ff] [&_tr]:border-0">
-          <TableRow className="border-0 bg-[#f2f3ff] hover:bg-[#f2f3ff]">
+        <TableHeader className="bg-[var(--color-tint-primary)] [&_tr]:border-0">
+          <TableRow className="border-0 bg-[var(--color-tint-primary)] hover:bg-[var(--color-tint-primary)]">
             {columns.map((col, idx) => (
               <TableHead
                 key={col.key}
                 className={cn(
-                  "h-auto px-4 py-4 text-xs font-bold uppercase leading-4 tracking-[0.6px] text-[#444653]",
+                  "h-auto px-4 py-4 text-xs font-bold uppercase leading-4 tracking-[0.6px] text-[var(--color-text-secondary)]",
                   idx === 0 && "pl-6",
                   idx === columns.length - 1 && "pr-6",
                   alignClass(col.align),
@@ -331,7 +331,7 @@ export function DataTable<T>({
             <TableRow className="border-0 hover:bg-transparent">
               <TableCell
                 colSpan={columns.length}
-                className="px-6 py-12 text-center text-sm text-[#5e606e]"
+                className="px-6 py-12 text-center text-sm text-[var(--color-text-muted)]"
               >
                 {loadingMessage}
               </TableCell>
@@ -340,7 +340,7 @@ export function DataTable<T>({
             <TableRow className="border-0 hover:bg-transparent">
               <TableCell
                 colSpan={columns.length}
-                className="px-6 py-12 text-center text-sm font-medium text-[#ba1a1a]"
+                className="px-6 py-12 text-center text-sm font-medium text-[var(--color-danger-solid)]"
               >
                 {error}
               </TableCell>
@@ -349,20 +349,20 @@ export function DataTable<T>({
             <TableRow className="border-0 hover:bg-transparent">
               <TableCell
                 colSpan={columns.length}
-                className="px-6 py-14 text-center text-sm text-[#444653]"
+                className="px-6 py-14 text-center text-sm text-[var(--color-text-secondary)]"
               >
                 {emptyState ? (
                   <div className="mx-auto flex max-w-md flex-col items-center justify-center text-center">
-                    <div className="flex size-12 items-center justify-center rounded-xl bg-[#f2f3ff] text-[#00288e]">
+                    <div className="flex size-12 items-center justify-center rounded-xl bg-[var(--color-tint-primary)] text-[var(--color-primary-strong)]">
                       {emptyState.icon ?? (
                         <Inbox className="size-6" aria-hidden />
                       )}
                     </div>
-                    <h3 className="mt-3.5 text-base font-bold leading-6 text-[#131b2e]">
+                    <h3 className="mt-3.5 text-base font-bold leading-6 text-[var(--color-text-ink)]">
                       {emptyState.title}
                     </h3>
                     {emptyState.description && (
-                      <p className="mt-1 whitespace-normal text-sm leading-5 text-[#444653]">
+                      <p className="mt-1 whitespace-normal text-sm leading-5 text-[var(--color-text-secondary)]">
                         {emptyState.description}
                       </p>
                     )}
@@ -382,7 +382,7 @@ export function DataTable<T>({
               <TableRow
                 key={getRowKey(row, rowIdx)}
                 className={cn(
-                  "border-t border-[#eaedff] transition-colors hover:bg-[#f2f3ff]/40",
+                  "border-t border-[var(--color-border-default)] transition-colors hover:bg-[var(--color-tint-primary)]/40",
                   rowClassName,
                 )}
               >

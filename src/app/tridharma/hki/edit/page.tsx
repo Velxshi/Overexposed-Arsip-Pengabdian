@@ -65,7 +65,7 @@ export default function EditHkiPage({
   return (
     <Suspense
       fallback={
-        <div className="p-8 text-sm text-[#444653]">Memuat formulir...</div>
+        <div className="p-8 text-sm text-[var(--color-text-secondary)]">Memuat formulir...</div>
       }
     >
       <EditGuard searchParams={searchParams} />

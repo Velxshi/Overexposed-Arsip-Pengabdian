@@ -139,7 +139,9 @@ function NavLink({ item, active, onSelect }: { item: NavItem; active: boolean; o
       className={cn(
         "group flex h-13 w-full items-center gap-3 rounded-xl px-4 text-base transition-[background-color,color,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.99] motion-reduce:transition-none lg:h-15 lg:text-lg",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-        active ? "bg-[#0000B8] font-semibold text-white shadow-sm" : "font-normal text-slate-600 hover:translate-x-1 hover:bg-slate-100 hover:text-slate-900",
+        active
+          ? "bg-[#0000B8] font-semibold text-white shadow-sm dark:bg-[#2563eb]"
+          : "font-normal text-[var(--color-text-secondary)] hover:translate-x-1 hover:bg-[var(--color-tint-primary)] hover:text-[var(--color-text-ink)]",
       )}
     >
       <Icon className={cn("size-6 shrink-0 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none lg:size-7", !active && "group-hover:scale-105")} strokeWidth={1.75} />
@@ -157,7 +159,7 @@ function Logo() {
     <svg
       viewBox="0 0 804 997"
       preserveAspectRatio="xMidYMid meet"
-      className="h-12 w-auto shrink-0 lg:h-14"
+      className="h-12 w-auto shrink-0 dark:brightness-125 lg:h-14"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
@@ -302,8 +304,8 @@ export function AppSidebar({ className, permissions, ...props }: AppSidebarProps
           <div className="flex items-center gap-2">
             <Logo />
             <div className="leading-tight">
-              <p className="text-base font-extrabold tracking-wider text-[#0A2A8F]">SI RPL UPI</p>
-              <p className="text-xs font-semibold text-slate-700 lg:text-sm">Arsip Program Studi - Data Tridharma Dosen</p>
+              <p className="text-base font-extrabold tracking-wider text-[var(--color-primary-strong)]">SI RPL UPI</p>
+              <p className="text-xs font-semibold text-[var(--color-text-secondary)] lg:text-sm">Arsip Program Studi - Data Tridharma Dosen</p>
             </div>
           </div>
 
@@ -312,7 +314,7 @@ export function AppSidebar({ className, permissions, ...props }: AppSidebarProps
               type="button"
               onClick={onItemSelect}
               aria-label="Tutup menu navigasi"
-              className="flex size-11 shrink-0 items-center justify-center rounded-xl text-slate-600 transition-[background-color,color,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:rotate-90 hover:bg-slate-100 hover:text-slate-900 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0000B8] motion-reduce:transition-none lg:hidden"
+              className="flex size-11 shrink-0 items-center justify-center rounded-xl text-[var(--color-text-secondary)] transition-[background-color,color,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:rotate-90 hover:bg-[var(--color-tint-primary)] hover:text-[var(--color-text-ink)] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-strong)] motion-reduce:transition-none lg:hidden"
             >
               <X className="size-6" aria-hidden />
             </button>
@@ -324,7 +326,7 @@ export function AppSidebar({ className, permissions, ...props }: AppSidebarProps
 
           {visibleGroups.map((group) => (
             <div key={group.title} className="mt-4 flex flex-col gap-1">
-              <p className="px-4 pb-1 text-xs font-bold uppercase tracking-widest text-slate-500 lg:text-sm">{group.title}</p>
+              <p className="px-4 pb-1 text-xs font-bold uppercase tracking-widest text-[var(--color-text-muted)] lg:text-sm">{group.title}</p>
               {group.items.map((item) => (
                 <NavLink key={item.href} item={item} active={isNavItemActive(pathname, item)} onSelect={onItemSelect} />
               ))}
@@ -335,8 +337,8 @@ export function AppSidebar({ className, permissions, ...props }: AppSidebarProps
 
       {/* Footer hanya untuk pengunjung yang belum login (tombol keluar ada di dropdown profil TopBar) */}
       {!isAuthenticated && (
-        <div className="w-full bg-[#F1F2FE] px-4 py-5 lg:py-6">
-          <Link href="/login" onClick={onItemSelect} className="inline-flex items-center gap-2 text-base font-semibold text-[#00288e] hover:text-[#1e40af] lg:text-lg">
+        <div className="w-full border-t border-[var(--color-border-default)] bg-[var(--color-tint-primary)] px-4 py-5 lg:py-6">
+          <Link href="/login" onClick={onItemSelect} className="inline-flex items-center gap-2 text-base font-semibold text-[var(--color-primary-strong)] hover:text-[var(--color-primary)] lg:text-lg">
             <LogIn className="size-6" strokeWidth={2} />
             Masuk Sistem
           </Link>
@@ -355,7 +357,7 @@ export function AppSidebar({ className, permissions, ...props }: AppSidebarProps
         aria-expanded={mobileOpen}
         aria-controls="mobile-sidebar-drawer"
         className={cn(
-          "fixed left-3 top-2.5 z-40 flex size-11 items-center justify-center rounded-xl bg-[#f2f3ff] text-[#00288e] shadow-sm transition-[background-color,transform,opacity] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#e2e7ff] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00288e] motion-reduce:transition-none lg:hidden",
+          "fixed left-3 top-2.5 z-40 flex size-11 items-center justify-center rounded-xl bg-[var(--color-tint-primary)] text-[var(--color-primary-strong)] shadow-sm transition-[background-color,transform,opacity] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[var(--color-tint-secondary)] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-strong)] motion-reduce:transition-none lg:hidden",
           mobileOpen && "pointer-events-none scale-90 opacity-0",
         )}
       >
@@ -374,7 +376,7 @@ export function AppSidebar({ className, permissions, ...props }: AppSidebarProps
           id="mobile-sidebar-drawer"
           inert={!mobileOpen ? true : undefined}
           className={cn(
-            "fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] flex-col overflow-hidden bg-white shadow-2xl transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform motion-reduce:transition-none",
+            "fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] flex-col overflow-hidden bg-[var(--color-bg-surface)] shadow-2xl transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform motion-reduce:transition-none",
             mobileOpen ? "translate-x-0" : "-translate-x-full",
           )}
         >
@@ -383,7 +385,7 @@ export function AppSidebar({ className, permissions, ...props }: AppSidebarProps
       </div>
 
       {/* Sidebar Desktop (>= 1024px) */}
-      <aside className={cn("inset-y-0 left-0 z-30 hidden w-64 shrink-0 flex-col overflow-hidden border-r border-[#eaedff] bg-white lg:flex", className)} {...props}>
+      <aside className={cn("inset-y-0 left-0 z-30 hidden w-64 shrink-0 flex-col overflow-hidden border-r border-[var(--color-border-default)] bg-[var(--color-bg-surface)] lg:flex", className)} {...props}>
         {renderSidebarContent()}
       </aside>
     </>

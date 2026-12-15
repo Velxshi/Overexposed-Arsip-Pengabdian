@@ -147,8 +147,8 @@ async function DashboardContent({
       header: "Kategori",
       render: (a) => {
         const style = kategoriStyle[a.kategori] ?? {
-          badge: "bg-[#eaedff] text-[#444653]",
-          dot: "bg-[#757684]",
+          badge: "bg-[var(--color-tint-primary)] text-[var(--color-text-secondary)]",
+          dot: "bg-[var(--color-text-muted)]",
         };
         return (
           <span
@@ -175,13 +175,7 @@ async function DashboardContent({
 
   return (
     <>
-      <section
-        className="rounded-xl p-6 text-[var(--color-text-inverse)]"
-        style={{
-          backgroundImage:
-            "linear-gradient(110deg, var(--color-primary-strong) 45%, color-mix(in oklab, var(--color-primary-strong) 55%, var(--color-secondary)))",
-        }}
-      >
+      <section className="rounded-xl bg-linear-to-r from-[#00288e] via-[#1e40af] to-[#006591] p-6 text-white shadow-sm dark:from-[#0f2454] dark:via-[#16316e] dark:to-[#0f4466]">
         <h1 className="font-heading text-[28px] font-bold leading-9 tracking-[-0.7px]">
           {lihatDosenLain ? (
             <>Tridharma {profil?.nama ?? "Dosen"}</>
@@ -220,7 +214,7 @@ async function DashboardContent({
           {lihatDosenLain && !dosenTidakAda && (
             <Link
               href={`/tridharma/publikasi?dosen=${dosenId}`}
-              className="rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-bold leading-[14px] tracking-[0.44px] text-[var(--color-text-inverse)] hover:bg-white/25"
+              className="rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-bold leading-[14px] tracking-[0.44px] text-white hover:bg-white/25"
             >
               Lihat publikasi
             </Link>
@@ -265,6 +259,7 @@ async function DashboardContent({
       <DaftarDosen
         dosen={daftarDosen}
         idSaya={session?.dosen_id}
+        idAktif={dosenId}
         hrefBase={HREF_DOSEN}
         desc={`Pilih dosen untuk melihat publikasi dan kegiatannya (${daftarDosen.length} dosen)`}
       />
@@ -304,7 +299,7 @@ async function DashboardContent({
                   href="/tridharma/penelitian/formulir"
                   className={cn(
                     buttonVariants(),
-                    "h-auto min-h-[40px] gap-2 rounded-lg bg-[var(--color-primary-strong)] px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-[var(--color-primary)]",
+                    "h-auto min-h-[40px] gap-2 rounded-lg bg-[var(--color-primary-strong)] px-5 py-2.5 text-sm font-semibold text-[var(--color-text-inverse)] shadow-sm hover:bg-[var(--color-primary)]",
                   )}
                 >
                   <Plus className="size-3.5" aria-hidden />

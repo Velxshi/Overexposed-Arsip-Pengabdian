@@ -45,7 +45,10 @@ async function EditContent({ params }: { params: Promise<{ id: string }> }) {
     judul: arsip.judul,
     kategoriId: String(arsip.kategori_id),
     tanggalArsip: new Date(arsip.tanggal_arsip).toISOString().slice(0, 10),
-    nomorArsip: arsip.nomor_arsip ?? "",
+    nomorArsip:
+      arsip.nomor_arsip && arsip.nomor_arsip !== arsip.nomor_surat
+        ? arsip.nomor_arsip
+        : "",
     nomorSurat: arsip.nomor_surat ?? "",
     linkBerkas: arsip.link_berkas ?? "",
     keterangan: arsip.keterangan ?? "",
@@ -56,7 +59,6 @@ async function EditContent({ params }: { params: Promise<{ id: string }> }) {
       mode="edit"
       arsipId={String(arsip.id)}
       kategori={kategori}
-      penciptaUnit={arsip.pencipta_unit ?? ""}
       initialValues={initialValues}
     />
   );

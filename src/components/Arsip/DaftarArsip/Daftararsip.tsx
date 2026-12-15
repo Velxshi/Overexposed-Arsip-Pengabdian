@@ -113,15 +113,27 @@ const VALIDASI_STYLE: Record<
 };
 
 const defaultKategoriStyle = {
-  badge: "bg-[#eaedff] text-[#0b2a4c]",
-  dot: "bg-[#444653]",
+  badge: "bg-[var(--color-tint-primary)] text-[var(--color-text-ink)]",
+  dot: "bg-[var(--color-text-secondary)]",
 };
 
 const kategoriStyle: Record<string, { badge: string; dot: string }> = {
-  Kemahasiswaan: { badge: "bg-[#c9e6ff] text-[#001e2f]", dot: "bg-[#006591]" },
-  Keuangan: { badge: "bg-[#e2e7ff] text-[#00288e]", dot: "bg-[#1e40af]" },
-  Kurikulum: { badge: "bg-[#dde1ff] text-[#00288e]", dot: "bg-[#00288e]" },
-  Kerjasama: { badge: "bg-[#c9e6ff] text-[#001e2f]", dot: "bg-[#006591]" },
+  Kemahasiswaan: {
+    badge: "bg-[var(--color-tint-sky)] text-[var(--color-text-ink)]",
+    dot: "bg-[var(--color-primary-strong)]",
+  },
+  Keuangan: {
+    badge: "bg-[var(--color-tint-secondary)] text-[var(--color-primary-strong)]",
+    dot: "bg-[var(--color-primary-strong)]",
+  },
+  Kurikulum: {
+    badge: "bg-[var(--color-tint-secondary)] text-[var(--color-primary-strong)]",
+    dot: "bg-[var(--color-primary-strong)]",
+  },
+  Kerjasama: {
+    badge: "bg-[var(--color-tint-sky)] text-[var(--color-text-ink)]",
+    dot: "bg-[var(--color-primary-strong)]",
+  },
   "Sarana & Prasarana": defaultKategoriStyle,
 };
 
@@ -216,7 +228,7 @@ async function TambahArsipButton() {
       href="/arsip/daftar/formulir"
       className={cn(
         buttonVariants(),
-        "min-h-11 gap-2 rounded-xl bg-[#00288e] px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-[#0101b7]",
+        "min-h-11 gap-2 rounded-xl bg-[var(--color-primary-strong)] px-5 py-2.5 text-sm font-semibold text-[var(--color-text-inverse)] shadow-sm hover:bg-[var(--color-primary)]",
       )}
     >
       <Plus className="size-3.5" aria-hidden="true" />
@@ -263,7 +275,7 @@ function TabelArsip({
       header: "Judul Arsip",
       headerClassName: "min-w-[240px]",
       cellClassName:
-        "whitespace-normal py-4 pr-5 text-sm font-semibold leading-5 text-[#131b2e]",
+        "whitespace-normal py-4 pr-5 text-sm font-semibold leading-5 text-[var(--color-text-ink)]",
       render: (row) => row.judul,
     },
     {
@@ -288,7 +300,7 @@ function TabelArsip({
       key: "noBerkas",
       header: "No. Berkas / Surat",
       cellClassName:
-        "text-xs font-semibold uppercase leading-4 tracking-[0.24px] text-[#131b2e]",
+        "text-xs font-semibold uppercase leading-4 tracking-[0.24px] text-[var(--color-text-ink)]",
       render: (row) => row.noBerkas,
     },
     {
@@ -296,7 +308,7 @@ function TabelArsip({
       header: "Tanggal Arsip",
       headerClassName: "w-28 whitespace-normal",
       cellClassName:
-        "text-xs font-semibold leading-4 tracking-[0.24px] text-[#131b2e]",
+        "text-xs font-semibold leading-4 tracking-[0.24px] text-[var(--color-text-ink)]",
       render: (row) => row.tanggal,
     },
     {
@@ -348,7 +360,7 @@ function TabelArsip({
             aria-label={`Lihat ${row.judul}`}
             className={cn(
               buttonVariants({ variant: "ghost", size: "icon" }),
-              "size-9 text-[#00288e] hover:bg-[#e2e7ff] sm:size-8",
+              "size-9 text-[var(--color-primary-strong)] hover:bg-[var(--color-tint-secondary)] sm:size-8",
             )}
           >
             <Eye className="size-4" aria-hidden="true" />
@@ -360,7 +372,7 @@ function TabelArsip({
                 aria-label={`Ubah ${row.judul}`}
                 className={cn(
                   buttonVariants({ variant: "ghost", size: "icon" }),
-                  "size-9 text-[#00288e] hover:bg-[#e2e7ff] sm:size-8",
+                  "size-9 text-[var(--color-primary-strong)] hover:bg-[var(--color-tint-secondary)] sm:size-8",
                 )}
               >
                 <Pencil className="size-4" aria-hidden="true" />
@@ -376,7 +388,7 @@ function TabelArsip({
   return (
     <DataTable
       minWidthClassName="min-w-[880px]"
-      icon={<Table2 className="size-4 text-[#00288e]" aria-hidden="true" />}
+      icon={<Table2 className="size-4 text-[var(--color-primary-strong)]" aria-hidden="true" />}
       title="Data Rekapitulasi Berkas Arsip"
       headerActions={
         <>
@@ -397,7 +409,7 @@ function TabelArsip({
               action: (
                 <Link
                   href={BASE_PATH}
-                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#eaedff] px-4 py-2 text-xs font-semibold text-[#131b2e] hover:bg-[#dde1ff]"
+                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[var(--color-tint-primary)] px-4 py-2 text-xs font-semibold text-[var(--color-text-ink)] hover:bg-[var(--color-tint-secondary)]"
                 >
                   <RotateCcw className="size-3.5" aria-hidden="true" />
                   Reset Pencarian & Filter
@@ -414,7 +426,7 @@ function TabelArsip({
                   href="/arsip/daftar/formulir"
                   className={cn(
                     buttonVariants(),
-                    "min-h-11 gap-2 rounded-lg bg-[#00288e] px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-[#0101b7]",
+                    "min-h-11 gap-2 rounded-lg bg-[var(--color-primary-strong)] px-5 py-2.5 text-sm font-semibold text-[var(--color-text-inverse)] shadow-sm hover:bg-[var(--color-primary)]",
                   )}
                 >
                   <Plus className="size-3.5" aria-hidden="true" />
@@ -477,8 +489,8 @@ async function DaftarArsipContent({
 function DaftarArsipSkeleton() {
   return (
     <>
-      <div className="h-28 animate-pulse rounded-xl bg-white" />
-      <div className="h-130 animate-pulse rounded-xl bg-white" />
+      <div className="h-28 animate-pulse rounded-xl bg-[var(--color-bg-surface)]" />
+      <div className="h-130 animate-pulse rounded-xl bg-[var(--color-bg-surface)]" />
     </>
   );
 }

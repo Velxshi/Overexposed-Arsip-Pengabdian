@@ -27,8 +27,8 @@ async function LoginContent() {
 export default function LoginPage() {
   return (
     <main className="flex min-h-screen flex-col items-center bg-[var(--color-bg-page)] px-4 py-8 sm:px-6">
-      <div className="my-auto w-full max-w-[520px] overflow-hidden rounded-[24px] bg-[var(--color-bg-surface)] shadow-[0px_8px_28px_rgba(11,42,76,0.06)]">
-        <header className="rounded-br-[24px] bg-[var(--color-primary)] px-6 py-6 text-white sm:px-8">
+      <div className="my-auto w-full max-w-[520px] overflow-hidden rounded-[24px] border border-[var(--color-border-default)] bg-[var(--color-bg-surface)] shadow-[0px_8px_28px_rgba(11,42,76,0.06)]">
+        <header className="rounded-br-[24px] bg-[var(--color-primary)] px-6 py-6 text-white dark:bg-[#13295c] sm:px-8">
           <p className="text-[12px] font-semibold uppercase tracking-[0.6px] text-[var(--color-secondary)]">
             Program Studi RPL UPI Kampus Cibiru
           </p>

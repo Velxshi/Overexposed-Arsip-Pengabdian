@@ -362,7 +362,7 @@ export function KategoriArsipPage({
       headerClassName: "w-32",
       cellClassName: "py-5",
       render: (item) => (
-        <span className="inline-flex rounded bg-[#e2e7ff] px-2.5 py-0.5 font-mono text-[13px] font-bold leading-5 text-[#00288e]">
+        <span className="inline-flex rounded bg-[var(--color-tint-secondary)] px-2.5 py-0.5 font-mono text-[13px] font-bold leading-5 text-[var(--color-primary-strong)]">
           {item.kode}
         </span>
       ),
@@ -370,7 +370,7 @@ export function KategoriArsipPage({
     {
       key: "nama",
       header: "Nama Kategori",
-      cellClassName: "py-5 text-base font-semibold leading-6 text-[#131b2e]",
+      cellClassName: "py-5 text-base font-semibold leading-6 text-[var(--color-text-ink)]",
       render: (item) => item.nama,
     },
     {
@@ -379,7 +379,7 @@ export function KategoriArsipPage({
       headerClassName: "w-44",
       cellClassName: "py-5",
       render: (item) => (
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#f2f3ff] px-3 py-1 text-xs font-bold text-[#00288e]">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--color-tint-primary)] px-3 py-1 text-xs font-bold text-[var(--color-primary-strong)]">
           <FileStack className="size-3.5" aria-hidden />
           {item.jumlahArsip} Arsip
         </span>
@@ -389,7 +389,7 @@ export function KategoriArsipPage({
       key: "retensi",
       header: "Retensi",
       headerClassName: "w-56",
-      cellClassName: "py-4 text-sm leading-[22.75px] text-[#444653]",
+      cellClassName: "py-4 text-sm leading-[22.75px] text-[var(--color-text-secondary)]",
       render: (item) => (
         <>
           <p>• Aktif: {item.retensiAktif} Tahun</p>
@@ -411,7 +411,7 @@ export function KategoriArsipPage({
             size="icon"
             aria-label={`Lihat ${item.nama}`}
             onClick={() => handleViewClick(item)}
-            className="size-7 rounded-lg text-[#00288e] hover:bg-[#e2e7ff] hover:text-[#00288e]"
+            className="size-7 rounded-lg text-[var(--color-primary-strong)] hover:bg-[var(--color-tint-secondary)] hover:text-[var(--color-primary-strong)]"
           >
             <Eye className="size-4.5" />
           </Button>
@@ -424,7 +424,7 @@ export function KategoriArsipPage({
                 size="icon"
                 aria-label={`Edit ${item.nama}`}
                 onClick={() => handleEditClick(item)}
-                className="size-7 rounded-lg text-[#00288e] hover:bg-[#e2e7ff] hover:text-[#00288e]"
+                className="size-7 rounded-lg text-[var(--color-primary-strong)] hover:bg-[var(--color-tint-secondary)] hover:text-[var(--color-primary-strong)]"
               >
                 <Pencil className="size-4" />
               </Button>
@@ -435,7 +435,7 @@ export function KategoriArsipPage({
                 size="icon"
                 aria-label={`Hapus ${item.nama}`}
                 onClick={() => setDeleteTarget(item)}
-                className="size-7 rounded-lg text-[#ba1a1a] hover:bg-[#ba1a1a]/10 hover:text-[#ba1a1a]"
+                className="size-7 rounded-lg text-[var(--color-danger-solid)] hover:bg-[var(--color-danger-bg)] hover:text-[var(--color-danger-solid)]"
               >
                 <Trash2 className="size-4" />
               </Button>
@@ -448,18 +448,18 @@ export function KategoriArsipPage({
 
   return (
     <div
-      className={cn("flex w-full flex-col gap-6 bg-[#faf8ff] p-6", className)}
+      className={cn("flex w-full flex-col gap-6 bg-[var(--color-bg-page)] p-6", className)}
     >
       {/* Page header */}
       <div className="flex items-center justify-between">
-        <h1 className="text-[28px] font-bold leading-9 tracking-[-0.7px] text-[#131b2e]">
+        <h1 className="text-[28px] font-bold leading-9 tracking-[-0.7px] text-[var(--color-text-ink)]">
           Kategori Arsip
         </h1>
 
         {canManage && (
           <Link
             href="/arsip/kategori/formulir"
-            className="inline-flex h-auto items-center gap-2 rounded-xl bg-[#1e40af] px-6 py-2.5 text-sm font-semibold text-white shadow-[0_1px_1px_rgba(0,0,0,0.05)] hover:bg-[#1e40af]/90"
+            className="inline-flex h-auto items-center gap-2 rounded-xl bg-[var(--color-primary-strong)] px-6 py-2.5 text-sm font-semibold text-[var(--color-text-inverse)] shadow-[0_1px_1px_rgba(0,0,0,0.05)] hover:bg-[var(--color-primary)]"
           >
             <Plus className="size-3 stroke-[2.5]" />
             Tambah Kategori
@@ -468,27 +468,27 @@ export function KategoriArsipPage({
       </div>
 
       {/* Search bar */}
-      <div className="rounded-xl bg-white p-4 shadow-[0_1px_1px_rgba(0,0,0,0.05)]">
+      <div className="rounded-xl border border-[var(--color-border-default)] bg-[var(--color-bg-surface)] p-4 shadow-[0_1px_1px_rgba(0,0,0,0.05)]">
         <div className="relative">
-          <Search className="pointer-events-none absolute left-3 top-1/2 size-3.75 -translate-y-1/2 text-[#757684]" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 size-3.75 -translate-y-1/2 text-[var(--color-text-muted)]" />
 
           <Input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Cari kode atau nama kategori arsip..."
-            className="h-auto rounded-lg border-0 bg-[#f2f3ff] py-2.5 pl-10 pr-4 text-sm text-[#131b2e] shadow-none placeholder:text-[#757684] focus-visible:ring-1 focus-visible:ring-[#1e40af]"
+            className="h-auto rounded-lg border border-[var(--color-border-strong)] bg-[var(--color-tint-primary)] py-2.5 pl-10 pr-4 text-sm text-[var(--color-text-ink)] shadow-none placeholder:text-[var(--color-text-muted)] focus-visible:ring-1 focus-visible:ring-[var(--color-primary-strong)]"
           />
         </div>
       </div>
 
       {/* Data table card */}
       <DataTable
-        icon={<FolderOpen className="size-5 text-[#00288e]" aria-hidden />}
+        icon={<FolderOpen className="size-5 text-[var(--color-primary-strong)]" aria-hidden />}
         title="Data Klasifikasi Kategori Arsip"
         headerActions={
-          <p className="text-[11px] font-bold tracking-[0.44px] text-[#444653]">
+          <p className="text-[11px] font-bold tracking-[0.44px] text-[var(--color-text-secondary)]">
             Total:{" "}
-            <span className="font-semibold text-[#00288e]">
+            <span className="font-semibold text-[var(--color-primary-strong)]">
               {total} Kategori
             </span>
           </p>
@@ -510,7 +510,7 @@ export function KategoriArsipPage({
                     type="button"
                     variant="ghost"
                     onClick={() => setQuery("")}
-                    className="h-10 rounded-lg bg-[#eaedff] px-4 text-xs font-semibold text-[#131b2e] hover:bg-[#dde1ff]"
+                    className="h-10 rounded-lg bg-[var(--color-tint-primary)] px-4 text-xs font-semibold text-[var(--color-text-ink)] hover:bg-[var(--color-tint-secondary)]"
                   >
                     Reset Pencarian
                   </Button>
@@ -525,7 +525,7 @@ export function KategoriArsipPage({
                 action: canManage ? (
                   <Link
                     href="/arsip/kategori/formulir"
-                    className="inline-flex min-h-[40px] items-center gap-2 rounded-xl bg-[#1e40af] px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-[#1e3a9f]"
+                    className="inline-flex min-h-[40px] items-center gap-2 rounded-xl bg-[var(--color-primary-strong)] px-5 py-2.5 text-sm font-semibold text-[var(--color-text-inverse)] shadow-sm hover:bg-[var(--color-primary)]"
                   >
                     <Plus className="size-3.5 stroke-[2.5]" aria-hidden />
                     Tambah Kategori Pertama
@@ -556,15 +556,15 @@ export function KategoriArsipPage({
             if (e.target === e.currentTarget) setViewTarget(null);
           }}
         >
-          <div className="anim-dialog-panel-in w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
+          <div className="anim-dialog-panel-in w-full max-w-md rounded-2xl border border-[var(--color-border-default)] bg-[var(--color-bg-surface)] p-6 shadow-xl">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <span className="inline-flex rounded bg-[#e2e7ff] px-2.5 py-0.5 font-mono text-xs font-bold text-[#00288e]">
+                <span className="inline-flex rounded bg-[var(--color-tint-secondary)] px-2.5 py-0.5 font-mono text-xs font-bold text-[var(--color-primary-strong)]">
                   {viewTarget.kode}
                 </span>
                 <h2
                   id="detail-kategori-title"
-                  className="mt-2 text-xl font-bold text-[#131b2e]"
+                  className="mt-2 text-xl font-bold text-[var(--color-text-ink)]"
                 >
                   {viewTarget.nama}
                 </h2>
@@ -573,35 +573,35 @@ export function KategoriArsipPage({
                 type="button"
                 aria-label="Tutup detail kategori"
                 onClick={() => setViewTarget(null)}
-                className="rounded-lg p-1.5 text-[#444653] hover:bg-[#f2f3ff]"
+                className="rounded-lg p-1.5 text-[var(--color-text-secondary)] hover:bg-[var(--color-tint-primary)]"
               >
                 <X className="size-4.5" />
               </button>
             </div>
 
             <dl className="mt-5 grid grid-cols-2 gap-3">
-              <div className="rounded-xl bg-[#f2f3ff] p-3.5">
-                <dt className="text-xs font-semibold text-[#444653]">
+              <div className="rounded-xl bg-[var(--color-tint-primary)] p-3.5">
+                <dt className="text-xs font-semibold text-[var(--color-text-secondary)]">
                   Retensi Aktif
                 </dt>
-                <dd className="mt-1 text-base font-bold text-[#131b2e]">
+                <dd className="mt-1 text-base font-bold text-[var(--color-text-ink)]">
                   {viewTarget.retensiAktif} Tahun
                 </dd>
               </div>
-              <div className="rounded-xl bg-[#f2f3ff] p-3.5">
-                <dt className="text-xs font-semibold text-[#444653]">
+              <div className="rounded-xl bg-[var(--color-tint-primary)] p-3.5">
+                <dt className="text-xs font-semibold text-[var(--color-text-secondary)]">
                   Retensi Inaktif
                 </dt>
-                <dd className="mt-1 text-base font-bold text-[#131b2e]">
+                <dd className="mt-1 text-base font-bold text-[var(--color-text-ink)]">
                   {viewTarget.retensiInaktif} Tahun
                 </dd>
               </div>
-              <div className="col-span-2 flex items-center justify-between rounded-xl bg-[#f2f3ff] p-3.5">
+              <div className="col-span-2 flex items-center justify-between rounded-xl bg-[var(--color-tint-primary)] p-3.5">
                 <div>
-                  <dt className="text-xs font-semibold text-[#444653]">
+                  <dt className="text-xs font-semibold text-[var(--color-text-secondary)]">
                     Jumlah Arsip Terkait
                   </dt>
-                  <dd className="mt-0.5 text-base font-bold text-[#00288e]">
+                  <dd className="mt-0.5 text-base font-bold text-[var(--color-primary-strong)]">
                     {viewTarget.jumlahArsip} Berkas Arsip
                   </dd>
                 </div>
@@ -609,7 +609,7 @@ export function KategoriArsipPage({
                   href={`/arsip/daftar?kategoriId=${encodeURIComponent(
                     String(viewTarget.id),
                   )}`}
-                  className="rounded-lg bg-[#00288e] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#001f6f]"
+                  className="rounded-lg bg-[var(--color-primary-strong)] px-3.5 py-2 text-xs font-semibold text-[var(--color-text-inverse)] hover:bg-[var(--color-primary)]"
                 >
                   Lihat Daftar Arsip
                 </Link>
@@ -620,7 +620,7 @@ export function KategoriArsipPage({
               <Button
                 type="button"
                 onClick={() => setViewTarget(null)}
-                className="rounded-lg bg-[#1e40af] px-4 text-xs font-semibold text-white hover:bg-[#1e3a9f]"
+                className="rounded-lg bg-[var(--color-primary-strong)] px-4 text-xs font-semibold text-[var(--color-text-inverse)] hover:bg-[var(--color-primary)]"
               >
                 Tutup
               </Button>
@@ -635,7 +635,7 @@ export function KategoriArsipPage({
           role="dialog"
           aria-modal="true"
           aria-labelledby="edit-kategori-title"
-          className="anim-dialog-overlay-in fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-[2px]"
+          className="anim-dialog-overlay-in fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-[2px] dark:bg-black/65"
           onClick={(e) => {
             if (e.target === e.currentTarget && !savingEdit) {
               setEditTarget(null);
@@ -644,12 +644,12 @@ export function KategoriArsipPage({
         >
           <form
             onSubmit={submitEdit}
-            className="anim-dialog-panel-in w-full max-w-md rounded-2xl bg-white p-6 shadow-xl"
+            className="anim-dialog-panel-in w-full max-w-md rounded-2xl border border-[var(--color-border-default)] bg-[var(--color-bg-surface)] p-6 shadow-xl"
           >
             <div className="flex items-center justify-between">
               <h2
                 id="edit-kategori-title"
-                className="text-xl font-bold text-[#131b2e]"
+                className="text-xl font-bold text-[var(--color-text-ink)]"
               >
                 Ubah Kategori Arsip
               </h2>
@@ -658,7 +658,7 @@ export function KategoriArsipPage({
                 disabled={savingEdit}
                 aria-label="Tutup form ubah kategori"
                 onClick={() => setEditTarget(null)}
-                className="rounded-lg p-1.5 text-[#444653] hover:bg-[#f2f3ff]"
+                className="rounded-lg p-1.5 text-[var(--color-text-secondary)] hover:bg-[var(--color-tint-primary)]"
               >
                 <X className="size-4.5" />
               </button>
@@ -667,7 +667,7 @@ export function KategoriArsipPage({
             {editError && (
               <div
                 role="alert"
-                className="mt-4 flex items-start gap-2 rounded-xl bg-[#ffdad6] px-4 py-3 text-sm font-semibold text-[#93000a]"
+                className="mt-4 flex items-start gap-2 rounded-xl bg-[var(--color-danger-bg)] px-4 py-3 text-sm font-semibold text-[var(--color-danger-solid)]"
               >
                 <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
                 {editError}
@@ -759,14 +759,14 @@ export function KategoriArsipPage({
                 variant="ghost"
                 disabled={savingEdit}
                 onClick={() => setEditTarget(null)}
-                className="rounded-lg bg-[#eaedff] px-4 text-xs font-semibold text-[#131b2e] hover:bg-[#dde1ff]"
+                className="rounded-lg border border-[var(--color-border-strong)] bg-[var(--color-tint-primary)] px-4 text-xs font-semibold text-[var(--color-text-ink)] hover:bg-[var(--color-tint-secondary)]"
               >
                 Batal
               </Button>
               <Button
                 type="submit"
                 disabled={savingEdit}
-                className="rounded-lg bg-[#1e40af] px-4 text-xs font-semibold text-white hover:bg-[#1e3a9f]"
+                className="rounded-lg bg-[var(--color-primary-strong)] px-4 text-xs font-semibold text-[var(--color-text-inverse)] hover:bg-[var(--color-primary)]"
               >
                 {savingEdit ? (
                   <>

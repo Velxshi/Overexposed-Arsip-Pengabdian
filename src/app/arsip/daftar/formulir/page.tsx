@@ -27,9 +27,6 @@ export default async function Page() {
   }));
 
   return (
-    <FormulirArsipPage
-      kategori={kategori}
-      penciptaUnit=""
-    />
+    <FormulirArsipPage kategori={kategori} />
   );
 }

@@ -93,7 +93,7 @@ export function ArsipListProvider({ children }: { children: React.ReactNode }) {
 }
 
 const selectClass =
-  "min-h-11 w-full truncate appearance-none rounded-lg border border-[var(--color-border-default)] bg-[#f2f3ff] pl-3 pr-8 text-sm text-[#131b2e] outline-none focus-visible:ring-2 focus-visible:ring-[#1e40af]/40";
+  "min-h-11 w-full truncate appearance-none rounded-lg border border-[var(--color-border-strong)] bg-[var(--color-tint-primary)] pl-3 pr-8 text-sm text-[var(--color-text-ink)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-strong)]/40";
 
 function ChipLink({
   href,
@@ -117,8 +117,8 @@ function ChipLink({
       className={cn(
         "inline-flex min-h-9 items-center rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors",
         active
-          ? "border-[#00288e] bg-[#00288e] text-white shadow-xs"
-          : "border-[#6f7387] bg-white text-[#131b2e] hover:border-[#00288e] hover:bg-[#eaedff]",
+          ? "border-[var(--color-primary-strong)] bg-[var(--color-primary-strong)] text-[var(--color-text-inverse)] shadow-xs"
+          : "border-[var(--color-border-strong)] bg-[var(--color-bg-surface)] text-[var(--color-text-ink)] hover:border-[var(--color-primary-strong)] hover:bg-[var(--color-tint-primary)]",
       )}
     >
       {children}
@@ -154,12 +154,12 @@ export function ArsipFilterBar({
   }
 
   return (
-    <div className="flex flex-col gap-3 rounded-xl bg-white p-4 shadow-[0_1px_2px_rgba(11,42,76,0.06)]">
+    <div className="flex flex-col gap-3 rounded-xl border border-[var(--color-border-default)] bg-[var(--color-bg-surface)] p-4 shadow-[0_1px_2px_rgba(11,42,76,0.06)]">
       <form key={formKey} onSubmit={onSubmit} aria-busy={pending}>
         <div className="grid grid-cols-12 items-center gap-3">
           <div className="relative col-span-12 md:col-span-5">
             <Search
-              className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-[#444653]"
+              className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-[var(--color-text-secondary)]"
               aria-hidden="true"
             />
             <input
@@ -168,7 +168,7 @@ export function ArsipFilterBar({
               defaultValue={current.search}
               placeholder="Cari judul arsip atau nomor berkas/surat..."
               aria-label="Cari arsip"
-              className="min-h-11 w-full rounded-lg border border-[var(--color-border-default)] bg-[#f2f3ff] pl-10 pr-4 text-sm text-[#131b2e] placeholder:text-[#5e606e] outline-none focus-visible:ring-2 focus-visible:ring-[#1e40af]/40"
+              className="min-h-11 w-full rounded-lg border border-[var(--color-border-strong)] bg-[var(--color-tint-primary)] pl-10 pr-4 text-sm text-[var(--color-text-ink)] placeholder:text-[var(--color-text-muted)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-strong)]/40"
             />
           </div>
 
@@ -187,7 +187,7 @@ export function ArsipFilterBar({
               ))}
             </select>
             <ChevronDown
-              className="pointer-events-none absolute right-2.5 top-1/2 size-4 -translate-y-1/2 text-[#444653]"
+              className="pointer-events-none absolute right-2.5 top-1/2 size-4 -translate-y-1/2 text-[var(--color-text-secondary)]"
               aria-hidden="true"
             />
           </div>
@@ -207,7 +207,7 @@ export function ArsipFilterBar({
               ))}
             </select>
             <Calendar
-              className="pointer-events-none absolute right-2.5 top-1/2 size-3.5 -translate-y-1/2 text-[#444653]"
+              className="pointer-events-none absolute right-2.5 top-1/2 size-3.5 -translate-y-1/2 text-[var(--color-text-secondary)]"
               aria-hidden="true"
             />
           </div>
@@ -220,7 +220,7 @@ export function ArsipFilterBar({
                 e.preventDefault();
                 navigate(BASE_PATH);
               }}
-              className="flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-lg border border-[var(--color-border-strong)] bg-[#eaedff] px-3 text-xs font-semibold tracking-[0.24px] text-[#0b2a4c] hover:bg-[#dde1ff]"
+              className="flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-lg border border-[var(--color-border-strong)] bg-[var(--color-tint-primary)] px-3 text-xs font-semibold tracking-[0.24px] text-[var(--color-text-ink)] hover:bg-[var(--color-tint-secondary)]"
             >
               <RotateCcw className="size-3.5" aria-hidden="true" />
               Reset
@@ -228,7 +228,7 @@ export function ArsipFilterBar({
             <button
               type="submit"
               disabled={pending}
-              className="flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#00288e] px-3 text-xs font-semibold tracking-[0.24px] text-white hover:bg-[#0101b7] disabled:opacity-80"
+              className="flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-lg bg-[var(--color-primary-strong)] px-3 text-xs font-semibold tracking-[0.24px] text-[var(--color-text-inverse)] hover:bg-[var(--color-primary)] disabled:opacity-80"
             >
               {pending ? (
                 <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
@@ -239,13 +239,13 @@ export function ArsipFilterBar({
         </div>
       </form>
 
-      <div className="flex flex-col gap-2.5 border-t border-[var(--color-tint-primary)] pt-3 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between">
+      <div className="flex flex-col gap-2.5 border-t border-[var(--color-border-default)] pt-3 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between">
         <div
           role="group"
           aria-label="Filter status retensi"
           className="flex flex-wrap items-center gap-1.5"
         >
-          <span className="mr-1 text-xs font-bold text-[#444653]">Retensi:</span>
+          <span className="mr-1 text-xs font-bold text-[var(--color-text-secondary)]">Retensi:</span>
           {OPSI_RETENSI.map((opsi) => (
             <ChipLink
               key={opsi.label}
@@ -262,7 +262,7 @@ export function ArsipFilterBar({
           aria-label="Filter status validasi"
           className="flex flex-wrap items-center gap-1.5"
         >
-          <span className="mr-1 text-xs font-bold text-[#444653]">Validasi:</span>
+          <span className="mr-1 text-xs font-bold text-[var(--color-text-secondary)]">Validasi:</span>
           {OPSI_VALIDASI.map((opsi) => (
             <ChipLink
               key={opsi.label}
@@ -326,7 +326,7 @@ export function ArsipTableBusy({ children }: { children: React.ReactNode }) {
           role="status"
           className="absolute inset-x-0 top-24 flex items-center justify-center"
         >
-          <span className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-semibold text-[#00288e] shadow-[0_2px_8px_rgba(11,42,76,0.15)]">
+          <span className="inline-flex items-center gap-2 rounded-full border border-[var(--color-border-default)] bg-[var(--color-bg-surface)] px-4 py-2 text-sm font-semibold text-[var(--color-primary-strong)] shadow-[0_2px_8px_rgba(11,42,76,0.15)]">
             <Loader2 className="size-4 animate-spin" aria-hidden="true" />
             Memuat data arsip...
           </span>

@@ -107,7 +107,7 @@ export default function ExportExcelButton({ rows }: { rows: ExportRow[] }) {
       <button
         type="button"
         onClick={onExport}
-        className="flex items-center gap-1 rounded bg-[#eaedff] px-2.5 py-1 text-[11px] font-bold leading-3.5 tracking-[0.44px] text-[#0b2a4c] hover:bg-[#dde1ff]"
+        className="flex items-center gap-1 rounded bg-[var(--color-tint-primary)] px-2.5 py-1 text-[11px] font-bold leading-3.5 tracking-[0.44px] text-[var(--color-text-ink)] hover:bg-[var(--color-tint-secondary)]"
       >
         <Download className="size-2.5" aria-hidden />
         Ekspor Excel
@@ -117,13 +117,13 @@ export default function ExportExcelButton({ rows }: { rows: ExportRow[] }) {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-6 right-6 z-50 flex w-90 max-w-[calc(100vw-3rem)] items-start gap-3 rounded-xl bg-white p-4 shadow-[0_8px_24px_rgba(19,27,46,0.16)] ring-1 ring-black/5"
+          className="fixed bottom-6 right-6 z-50 flex w-90 max-w-[calc(100vw-3rem)] items-start gap-3 rounded-xl border border-[var(--color-border-default)] bg-[var(--color-bg-surface)] p-4 shadow-[0_8px_24px_rgba(19,27,46,0.16)]"
         >
           <div
             className={cn(
               "flex size-9 shrink-0 items-center justify-center rounded-full",
-              toast.type === "success" && "bg-[#d6f5e0] text-[#0b6b2f]",
-              toast.type === "error" && "bg-[#ffdad6] text-[#ba1a1a]",
+              toast.type === "success" && "bg-[var(--color-success-bg)] text-[var(--color-success-text)]",
+              toast.type === "error" && "bg-[var(--color-danger-bg)] text-[var(--color-danger-solid)]",
             )}
           >
             {toast.type === "success" ? (
@@ -134,10 +134,10 @@ export default function ExportExcelButton({ rows }: { rows: ExportRow[] }) {
           </div>
 
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-semibold text-[#131b2e]">
+            <p className="text-sm font-semibold text-[var(--color-text-ink)]">
               {toast.type === "success" ? "Ekspor berhasil" : "Ekspor gagal"}
             </p>
-            <p className="mt-0.5 wrap-break-word text-[13px] leading-4.5 text-[#444653]">
+            <p className="mt-0.5 wrap-break-word text-[13px] leading-4.5 text-[var(--color-text-secondary)]">
               {toast.type === "success"
                 ? `${toast.total} arsip dalam ${toast.fileName} telah diunduh ke perangkat Anda.`
                 : toast.type === "error"
@@ -150,7 +150,7 @@ export default function ExportExcelButton({ rows }: { rows: ExportRow[] }) {
             type="button"
             onClick={() => setToast(null)}
             aria-label="Tutup notifikasi"
-            className="flex size-6 shrink-0 items-center justify-center rounded-md text-[#444653] hover:bg-[#eaedff]"
+            className="flex size-6 shrink-0 items-center justify-center rounded-md text-[var(--color-text-secondary)] hover:bg-[var(--color-tint-primary)]"
           >
             <X className="size-4" aria-hidden />
           </button>

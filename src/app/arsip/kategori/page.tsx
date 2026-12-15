@@ -14,7 +14,7 @@ export default function Page() {
   return (
     <Suspense
       fallback={
-        <div className="p-6 text-sm text-[#444653]">
+        <div className="p-6 text-sm text-[var(--color-text-secondary)]">
           Memuat halaman kategori arsip...
         </div>
       }

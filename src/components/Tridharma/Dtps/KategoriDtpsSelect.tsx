@@ -127,7 +127,7 @@ export function KategoriKegiatanDtpsControl({
           className={cn(
             "min-h-11 w-full appearance-none rounded-lg border bg-[var(--color-bg-surface)] py-2 pl-3 pr-9 text-xs font-semibold leading-4 text-[var(--color-text-ink)] transition-colors disabled:opacity-60",
             nilai
-              ? "border-[#6f7387]"
+              ? "border-[var(--color-border-strong)]"
               : "border-[var(--color-warning-text)] bg-[var(--color-tint-accent)]/45",
           )}
         >
@@ -292,7 +292,7 @@ export function KategoriPublikasiDtpsControl({
               className={cn(
                 "min-h-11 w-full appearance-none rounded-lg border bg-[var(--color-bg-surface)] py-2 pl-2.5 pr-8 text-xs font-semibold leading-4 text-[var(--color-text-ink)] disabled:opacity-60",
                 lengkap
-                  ? "border-[#6f7387]"
+                  ? "border-[var(--color-border-strong)]"
                   : "border-[var(--color-warning-text)] bg-[var(--color-tint-accent)]/45",
               )}
             >
@@ -345,7 +345,7 @@ export function KategoriPublikasiDtpsControl({
               className={cn(
                 "min-h-11 w-full appearance-none rounded-lg border bg-[var(--color-bg-surface)] py-2 pl-2.5 pr-8 text-xs font-semibold leading-4 text-[var(--color-text-ink)] disabled:opacity-60",
                 lengkap
-                  ? "border-[#6f7387]"
+                  ? "border-[var(--color-border-strong)]"
                   : "border-[var(--color-warning-text)] bg-[var(--color-tint-accent)]/45",
               )}
             >

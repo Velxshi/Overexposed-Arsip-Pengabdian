@@ -18,7 +18,7 @@ export const SINTA_AUTHOR_PROFILE_URL =
   "https://sinta.kemdiktisaintek.go.id/authors/profile/";
 
 export const tridharmaCardClass =
-  "overflow-hidden rounded-xl bg-[var(--color-bg-surface)] shadow-[0_1px_2px_rgba(0,0,0,0.05)]";
+  "overflow-hidden rounded-xl border border-[var(--color-border-default)] bg-[var(--color-bg-surface)] shadow-[0_1px_2px_rgba(0,0,0,0.05)]";
 
 export function firstParam(v: string | string[] | undefined): string | undefined {
   return Array.isArray(v) ? v[0] : v;

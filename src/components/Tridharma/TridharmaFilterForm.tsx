@@ -97,7 +97,7 @@ export function TridharmaFilterForm({
           ) : null,
         )}
 
-      <label className="flex min-h-11 w-full min-w-0 items-center gap-2 rounded-lg border border-[#6f7387] bg-[var(--color-tint-primary)] pl-3.5 pr-3 focus-within:ring-2 focus-within:ring-[var(--color-primary-strong)] sm:min-w-[220px] sm:flex-1">
+      <label className="flex min-h-11 w-full min-w-0 items-center gap-2 rounded-lg border border-[var(--color-border-strong)] bg-[var(--color-tint-primary)] pl-3.5 pr-3 focus-within:ring-2 focus-within:ring-[var(--color-primary-strong)] sm:min-w-[220px] sm:flex-1">
         <Search
           className="pointer-events-none size-[15px] shrink-0 text-[var(--color-text-secondary)]"
           aria-hidden="true"
@@ -118,7 +118,7 @@ export function TridharmaFilterForm({
       {selectFilters.map((f) => (
         <label
           key={f.name}
-          className="relative flex min-h-11 w-full min-w-0 max-w-full items-center gap-2 rounded-lg border border-[#6f7387] bg-[var(--color-tint-primary)] pl-3 pr-8 text-sm focus-within:ring-2 focus-within:ring-[var(--color-primary-strong)] sm:w-auto sm:max-w-[240px]"
+          className="relative flex min-h-11 w-full min-w-0 max-w-full items-center gap-2 rounded-lg border border-[var(--color-border-strong)] bg-[var(--color-tint-primary)] pl-3 pr-8 text-sm focus-within:ring-2 focus-within:ring-[var(--color-primary-strong)] sm:w-auto sm:max-w-[240px]"
         >
           <ListFilter
             className="size-3.5 shrink-0 text-[var(--color-text-secondary)]"
@@ -168,7 +168,7 @@ export function TridharmaFilterForm({
             e.preventDefault();
             navigate(resetHref);
           }}
-          className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-lg border border-[#6f7387] bg-[var(--color-tint-primary)] px-3.5 text-xs font-semibold tracking-[0.24px] text-[var(--color-text-secondary)] hover:bg-[var(--color-tint-secondary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-strong)] sm:flex-none"
+          className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-lg border border-[var(--color-border-strong)] bg-[var(--color-tint-primary)] px-3.5 text-xs font-semibold tracking-[0.24px] text-[var(--color-text-secondary)] hover:bg-[var(--color-tint-secondary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-strong)] sm:flex-none"
         >
           <RotateCcw className="size-3.5" aria-hidden="true" />
           Reset

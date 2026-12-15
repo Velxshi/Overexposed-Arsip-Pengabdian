@@ -8,6 +8,7 @@ import { getSession } from "@/lib/session";
 import { getArsipPermissions } from "@/lib/rbac";
 import AppSidebar from "@/components/Navbar";
 import TopBar from "@/components/Topbar";
+import { ThemeProvider } from "@/components/ThemeProvider";
 import { Toaster } from "@/components/ui/sonner";
 
 const geist = Geist({ subsets: ["latin"], variable: "--font-sans" });
@@ -46,19 +47,32 @@ async function TopBarSlot() {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="id" className={cn("h-full", "antialiased", lexend.variable, plusJakartaSans.variable, "font-sans", geist.variable)}>
-      <body className="flex min-h-dvh flex-row bg-[#faf8ff] text-(--color-text-primary)">
-        <React.Suspense fallback={<div className="hidden w-64 shrink-0 lg:block" />}>
-          <SidebarSlot />
-        </React.Suspense>
-
-        <main className="flex min-h-dvh min-w-0 flex-1 flex-col">
-          <React.Suspense fallback={null}>
-            <TopBarSlot />
+    <html
+      lang="id"
+      suppressHydrationWarning
+      className={cn(
+        "h-full",
+        "antialiased",
+        lexend.variable,
+        plusJakartaSans.variable,
+        "font-sans",
+        geist.variable,
+      )}
+    >
+      <body className="flex min-h-dvh flex-row bg-[var(--color-bg-page)] text-[var(--color-text-primary)]">
+        <ThemeProvider>
+          <React.Suspense fallback={<div className="hidden w-64 shrink-0 lg:block" />}>
+            <SidebarSlot />
           </React.Suspense>
-          <div className="flex flex-1 flex-col">{children}</div>
-          <Toaster position="bottom-right" richColors closeButton />
-        </main>
+
+          <main className="flex min-h-dvh min-w-0 flex-1 flex-col">
+            <React.Suspense fallback={null}>
+              <TopBarSlot />
+            </React.Suspense>
+            <div className="flex flex-1 flex-col">{children}</div>
+            <Toaster position="bottom-right" richColors closeButton />
+          </main>
+        </ThemeProvider>
       </body>
     </html>
   );

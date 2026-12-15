@@ -129,7 +129,7 @@ export default function PrintButton({ rows, page, total }: Props) {
       type="button"
       onClick={() => printHtml(buildHtml({ rows, page, total }))}
       disabled={rows.length === 0}
-      className="flex items-center gap-1 rounded bg-[#eaedff] px-2.5 py-1 text-[11px] font-bold leading-3.5 tracking-[0.44px] text-[#444653] hover:bg-[#dde1ff] disabled:cursor-not-allowed disabled:opacity-50"
+      className="flex items-center gap-1 rounded bg-[var(--color-tint-primary)] px-2.5 py-1 text-[11px] font-bold leading-3.5 tracking-[0.44px] text-[var(--color-text-secondary)] hover:bg-[var(--color-tint-secondary)] disabled:cursor-not-allowed disabled:opacity-50"
     >
       <Printer className="size-3" aria-hidden />
       Cetak

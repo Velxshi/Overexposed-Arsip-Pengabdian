@@ -73,7 +73,7 @@ export default function EksporKegiatan({ items, jenis }: Props) {
         type="button"
         onClick={eksporPDF}
         disabled={items.length === 0}
-        className="text-[#00288e] hover:underline disabled:opacity-40"
+        className="text-[var(--color-primary-strong)] hover:underline disabled:opacity-40"
       >
         Ekspor PDF
       </button>
@@ -82,7 +82,7 @@ export default function EksporKegiatan({ items, jenis }: Props) {
         type="button"
         onClick={eksporExcel}
         disabled={items.length === 0}
-        className="text-[#00288e] hover:underline disabled:opacity-40"
+        className="text-[var(--color-primary-strong)] hover:underline disabled:opacity-40"
       >
         Ekspor Excel
       </button>

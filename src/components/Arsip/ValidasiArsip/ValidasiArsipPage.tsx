@@ -64,15 +64,27 @@ type StatusCounts = Record<StatusValidasiArsip, number>;
 /* ---------- Style badge (selaras dengan Daftar Arsip & Detail Arsip) ---------- */
 
 const defaultKategoriStyle = {
-  badge: "bg-[#eaedff] text-[#444653]",
-  dot: "bg-[#757684]",
+  badge: "bg-[var(--color-tint-primary)] text-[var(--color-text-secondary)]",
+  dot: "bg-[var(--color-text-muted)]",
 };
 
 const kategoriStyle: Record<string, { badge: string; dot: string }> = {
-  Kemahasiswaan: { badge: "bg-[#c9e6ff] text-[#001e2f]", dot: "bg-[#006591]" },
-  Keuangan: { badge: "bg-[#e2e7ff] text-[#173bab]", dot: "bg-[#1e40af]" },
-  Kurikulum: { badge: "bg-[#dde1ff] text-[#173bab]", dot: "bg-[#00288e]" },
-  Kerjasama: { badge: "bg-[#c9e6ff] text-[#001e2f]", dot: "bg-[#006591]" },
+  Kemahasiswaan: {
+    badge: "bg-[var(--color-tint-sky)] text-[var(--color-text-ink)]",
+    dot: "bg-[var(--color-primary-strong)]",
+  },
+  Keuangan: {
+    badge: "bg-[var(--color-tint-secondary)] text-[var(--color-primary-strong)]",
+    dot: "bg-[var(--color-primary-strong)]",
+  },
+  Kurikulum: {
+    badge: "bg-[var(--color-tint-secondary)] text-[var(--color-primary-strong)]",
+    dot: "bg-[var(--color-primary-strong)]",
+  },
+  Kerjasama: {
+    badge: "bg-[var(--color-tint-sky)] text-[var(--color-text-ink)]",
+    dot: "bg-[var(--color-primary-strong)]",
+  },
   "Sarana & Prasarana": defaultKategoriStyle,
 };
 
@@ -81,20 +93,20 @@ const VALIDASI_BADGE: Record<
   { bg: string; text: string; label: string; icon: typeof Clock }
 > = {
   Pending: {
-    bg: "bg-[#fff1c2]",
-    text: "text-[#8a6100]",
+    bg: "bg-[var(--color-warning-bg)]",
+    text: "text-[var(--color-warning-text)]",
     label: "Pending",
     icon: Clock,
   },
   Diterima: {
-    bg: "bg-[#6ffbbe]",
-    text: "text-[#00563a]",
+    bg: "bg-[var(--color-success-bg)]",
+    text: "text-[var(--color-success-text)]",
     label: "Diterima",
     icon: CheckCircle2,
   },
   Ditolak: {
-    bg: "bg-[#ffdad6]",
-    text: "text-[#ba1a1a]",
+    bg: "bg-[var(--color-danger-bg)]",
+    text: "text-[var(--color-danger-solid)]",
     label: "Ditolak",
     icon: XCircle,
   },
@@ -111,22 +123,22 @@ const STATUS_TABS: Array<{
     value: "Pending",
     label: "Menunggu Validasi",
     icon: Clock,
-    activeBadge: "bg-white/20 text-white",
-    inactiveBadge: "bg-[#fff1c2] text-[#8a6100]",
+    activeBadge: "bg-white/20 text-[var(--color-text-inverse)] dark:bg-[#091326]/20",
+    inactiveBadge: "bg-[var(--color-warning-bg)] text-[var(--color-warning-text)]",
   },
   {
     value: "Diterima",
     label: "Diterima",
     icon: CheckCircle2,
-    activeBadge: "bg-white/20 text-white",
-    inactiveBadge: "bg-[#6ffbbe] text-[#00563a]",
+    activeBadge: "bg-white/20 text-[var(--color-text-inverse)] dark:bg-[#091326]/20",
+    inactiveBadge: "bg-[var(--color-success-bg)] text-[var(--color-success-text)]",
   },
   {
     value: "Ditolak",
     label: "Ditolak",
     icon: XCircle,
-    activeBadge: "bg-white/20 text-white",
-    inactiveBadge: "bg-[#ffdad6] text-[#ba1a1a]",
+    activeBadge: "bg-white/20 text-[var(--color-text-inverse)] dark:bg-[#091326]/20",
+    inactiveBadge: "bg-[var(--color-danger-bg)] text-[var(--color-danger-solid)]",
   },
 ];
 
@@ -289,10 +301,10 @@ function PageHeader() {
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-4">
       <div>
-        <h1 className="text-[28px] font-bold leading-9 tracking-[-0.7px] text-black">
+        <h1 className="text-[28px] font-bold leading-9 tracking-[-0.7px] text-[var(--color-text-ink)]">
           Validasi Arsip
         </h1>
-        <p className="mt-1 text-sm text-[#444653]">
+        <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
           Tinjau dan tetapkan status validasi arsip program studi yang diajukan staf.
         </p>
       </div>
@@ -312,7 +324,7 @@ function StatusTabs({
   return (
     <nav
       aria-label="Filter status validasi"
-      className="flex flex-wrap items-center gap-2 rounded-xl bg-white p-2 shadow-[0_1px_1px_rgba(0,0,0,0.05)]"
+      className="flex flex-wrap items-center gap-2 rounded-xl border border-[var(--color-border-default)] bg-[var(--color-bg-surface)] p-2 shadow-[0_1px_1px_rgba(0,0,0,0.05)]"
     >
       {STATUS_TABS.map((tab) => {
         const Icon = tab.icon;
@@ -323,10 +335,10 @@ function StatusTabs({
             href={buildHref(sp, { status: tab.value, page: 1 })}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "inline-flex min-h-[42px] items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1e40af]/40",
+              "inline-flex min-h-[42px] items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-strong)]/40",
               active
-                ? "bg-[#00288e] text-white shadow-sm"
-                : "text-[#444653] hover:bg-[#f2f3ff] hover:text-[#131b2e]",
+                ? "bg-[var(--color-primary-strong)] text-[var(--color-text-inverse)] shadow-sm"
+                : "text-[var(--color-text-secondary)] hover:bg-[var(--color-tint-primary)] hover:text-[var(--color-text-ink)]",
             )}
           >
             <Icon className="size-4 shrink-0" aria-hidden />
@@ -347,7 +359,7 @@ function StatusTabs({
 }
 
 const selectClass =
-  "h-10 w-full cursor-pointer truncate appearance-none rounded-lg border-0 bg-[#f2f3ff] pl-3 pr-8 text-sm text-[#131b2e] outline-none focus-visible:ring-2 focus-visible:ring-[#1e40af]/40";
+  "h-10 w-full cursor-pointer truncate appearance-none rounded-lg border border-[var(--color-border-strong)] bg-[var(--color-tint-primary)] pl-3 pr-8 text-sm text-[var(--color-text-ink)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-strong)]/40";
 
 function FilterBar({
   sp,
@@ -365,7 +377,7 @@ function FilterBar({
     <form
       method="get"
       action={BASE_PATH}
-      className="rounded-xl bg-white p-4 shadow-[0_1px_1px_rgba(0,0,0,0.05)]"
+      className="rounded-xl border border-[var(--color-border-default)] bg-[var(--color-bg-surface)] p-4 shadow-[0_1px_1px_rgba(0,0,0,0.05)]"
     >
       {activeStatus !== "Pending" && (
         <input type="hidden" name={PARAM.status} value={activeStatus} />
@@ -374,7 +386,7 @@ function FilterBar({
         {/* Search */}
         <div className="relative col-span-12 md:col-span-5">
           <Search
-            className="pointer-events-none absolute left-3.5 top-1/2 size-3.75 -translate-y-1/2 text-[#757684]"
+            className="pointer-events-none absolute left-3.5 top-1/2 size-3.75 -translate-y-1/2 text-[var(--color-text-muted)]"
             aria-hidden
           />
           <input
@@ -383,7 +395,7 @@ function FilterBar({
             defaultValue={first(sp[PARAM.q]) ?? ""}
             placeholder="Cari judul arsip atau nomor berkas/surat..."
             aria-label="Cari arsip validasi"
-            className="h-10 w-full rounded-lg border-0 bg-[#f2f3ff] pl-10 pr-4 text-sm text-[#131b2e] placeholder:text-[#757684] outline-none focus-visible:ring-2 focus-visible:ring-[#1e40af]/40"
+            className="h-10 w-full rounded-lg border border-[var(--color-border-strong)] bg-[var(--color-tint-primary)] pl-10 pr-4 text-sm text-[var(--color-text-ink)] placeholder:text-[var(--color-text-muted)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-strong)]/40"
           />
         </div>
 
@@ -403,7 +415,7 @@ function FilterBar({
             ))}
           </select>
           <ChevronDown
-            className="pointer-events-none absolute right-2.5 top-1/2 size-2.25 -translate-y-1/2 text-[#444653]"
+            className="pointer-events-none absolute right-2.5 top-1/2 size-2.25 -translate-y-1/2 text-[var(--color-text-secondary)]"
             aria-hidden
           />
         </div>
@@ -424,7 +436,7 @@ function FilterBar({
             ))}
           </select>
           <Calendar
-            className="pointer-events-none absolute right-2.5 top-1/2 size-3.5 -translate-y-1/2 text-[#444653]"
+            className="pointer-events-none absolute right-2.5 top-1/2 size-3.5 -translate-y-1/2 text-[var(--color-text-secondary)]"
             aria-hidden
           />
         </div>
@@ -433,14 +445,14 @@ function FilterBar({
         <div className="col-span-12 flex items-center gap-2 md:col-span-2">
           <Link
             href={buildHref(sp, { status: activeStatus, resetFilters: true })}
-            className="flex h-10 flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#eaedff] px-3 text-xs font-semibold tracking-[0.24px] text-[#444653] hover:bg-[#dde1ff]"
+            className="flex h-10 flex-1 items-center justify-center gap-1.5 rounded-lg border border-[var(--color-border-strong)] bg-[var(--color-tint-primary)] px-3 text-xs font-semibold tracking-[0.24px] text-[var(--color-text-ink)] hover:bg-[var(--color-tint-secondary)]"
           >
             <RotateCcw className="size-3" aria-hidden />
             Reset
           </Link>
           <button
             type="submit"
-            className="flex h-10 flex-1 items-center justify-center rounded-lg bg-[#1e40af] px-3 text-xs font-semibold tracking-[0.24px] text-white hover:bg-[#1e3a9f]"
+            className="flex h-10 flex-1 items-center justify-center rounded-lg bg-[var(--color-primary-strong)] px-3 text-xs font-semibold tracking-[0.24px] text-[var(--color-text-inverse)] hover:bg-[var(--color-primary)]"
           >
             Terapkan
           </button>
@@ -513,15 +525,15 @@ function TabelValidasi({
       header: "Judul Arsip",
       headerClassName: "w-96",
       cellClassName:
-        "whitespace-normal py-5 pr-6 text-sm font-semibold leading-5 text-black",
+        "whitespace-normal py-5 pr-6 text-sm font-semibold leading-5 text-[var(--color-text-ink)]",
       render: (row) => (
         <div className="flex flex-col gap-1">
           <span>{row.judul}</span>
-          <span className="text-xs font-normal leading-4 text-[#444653]">
+          <span className="text-xs font-normal leading-4 text-[var(--color-text-secondary)]">
             Pencipta: {row.penciptaUnit}
           </span>
           {row.statusValidasi === "Ditolak" && row.catatanValidasi && (
-            <span className="line-clamp-2 text-xs font-medium leading-4 text-[#ba1a1a]">
+            <span className="line-clamp-2 text-xs font-medium leading-4 text-[var(--color-danger-solid)]">
               Catatan: {row.catatanValidasi}
             </span>
           )}
@@ -550,12 +562,12 @@ function TabelValidasi({
       key: "noBerkas",
       header: "No. Berkas / Surat",
       cellClassName:
-        "text-xs font-semibold uppercase leading-4 tracking-[0.24px] text-black",
+        "text-xs font-semibold uppercase leading-4 tracking-[0.24px] text-[var(--color-text-ink)]",
       render: (row) => (
         <div className="flex flex-col gap-0.5">
           <span>{row.noBerkas}</span>
           {row.nomorArsip !== row.noBerkas && (
-            <span className="font-mono text-[11px] font-normal text-[#444653]">
+            <span className="font-mono text-[11px] font-normal text-[var(--color-text-secondary)]">
               {row.nomorArsip}
             </span>
           )}
@@ -567,7 +579,7 @@ function TabelValidasi({
       header: "Tanggal Arsip",
       headerClassName: "w-27.5 whitespace-normal",
       cellClassName:
-        "text-xs font-semibold leading-4 tracking-[0.24px] text-black",
+        "text-xs font-semibold leading-4 tracking-[0.24px] text-[var(--color-text-ink)]",
       render: (row) => row.tanggal,
     },
     {
@@ -604,7 +616,7 @@ function TabelValidasi({
             title="Lihat detail arsip"
             className={cn(
               buttonVariants({ variant: "ghost", size: "icon" }),
-              "size-[27px] text-[#00288e] hover:bg-[#e2e7ff]",
+              "size-[27px] text-[var(--color-primary-strong)] hover:bg-[var(--color-tint-secondary)]",
             )}
           >
             <Eye className="size-4" aria-hidden />
@@ -626,10 +638,10 @@ function TabelValidasi({
 
   return (
     <DataTable
-      icon={<ShieldCheck className="size-4 text-[#00288e]" aria-hidden />}
+      icon={<ShieldCheck className="size-4 text-[var(--color-primary-strong)]" aria-hidden />}
       title={tableTitle}
       headerActions={
-        <p className="text-xs font-semibold text-[#444653]">
+        <p className="text-xs font-semibold text-[var(--color-text-secondary)]">
           {total} arsip
         </p>
       }
@@ -650,7 +662,7 @@ function TabelValidasi({
                     status: activeStatus,
                     resetFilters: true,
                   })}
-                  className="inline-flex min-h-[40px] items-center justify-center gap-2 rounded-lg bg-[#eaedff] px-4 py-2 text-xs font-semibold text-[#131b2e] hover:bg-[#dde1ff]"
+                  className="inline-flex min-h-[40px] items-center justify-center gap-2 rounded-lg bg-[var(--color-tint-primary)] px-4 py-2 text-xs font-semibold text-[var(--color-text-ink)] hover:bg-[var(--color-tint-secondary)]"
                 >
                   <RotateCcw className="size-3.5" aria-hidden />
                   Reset Pencarian & Filter
@@ -717,9 +729,9 @@ async function ValidasiArsipContent({
 function ValidasiArsipSkeleton() {
   return (
     <>
-      <div className="h-14 animate-pulse rounded-xl bg-white" />
-      <div className="h-18 animate-pulse rounded-xl bg-white" />
-      <div className="h-130 animate-pulse rounded-xl bg-white" />
+      <div className="h-14 animate-pulse rounded-xl bg-[var(--color-bg-surface)]" />
+      <div className="h-18 animate-pulse rounded-xl bg-[var(--color-bg-surface)]" />
+      <div className="h-130 animate-pulse rounded-xl bg-[var(--color-bg-surface)]" />
     </>
   );
 }

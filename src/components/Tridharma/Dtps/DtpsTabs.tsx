@@ -78,7 +78,7 @@ export default function DtpsTabs({
               "inline-flex min-h-11 items-center justify-between gap-2.5 rounded-xl border px-4 py-2.5 text-sm font-semibold transition-colors",
               sedangAktif
                 ? "border-[var(--color-primary-strong)] bg-[var(--color-primary-strong)] text-[var(--color-text-inverse)] shadow-sm"
-                : "border-[#6f7387] bg-[var(--color-bg-surface)] text-[var(--color-text-ink)] hover:border-[var(--color-primary-strong)] hover:bg-[var(--color-tint-secondary)]",
+                : "border-[var(--color-border-strong)] bg-[var(--color-bg-surface)] text-[var(--color-text-ink)] hover:border-[var(--color-primary-strong)] hover:bg-[var(--color-tint-secondary)]",
             )}
           >
             <span className="flex items-center gap-2">
@@ -90,7 +90,7 @@ export default function DtpsTabs({
                 className={cn(
                   "rounded-full px-2 py-0.5 text-xs font-bold tabular-nums",
                   sedangAktif
-                    ? "bg-white/20 text-[var(--color-text-inverse)]"
+                    ? "bg-white/20 text-[var(--color-text-inverse)] dark:bg-[#091326]/20"
                     : "bg-[var(--color-tint-primary)] text-[var(--color-primary-strong)]",
                 )}
               >

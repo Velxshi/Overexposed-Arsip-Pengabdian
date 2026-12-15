@@ -119,7 +119,7 @@ export function ConfirmActionDialog({
           if (!loading) onCancel();
         }}
         className={cn(
-          "fixed inset-0 bg-[#0b2a4c]/50 backdrop-blur-[2px]",
+          "fixed inset-0 bg-[#0b2a4c]/50 backdrop-blur-[2px] dark:bg-black/65",
           closing ? "anim-dialog-overlay-out" : "anim-dialog-overlay-in",
         )}
       />
@@ -170,7 +170,7 @@ export function ConfirmActionDialog({
             type="button"
             disabled={loading}
             onClick={onCancel}
-            className="inline-flex min-h-11 items-center justify-center rounded-xl border border-[#6f7387] bg-[var(--color-bg-surface)] px-4 py-2.5 text-sm font-semibold text-[var(--color-text-ink)] transition-colors hover:bg-[var(--color-tint-neutral)] disabled:opacity-60"
+            className="inline-flex min-h-11 items-center justify-center rounded-xl border border-[var(--color-border-strong)] bg-[var(--color-bg-surface)] px-4 py-2.5 text-sm font-semibold text-[var(--color-text-ink)] transition-colors hover:bg-[var(--color-tint-neutral)] disabled:opacity-60"
           >
             {shown.cancelLabel}
           </button>
@@ -181,7 +181,7 @@ export function ConfirmActionDialog({
             className={cn(
               "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-[var(--color-text-inverse)] shadow-sm transition-colors disabled:opacity-60",
               isDanger
-                ? "bg-[var(--color-danger-solid)] hover:bg-[#93000a]"
+                ? "bg-[var(--color-danger-solid)] hover:bg-[#93000a] dark:hover:bg-[#fca5a5]"
                 : "bg-[var(--color-primary-strong)] hover:bg-[var(--color-primary)]",
             )}
           >
@@ -302,7 +302,7 @@ export function ResultFeedbackDialog({
         aria-hidden="true"
         onClick={triggerClose}
         className={cn(
-          "fixed inset-0 bg-[#0b2a4c]/50 backdrop-blur-[2px]",
+          "fixed inset-0 bg-[#0b2a4c]/50 backdrop-blur-[2px] dark:bg-black/65",
           closing ? "anim-dialog-overlay-out" : "anim-dialog-overlay-in",
         )}
       />
@@ -358,7 +358,7 @@ export function ResultFeedbackDialog({
             "mt-1 inline-flex min-h-11 w-full items-center justify-center rounded-xl px-5 py-2.5 text-sm font-semibold text-[var(--color-text-inverse)] shadow-sm transition-colors",
             isSuccess
               ? "bg-[var(--color-primary-strong)] hover:bg-[var(--color-primary)]"
-              : "bg-[var(--color-danger-solid)] hover:bg-[#93000a]",
+              : "bg-[var(--color-danger-solid)] hover:bg-[#93000a] dark:hover:bg-[#fca5a5]",
           )}
         >
           {labelTombol}

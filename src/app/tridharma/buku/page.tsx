@@ -51,7 +51,7 @@ function JenisBadge({ jenis }: { jenis: string | null }) {
     return <span className="text-xs text-[var(--color-text-muted)]">-</span>;
   }
   return (
-    <span className="inline-block whitespace-nowrap rounded-md bg-[#8dccf1]/60 px-2.5 py-0.5 text-[11px] font-semibold leading-4 text-[#00288e]">
+    <span className="inline-block whitespace-nowrap rounded-md bg-[var(--color-tint-sky)] px-2.5 py-0.5 text-[11px] font-semibold leading-4 text-[var(--color-primary-strong)]">
       {labelJenis(jenis)}
     </span>
   );
@@ -244,6 +244,7 @@ async function BukuContent({
           <DaftarDosen
             dosen={daftarDosen}
             idSaya={session?.dosen_id}
+            idAktif={dosenId}
             hrefBase={`${BASE_PATH}?dosen=`}
             desc={`${daftarDosen.length} dosen`}
           />
@@ -291,6 +292,7 @@ async function BukuContent({
           <DaftarDosen
             dosen={daftarDosen}
             idSaya={session?.dosen_id}
+            idAktif={dosenId}
             hrefBase={`${BASE_PATH}?dosen=`}
             desc={`${daftarDosen.length} dosen`}
           />
@@ -343,7 +345,7 @@ async function BukuContent({
                     action: (
                       <Link
                         href={resetHref}
-                        className="inline-flex min-h-[40px] items-center justify-center gap-2 rounded-lg bg-[#eaedff] px-4 py-2 text-xs font-semibold text-[#131b2e] hover:bg-[#dde1ff]"
+                        className="inline-flex min-h-[40px] items-center justify-center gap-2 rounded-lg bg-[var(--color-tint-primary)] px-4 py-2 text-xs font-semibold text-[var(--color-text-ink)] hover:bg-[var(--color-tint-secondary)]"
                       >
                         <RotateCcw className="size-3.5" aria-hidden />
                         Reset Pencarian & Filter
@@ -363,7 +365,7 @@ async function BukuContent({
                           href={FORM_PATH}
                           className={cn(
                             buttonVariants(),
-                            "h-auto min-h-[40px] gap-2 rounded-lg bg-[var(--color-primary-strong)] px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-[var(--color-primary)]",
+                            "h-auto min-h-[40px] gap-2 rounded-lg bg-[var(--color-primary-strong)] px-5 py-2.5 text-sm font-semibold text-[var(--color-text-inverse)] shadow-sm hover:bg-[var(--color-primary)]",
                           )}
                         >
                           <Plus className="size-3.5" aria-hidden />

@@ -243,6 +243,7 @@ async function PengabdianContent({
           <DaftarDosen
             dosen={daftarDosen}
             idSaya={session?.dosen_id}
+            idAktif={dosenId}
             hrefBase={`${BASE_PATH}?dosen=`}
             desc={`${daftarDosen.length} dosen`}
           />
@@ -290,6 +291,7 @@ async function PengabdianContent({
           <DaftarDosen
             dosen={daftarDosen}
             idSaya={session?.dosen_id}
+            idAktif={dosenId}
             hrefBase={`${BASE_PATH}?dosen=`}
             desc={`${daftarDosen.length} dosen`}
           />
@@ -355,7 +357,7 @@ async function PengabdianContent({
                     action: (
                       <Link
                         href={resetHref}
-                        className="inline-flex min-h-[40px] items-center justify-center gap-2 rounded-lg bg-[#eaedff] px-4 py-2 text-xs font-semibold text-[#131b2e] hover:bg-[#dde1ff]"
+                        className="inline-flex min-h-[40px] items-center justify-center gap-2 rounded-lg bg-[var(--color-tint-primary)] px-4 py-2 text-xs font-semibold text-[var(--color-text-ink)] hover:bg-[var(--color-tint-secondary)]"
                       >
                         <RotateCcw className="size-3.5" aria-hidden />
                         Reset Pencarian & Filter
@@ -375,7 +377,7 @@ async function PengabdianContent({
                           href={FORM_PATH}
                           className={cn(
                             buttonVariants(),
-                            "h-auto min-h-[40px] gap-2 rounded-lg bg-[var(--color-primary-strong)] px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-[var(--color-primary)]",
+                            "h-auto min-h-[40px] gap-2 rounded-lg bg-[var(--color-primary-strong)] px-5 py-2.5 text-sm font-semibold text-[var(--color-text-inverse)] shadow-sm hover:bg-[var(--color-primary)]",
                           )}
                         >
                           <Plus className="size-3.5" aria-hidden />

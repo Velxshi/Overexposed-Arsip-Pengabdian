@@ -44,7 +44,7 @@ export default function GlobalRouteError({
           <button
             type="button"
             onClick={() => reset()}
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[var(--color-primary-strong)] px-5 text-sm font-semibold text-white shadow-sm hover:bg-[var(--color-primary)]"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[var(--color-primary-strong)] px-5 text-sm font-semibold text-[var(--color-text-inverse)] shadow-sm hover:bg-[var(--color-primary)]"
           >
             <RotateCcw className="size-4" aria-hidden="true" />
             Coba Lagi

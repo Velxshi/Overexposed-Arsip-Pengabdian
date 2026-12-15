@@ -37,15 +37,27 @@ type Row = {
 };
 
 const defaultStyle = {
-  badge: "bg-[#eaedff] text-[#444653]",
-  dot: "bg-[#757684]",
+  badge: "bg-[var(--color-tint-primary)] text-[var(--color-text-secondary)]",
+  dot: "bg-[var(--color-text-muted)]",
 };
 
 const kategoriStyle: Record<string, { badge: string; dot: string }> = {
-  Kemahasiswaan: { badge: "bg-[#c9e6ff] text-[#001e2f]", dot: "bg-[#006591]" },
-  Keuangan: { badge: "bg-[#e2e7ff] text-[#173bab]", dot: "bg-[#1e40af]" },
-  Kurikulum: { badge: "bg-[#dde1ff] text-[#173bab]", dot: "bg-[#00288e]" },
-  Kerjasama: { badge: "bg-[#c9e6ff] text-[#001e2f]", dot: "bg-[#006591]" },
+  Kemahasiswaan: {
+    badge: "bg-[var(--color-tint-sky)] text-[var(--color-text-ink)]",
+    dot: "bg-[var(--color-primary-strong)]",
+  },
+  Keuangan: {
+    badge: "bg-[var(--color-tint-secondary)] text-[var(--color-primary-strong)]",
+    dot: "bg-[var(--color-primary-strong)]",
+  },
+  Kurikulum: {
+    badge: "bg-[var(--color-tint-secondary)] text-[var(--color-primary-strong)]",
+    dot: "bg-[var(--color-primary-strong)]",
+  },
+  Kerjasama: {
+    badge: "bg-[var(--color-tint-sky)] text-[var(--color-text-ink)]",
+    dot: "bg-[var(--color-primary-strong)]",
+  },
   "Sarana & Prasarana": defaultStyle,
 };
 
@@ -91,7 +103,7 @@ async function getDashboardData(): Promise<{
 
 function Banner() {
   return (
-    <section className="relative flex w-full flex-col overflow-hidden rounded-xl bg-linear-to-r from-[#00288e] via-[#1e40af] to-[#006591] p-6 shadow-md">
+    <section className="relative flex w-full flex-col overflow-hidden rounded-xl bg-linear-to-r from-[#00288e] via-[#1e40af] to-[#006591] p-6 shadow-md dark:from-[#0f2454] dark:via-[#16316e] dark:to-[#0f4466]">
       <div
         aria-hidden
         className="absolute -bottom-10 -right-10 size-64 rounded-full bg-[#39b8fd]/20 blur-3xl"
@@ -105,7 +117,7 @@ function Banner() {
             SI RPL UPI
           </span>
         </div>
-        <p className="mt-1 text-sm leading-[22.75px] text-[#a8b8ff]">
+        <p className="mt-1 text-sm leading-[22.75px] text-[#d6e2ff]">
           Ringkasan pengelolaan dan pemantauan arsip digital Program Studi
           Rekayasa Perangkat Lunak. Kelola seluruh berkas dalam satu repositori
           terpadu.
@@ -128,20 +140,20 @@ function Banner() {
 function StatCard({ total }: { total: number }) {
   return (
     <div className="grid grid-cols-12 gap-4">
-      <div className="col-span-12 flex flex-col justify-between rounded-xl bg-white p-6 shadow-[0_1px_2px_rgba(0,0,0,0.05)] lg:col-span-5">
+      <div className="col-span-12 flex flex-col justify-between rounded-xl border border-[var(--color-border-default)] bg-[var(--color-bg-surface)] p-6 shadow-[0_1px_2px_rgba(0,0,0,0.05)] lg:col-span-5">
         <div className="flex items-center gap-4">
-          <div className="flex size-14 items-center justify-center rounded-xl bg-[#f2f3ff] text-[#00288e] shadow-[inset_0_2px_4px_rgba(0,0,0,0.05)]">
+          <div className="flex size-14 items-center justify-center rounded-xl bg-[var(--color-tint-primary)] text-[var(--color-primary-strong)] shadow-[inset_0_2px_4px_rgba(0,0,0,0.05)]">
             <Folder className="size-7" aria-hidden />
           </div>
-          <h2 className="text-base font-semibold leading-6 text-[#131b2e]">
+          <h2 className="text-base font-semibold leading-6 text-[var(--color-text-ink)]">
             Total Arsip Digital
           </h2>
         </div>
         <p className="flex items-baseline gap-2 py-4">
-          <span className="text-4xl font-bold leading-11 tracking-[-0.9px] text-[#00288e]">
+          <span className="text-4xl font-bold leading-11 tracking-[-0.9px] text-[var(--color-primary-strong)]">
             {total}
           </span>
-          <span className="text-xl font-medium leading-7 tracking-[-0.2px] text-[#444653]">
+          <span className="text-xl font-medium leading-7 tracking-[-0.2px] text-[var(--color-text-secondary)]">
             Berkas
           </span>
         </p>
@@ -165,7 +177,7 @@ function AktivitasTerbaru({
       header: "Judul Arsip",
       headerClassName: "w-100",
       cellClassName:
-        "whitespace-normal py-5 pr-6 text-sm font-semibold leading-5 text-black",
+        "whitespace-normal py-5 pr-6 text-sm font-semibold leading-5 text-[var(--color-text-ink)]",
       render: (row) => row.judul,
     },
     {
@@ -190,7 +202,7 @@ function AktivitasTerbaru({
       key: "noBerkas",
       header: "No. Berkas / Surat",
       cellClassName:
-        "text-xs font-semibold uppercase leading-4 tracking-[0.24px] text-black",
+        "text-xs font-semibold uppercase leading-4 tracking-[0.24px] text-[var(--color-text-ink)]",
       render: (row) => row.noBerkas,
     },
     {
@@ -198,7 +210,7 @@ function AktivitasTerbaru({
       header: "Tanggal Arsip",
       headerClassName: "w-35 whitespace-normal",
       cellClassName:
-        "text-xs font-semibold leading-4 tracking-[0.24px] text-black",
+        "text-xs font-semibold leading-4 tracking-[0.24px] text-[var(--color-text-ink)]",
       render: (row) => row.tanggal,
     },
     {
@@ -212,7 +224,7 @@ function AktivitasTerbaru({
             aria-label={`Lihat ${row.judul}`}
             className={cn(
               buttonVariants({ variant: "ghost", size: "icon" }),
-              "size-6.75 text-[#00288e] hover:bg-[#e2e7ff]",
+              "size-6.75 text-[var(--color-primary-strong)] hover:bg-[var(--color-tint-secondary)]",
             )}
           >
             <Eye className="size-4" />
@@ -224,7 +236,7 @@ function AktivitasTerbaru({
                 aria-label={`Ubah ${row.judul}`}
                 className={cn(
                   buttonVariants({ variant: "ghost", size: "icon" }),
-                  "size-6.75 text-[#00288e] hover:bg-[#e2e7ff]",
+                  "size-6.75 text-[var(--color-primary-strong)] hover:bg-[var(--color-tint-secondary)]",
                 )}
               >
                 <Pencil className="size-4" />
@@ -253,7 +265,7 @@ function AktivitasTerbaru({
             href="/arsip/daftar/formulir"
             className={cn(
               buttonVariants(),
-              "h-auto min-h-[40px] gap-2 rounded-lg bg-[#1e40af] px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-[#1e3a9f]",
+              "h-auto min-h-[40px] gap-2 rounded-lg bg-[var(--color-primary-strong)] px-5 py-2.5 text-sm font-semibold text-[var(--color-text-inverse)] shadow-sm hover:bg-[var(--color-primary)]",
             )}
           >
             <Plus className="size-3.5" aria-hidden />
@@ -264,10 +276,10 @@ function AktivitasTerbaru({
       topContent={
         <div className="flex flex-wrap items-center justify-between gap-4 p-6">
           <div>
-            <h2 className="text-xl font-semibold leading-7 tracking-[-0.2px] text-[#131b2e]">
+            <h2 className="text-xl font-semibold leading-7 tracking-[-0.2px] text-[var(--color-text-ink)]">
               Aktivitas Terbaru
             </h2>
-            <p className="text-[13px] leading-4.5 text-[#444653]">
+            <p className="text-[13px] leading-4.5 text-[var(--color-text-secondary)]">
               Riwayat arsip dan berkas yang baru saja ditambahkan atau
               diperbarui oleh staf prodi
             </p>
@@ -277,7 +289,7 @@ function AktivitasTerbaru({
               href="/arsip/daftar"
               className={cn(
                 buttonVariants({ variant: "ghost" }),
-                "h-auto gap-1.5 rounded-lg px-3.5 py-2 text-sm font-semibold text-[#00288e] hover:bg-[#f2f3ff] hover:text-[#00288e]",
+                "h-auto gap-1.5 rounded-lg px-3.5 py-2 text-sm font-semibold text-[var(--color-primary-strong)] hover:bg-[var(--color-tint-primary)] hover:text-[var(--color-primary-strong)]",
               )}
             >
               Lihat Seluruh Arsip
@@ -288,7 +300,7 @@ function AktivitasTerbaru({
                 href="/arsip/daftar/formulir"
                 className={cn(
                   buttonVariants(),
-                  "h-auto gap-2 rounded-lg bg-[#1e40af] px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-[#1e3a9f]",
+                  "h-auto gap-2 rounded-lg bg-[var(--color-primary-strong)] px-4 py-2.5 text-sm font-semibold text-[var(--color-text-inverse)] shadow-sm hover:bg-[var(--color-primary)]",
                 )}
               >
                 <Plus className="size-3" aria-hidden />
@@ -299,14 +311,14 @@ function AktivitasTerbaru({
         </div>
       }
       footer={
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#eaedff] bg-[#f2f3ff]/60 px-6 py-4">
-          <p className="text-[13px] leading-4.5 text-[#444653]">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--color-border-default)] bg-[var(--color-tint-primary)]/60 px-6 py-4">
+          <p className="text-[13px] leading-4.5 text-[var(--color-text-secondary)]">
             Menampilkan {rows.length} aktivitas berkas terbaru dari keseluruhan
             arsip.
           </p>
           <Link
             href="/arsip/daftar"
-            className="flex items-center gap-2 text-sm font-semibold leading-5 text-[#00288e] hover:underline"
+            className="flex items-center gap-2 text-sm font-semibold leading-5 text-[var(--color-primary-strong)] hover:underline"
           >
             Lihat Semua Daftar Arsip ({total} Arsip)
             <ArrowRight className="size-3" aria-hidden />
@@ -337,8 +349,8 @@ async function DashboardData() {
 function DashboardDataSkeleton() {
   return (
     <>
-      <div className="h-50 animate-pulse rounded-xl bg-white lg:w-5/12" />
-      <div className="h-130 animate-pulse rounded-xl bg-white" />
+      <div className="h-50 animate-pulse rounded-xl bg-[var(--color-bg-surface)] lg:w-5/12" />
+      <div className="h-130 animate-pulse rounded-xl bg-[var(--color-bg-surface)]" />
     </>
   );
 }

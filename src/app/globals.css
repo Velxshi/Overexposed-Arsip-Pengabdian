@@ -269,6 +269,29 @@ dialog[open][data-closing="true"]::backdrop {
   background-color: var(--color-text-muted);
 }
 
+/* Transisi halus saat ganti tema: View Transitions API untuk crossfade 60fps,
+   dengan fallback CSS terlingkup untuk browser yang belum mendukungnya. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 260ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html.theme-vt *,
+html.theme-vt *::before,
+html.theme-vt *::after {
+  transition: none !important;
+}
+
+html.theme-transition,
+html.theme-transition *,
+html.theme-transition *::before,
+html.theme-transition *::after {
+  transition-property: background-color, border-color, color, fill, stroke, box-shadow !important;
+  transition-duration: 240ms !important;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -278,38 +301,75 @@ dialog[open][data-closing="true"]::backdrop {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 0.01ms !important;
+  }
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  color-scheme: dark;
+
+  /* Semantic tokens (mode Dark, berbasis navy akademik DESIGN.md, terverifikasi WCAG AA) */
+  --color-primary: #8bb5ff;
+  --color-primary-strong: #6fa3ff;
+  --color-secondary: #8dccf1;
+  --color-accent: #ffd166;
+  --color-bg-page: #0b1220;
+  --color-bg-surface: #111b2e;
+
+  --color-text-primary: #f1f5f9;
+  --color-text-ink: #f8fafc;
+  --color-text-secondary: #cbd5e1;
+  --color-text-muted: #94a3b8;
+  --color-text-inverse: #091326;
+
+  --color-border-default: #24344d;
+  --color-border-strong: #526b91;
+
+  --color-tint-primary: #17233b;
+  --color-tint-secondary: #1e2f4f;
+  --color-tint-sky: #16324a;
+  --color-tint-accent: #362812;
+  --color-tint-neutral: #1a2438;
+
+  --color-success-bg: #143526;
+  --color-success-text: #6ee7b7;
+  --color-warning-bg: #36270e;
+  --color-warning-text: #fcd34d;
+  --color-danger-bg: #3b171b;
+  --color-danger-solid: #f87171;
+
+  --background: #0b1220;
+  --foreground: #f1f5f9;
+  --card: #111b2e;
+  --card-foreground: #f8fafc;
+  --popover: #111b2e;
+  --popover-foreground: #f8fafc;
+  --primary: #6fa3ff;
+  --primary-foreground: #091326;
+  --secondary: #1e2f4f;
+  --secondary-foreground: #f8fafc;
+  --muted: #17233b;
+  --muted-foreground: #94a3b8;
+  --accent: #1e2f4f;
+  --accent-foreground: #f8fafc;
+  --destructive: #f87171;
+  --border: #24344d;
+  --input: #526b91;
+  --ring: #6fa3ff;
+  --chart-1: #6fa3ff;
+  --chart-2: #8dccf1;
+  --chart-3: #ffd166;
+  --chart-4: #6ee7b7;
+  --chart-5: #f87171;
+  --sidebar: #111b2e;
+  --sidebar-foreground: #f8fafc;
+  --sidebar-primary: #2563eb;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #17233b;
+  --sidebar-accent-foreground: #f8fafc;
+  --sidebar-border: #24344d;
+  --sidebar-ring: #6fa3ff;
 }
