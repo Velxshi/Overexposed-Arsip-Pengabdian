@@ -45,6 +45,7 @@ async function FormGuard({
 
     return (
       <FormulirPenelitian
+        key="create"
         ketua={{
           nama: profil?.nama ?? session?.name ?? "-",
           nip: session?.nip ?? null,
@@ -72,6 +73,7 @@ async function FormGuard({
 
   return (
     <FormulirPenelitian
+      key={`${readOnly ? "view" : "edit"}-${detail.id}`}
       ketua={{
         nama: ketuaRow?.nama ?? "-",
         nip: ketuaSendiri ? (session?.nip ?? null) : null,

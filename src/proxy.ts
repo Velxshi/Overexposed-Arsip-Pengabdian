@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { apiError } from "@/lib/api-error";
 import { cariDosenIdSesi } from "@/lib/dosen-sesi";
 import { evaluateRouteRbac } from "@/lib/rbac";
 import {
@@ -134,14 +135,13 @@ export async function proxy(request: NextRequest) {
 
   if (!decision.allowed) {
     if (isApiPath(pathname)) {
-      const status = decision.reason === "unauthenticated" ? 401 : 403;
-      const errorMessage =
+      const response =
         decision.reason === "unauthenticated"
-          ? "Silakan login terlebih dahulu."
-          : "Anda tidak memiliki izin untuk mengakses resource ini.";
+          ? apiError.unauthorized()
+          : apiError.forbidden();
 
       return attachCookies(
-        NextResponse.json({ message: errorMessage }, { status }),
+        response,
         refreshedCookies,
         shouldClearStaleCookies
       );

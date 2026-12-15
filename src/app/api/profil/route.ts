@@ -1,4 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server";
+import {
+  ApiError,
+  apiError,
+  handleApiError,
+  parseApiJsonBody,
+} from "@/lib/api-error";
 import { db } from "@/lib/db";
 import { peranPunyaDosen } from "@/lib/dosen-sesi";
 import { normalizeRole } from "@/lib/rbac";
@@ -12,10 +18,7 @@ const NO_STORE = { "Cache-Control": "no-store" };
 export async function GET() {
   const session = await getSession();
   if (!session) {
-    return NextResponse.json(
-      { message: "Silakan login terlebih dahulu." },
-      { status: 401, headers: NO_STORE },
-    );
+    return apiError.unauthorized(undefined, { headers: NO_STORE });
   }
 
   try {
@@ -38,35 +41,47 @@ export async function GET() {
       { headers: NO_STORE },
     );
   } catch (error) {
-    console.error("GET /api/profil:", error);
-    return NextResponse.json(
-      { message: "Gagal mengambil data profil." },
-      { status: 500, headers: NO_STORE },
-    );
+    return handleApiError(error, {
+      logLabel: "GET /api/profil",
+      context: { action: "mengambil data profil" },
+      headers: NO_STORE,
+    });
   }
-}
-
-function galat(message: string, status: number) {
-  return NextResponse.json({ message }, { status, headers: NO_STORE });
 }
 
 /** Menambah atau mengganti `sinta_id` milik akun yang login (PRD 5.1). Tidak ada cara mengubah milik orang lain. */
 export async function PUT(request: NextRequest) {
   const session = await getSession();
-  if (!session) return galat("Silakan login terlebih dahulu.", 401);
-  if (!peranPunyaDosen(session.role)) return galat("Peran Anda tidak memakai data dosen.", 403);
+  if (!session) return apiError.unauthorized(undefined, { headers: NO_STORE });
+  if (!peranPunyaDosen(session.role)) {
+    return apiError.forbidden("Peran Anda tidak memakai data dosen.", {
+      headers: NO_STORE,
+    });
+  }
 
-  const body = (await request.json().catch(() => null)) as { sinta_id?: unknown } | null;
-  if (typeof body !== "object" || body === null) return galat("Body harus berupa JSON.", 400);
+  const parsedBody = await parseApiJsonBody(request, {
+    message: "Body harus berupa JSON.",
+    headers: NO_STORE,
+  });
+  if (!parsedBody.ok) return parsedBody.response;
+
+  const body = parsedBody.data as { sinta_id?: unknown } | null;
+  if (typeof body !== "object" || body === null || Array.isArray(body)) {
+    return apiError.badRequest("Body harus berupa JSON.", { headers: NO_STORE });
+  }
 
   const sintaId = typeof body.sinta_id === "string" ? body.sinta_id.trim() : "";
   if (!SINTA_ID_PATTERN.test(sintaId)) {
-    return galat("sinta_id harus berupa angka, 1 sampai 20 digit.", 400);
+    return apiError.badRequest("sinta_id harus berupa angka, 1 sampai 20 digit.", {
+      headers: NO_STORE,
+    });
   }
 
   try {
     const hasil = await simpanSintaId(session, sintaId);
-    if (!hasil.ok) return galat(hasil.message, hasil.status);
+    if (!hasil.ok) {
+      throw ApiError.fromStatus(hasil.status, hasil.message);
+    }
 
     // Cookie sesi ditulis ulang supaya dosen_id langsung terbaca tanpa login ulang.
     const berakhir = session.exp ?? Math.floor(Date.now() / 1000) + 900;
@@ -92,7 +107,10 @@ export async function PUT(request: NextRequest) {
     response.cookies.set(SSO_SESSION_COOKIE, token, getSessionCookieOptions());
     return response;
   } catch (error) {
-    console.error("PUT /api/profil:", error);
-    return galat("Gagal menyimpan SINTA ID.", 500);
+    return handleApiError(error, {
+      logLabel: "PUT /api/profil",
+      context: { action: "menyimpan SINTA ID" },
+      headers: NO_STORE,
+    });
   }
 }

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { Prisma } from "@/generated/prisma/client";
+import { apiError, handleApiError } from "@/lib/api-error";
 import { parsePatchPublikasiDtpsPayload } from "@/lib/dtps";
 import {
   requireDtpsWriter,
@@ -14,10 +14,7 @@ export async function PATCH(request: NextRequest, { params }: KonteksRute) {
 
   const id = parseTridarmaIdParam((await params).id);
   if (id === null) {
-    return NextResponse.json(
-      { message: "ID publikasi tidak valid." },
-      { status: 400 },
-    );
+    return apiError.badRequest({ field: "ID publikasi" });
   }
 
   const jsonBody = await parseTridarmaJsonBody(request);
@@ -25,30 +22,23 @@ export async function PATCH(request: NextRequest, { params }: KonteksRute) {
 
   const parsed = parsePatchPublikasiDtpsPayload(jsonBody.data);
   if (!parsed.ok) {
-    return NextResponse.json({ message: parsed.message }, { status: 400 });
+    return apiError.badRequest(parsed.message);
   }
 
   try {
-    const hasil = await ubahKategoriDtpsPublikasi({
+    const body = await ubahKategoriDtpsPublikasi({
       id,
       patch: parsed.value,
       session: auth.session,
     });
-    return NextResponse.json(hasil.body, { status: hasil.status });
+    return NextResponse.json(body);
   } catch (error) {
-    if (
-      error instanceof Prisma.PrismaClientKnownRequestError &&
-      error.code === "P2025"
-    ) {
-      return NextResponse.json(
-        { message: "Publikasi tidak ditemukan." },
-        { status: 404 },
-      );
-    }
-    console.error("PATCH /api/tridarma/dtps/publikasi/[id]:", error);
-    return NextResponse.json(
-      { message: "Gagal memperbarui kategori DTPS publikasi." },
-      { status: 500 },
-    );
+    return handleApiError(error, {
+      logLabel: "PATCH /api/tridarma/dtps/publikasi/[id]",
+      context: {
+        resource: "publikasi",
+        action: "memperbarui kategori DTPS publikasi",
+      },
+    });
   }
 }

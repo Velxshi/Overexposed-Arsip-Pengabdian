@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import type { JenisKegiatan, PublikasiSource } from "@/generated/prisma/client";
+import { apiError, handleApiError } from "@/lib/api-error";
 import { getTridharmaPermissions } from "@/lib/rbac";
 import { getSession, type LocalSessionPayload } from "@/lib/session";
 
@@ -265,15 +266,17 @@ export async function jawabDaftar<F extends Halaman, T>(
   ambil: (filters: F, session: LocalSessionPayload | null) => Promise<{ items: T[]; total: number }>,
   nama: string,
 ): Promise<NextResponse> {
-  if (!parsed.ok) return NextResponse.json({ message: parsed.message }, { status: 400 });
+  if (!parsed.ok) return apiError.badRequest(parsed.message);
 
   try {
     const session = await getSession();
     const { items, total } = await ambil(parsed.value, session);
     return NextResponse.json({ items, pagination: buatPagination(parsed.value, total) }, { headers: NO_STORE });
   } catch (error) {
-    console.error(`GET ${nama}:`, error);
-    return NextResponse.json({ message: `Gagal mengambil data ${nama}.` }, { status: 500 });
+    return handleApiError(error, {
+      logLabel: `GET ${nama}`,
+      context: { action: `mengambil data ${nama}` },
+    });
   }
 }
 
@@ -283,16 +286,18 @@ export async function jawabDetail<T>(
   nama: string,
 ): Promise<NextResponse> {
   const id = parseIdParam(rawId);
-  if (id === null) return NextResponse.json({ message: "ID tidak valid." }, { status: 400 });
+  if (id === null) return apiError.badRequest({ field: "ID" });
 
   try {
     const session = await getSession();
     const data = await ambil(id, session);
-    if (!data) return NextResponse.json({ message: `Data ${nama} tidak ditemukan.` }, { status: 404 });
+    if (!data) return apiError.notFound({ resource: `Data ${nama}` });
     return NextResponse.json({ data }, { headers: NO_STORE });
   } catch (error) {
-    console.error(`GET ${nama} (detail):`, error);
-    return NextResponse.json({ message: `Gagal mengambil data ${nama}.` }, { status: 500 });
+    return handleApiError(error, {
+      logLabel: `GET ${nama} (detail)`,
+      context: { action: `mengambil data ${nama}` },
+    });
   }
 }
 

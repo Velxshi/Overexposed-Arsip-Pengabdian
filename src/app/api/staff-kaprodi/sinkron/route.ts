@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { ApiError, apiError, handleApiError } from "@/lib/api-error";
 import { db } from "@/lib/db";
 import { getSinkronPermissions } from "@/lib/rbac";
 import { getSession } from "@/lib/session";
@@ -42,16 +43,16 @@ async function bacaSintaId(request: NextRequest): Promise<Bacaan> {
 export async function POST(request: NextRequest) {
   const session = await getSession();
   if (!session) {
-    return NextResponse.json({ message: "Silakan login terlebih dahulu." }, { status: 401 });
+    return apiError.unauthorized();
   }
 
   if (!getSinkronPermissions(session).canSyncAny) {
-    return NextResponse.json({ message: "Anda tidak memiliki izin untuk menjalankan sinkron." }, { status: 403 });
+    return apiError.forbidden({ action: "menjalankan sinkron" });
   }
 
   const bacaan = await bacaSintaId(request);
   if (!bacaan.ok) {
-    return NextResponse.json({ message: bacaan.message }, { status: 400 });
+    return apiError.badRequest(bacaan.message);
   }
 
   try {
@@ -59,7 +60,7 @@ export async function POST(request: NextRequest) {
     if (bacaan.sintaId) {
       const dosen = await db.dosen.findUnique({ where: { sinta_id: bacaan.sintaId }, select: KANDIDAT_SELECT });
       if (!dosen) {
-        return NextResponse.json({ message: "sinta_id belum terdaftar." }, { status: 404 });
+        throw ApiError.notFound("sinta_id belum terdaftar.");
       }
       kandidat = [dosen];
     } else {
@@ -75,9 +76,17 @@ export async function POST(request: NextRequest) {
       sintaId: bacaan.sintaId,
       pemicu: { id: session.sub, nama: session.name },
     });
+    if (hasil.status >= 400) {
+      return apiError.fromStatus(
+        hasil.status,
+        typeof hasil.body.message === "string" ? hasil.body.message : undefined,
+      );
+    }
     return NextResponse.json(hasil.body, { status: hasil.status });
   } catch (error) {
-    console.error("POST Sinkron Staff Kaprodi:", error);
-    return NextResponse.json({ message: "Gagal memulai sinkron." }, { status: 500 });
+    return handleApiError(error, {
+      logLabel: "POST Sinkron Staff Kaprodi",
+      context: { action: "memulai sinkron" },
+    });
   }
 }

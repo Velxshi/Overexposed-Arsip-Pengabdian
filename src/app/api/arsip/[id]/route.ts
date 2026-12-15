@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { Prisma } from "@/generated/prisma/client";
+import { ApiError, apiError, handleApiError } from "@/lib/api-error";
 import { db } from "@/lib/db";
-import { ARSIP_DETAIL_SELECT, canDeleteArsip, findKategoriForArsip, formatArsipDetail, isNomorArsipTaken, parseArsipIdParam, parseArsipJsonBody, parsePatchArsipPayload, requireArsipManager, requireArsipViewer } from "@/lib/arsip";
+import { ARSIP_DETAIL_SELECT, canDeleteArsip, findKategoriForArsip, formatArsipDetail, isNomorArsipTaken, isNomorSuratTaken, parseArsipIdParam, parseArsipJsonBody, parsePatchArsipPayload, requireArsipManager, requireArsipViewer } from "@/lib/arsip";
 import { catatLog } from "@/lib/log-aktivitas";
 
 export async function GET(_request: NextRequest, context: RouteContext<"/api/arsip/[id]">) {
@@ -11,7 +11,7 @@ export async function GET(_request: NextRequest, context: RouteContext<"/api/ars
   const { id: rawId } = await context.params;
   const id = parseArsipIdParam(rawId);
   if (id === null) {
-    return NextResponse.json({ message: "ID arsip tidak valid." }, { status: 400 });
+    return apiError.badRequest({ field: "ID arsip" });
   }
 
   try {
@@ -21,13 +21,15 @@ export async function GET(_request: NextRequest, context: RouteContext<"/api/ars
     });
 
     if (!arsip) {
-      return NextResponse.json({ message: "Arsip tidak ditemukan." }, { status: 404 });
+      throw ApiError.notFound({ resource: "arsip" });
     }
 
     return NextResponse.json({ data: formatArsipDetail(arsip) }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
-    console.error("GET Arsip:", error);
-    return NextResponse.json({ message: "Gagal mengambil detail arsip." }, { status: 500 });
+    return handleApiError(error, {
+      logLabel: "GET Arsip",
+      context: { action: "mengambil detail arsip" },
+    });
   }
 }
 
@@ -38,7 +40,7 @@ export async function PATCH(request: NextRequest, context: RouteContext<"/api/ar
   const { id: rawId } = await context.params;
   const id = parseArsipIdParam(rawId);
   if (id === null) {
-    return NextResponse.json({ message: "ID arsip tidak valid." }, { status: 400 });
+    return apiError.badRequest({ field: "ID arsip" });
   }
 
   const jsonBody = await parseArsipJsonBody(request);
@@ -46,7 +48,7 @@ export async function PATCH(request: NextRequest, context: RouteContext<"/api/ar
 
   const parsed = parsePatchArsipPayload(jsonBody.data);
   if (!parsed.ok) {
-    return NextResponse.json({ message: parsed.message }, { status: 400 });
+    return apiError.badRequest(parsed.message);
   }
 
   try {
@@ -56,18 +58,22 @@ export async function PATCH(request: NextRequest, context: RouteContext<"/api/ar
     });
 
     if (!existing) {
-      return NextResponse.json({ message: "Arsip tidak ditemukan." }, { status: 404 });
+      throw ApiError.notFound({ resource: "arsip" });
     }
 
     if (parsed.data.kategori_id !== undefined) {
       const kategori = await findKategoriForArsip(parsed.data.kategori_id);
       if (!kategori) {
-        return NextResponse.json({ message: "Kategori tidak ditemukan." }, { status: 400 });
+        throw ApiError.badRequest("Kategori tidak ditemukan.");
       }
     }
 
     if (parsed.data.nomor_arsip !== undefined && (await isNomorArsipTaken(parsed.data.nomor_arsip, id))) {
-      return NextResponse.json({ message: "Nomor arsip sudah dipakai." }, { status: 409 });
+      throw ApiError.conflict("Nomor arsip sudah dipakai.");
+    }
+
+    if (parsed.data.nomor_surat !== undefined && (await isNomorSuratTaken(parsed.data.nomor_surat, id))) {
+      throw ApiError.conflict("Nomor surat sudah dipakai.");
     }
 
     // PRD 6.3: setiap perubahan isi arsip mengembalikan status_validasi ke Pending.
@@ -95,19 +101,14 @@ export async function PATCH(request: NextRequest, context: RouteContext<"/api/ar
       data: formatArsipDetail(arsip),
     });
   } catch (error) {
-    if (error instanceof Prisma.PrismaClientKnownRequestError) {
-      if (error.code === "P2002") {
-        return NextResponse.json({ message: "Nomor arsip sudah dipakai." }, { status: 409 });
-      }
-      if (error.code === "P2003") {
-        return NextResponse.json({ message: "Kategori tidak ditemukan." }, { status: 400 });
-      }
-      if (error.code === "P2025") {
-        return NextResponse.json({ message: "Arsip tidak ditemukan." }, { status: 404 });
-      }
-    }
-    console.error("PATCH Arsip:", error);
-    return NextResponse.json({ message: "Gagal memperbarui arsip." }, { status: 500 });
+    return handleApiError(error, {
+      logLabel: "PATCH Arsip",
+      context: { resource: "arsip", action: "memperbarui arsip" },
+      prisma: {
+        P2002: "Nomor arsip sudah dipakai.",
+        P2003: { status: 400, message: "Kategori tidak ditemukan." },
+      },
+    });
   }
 }
 
@@ -118,7 +119,7 @@ export async function DELETE(_request: NextRequest, context: RouteContext<"/api/
   const { id: rawId } = await context.params;
   const id = parseArsipIdParam(rawId);
   if (id === null) {
-    return NextResponse.json({ message: "ID arsip tidak valid." }, { status: 400 });
+    return apiError.badRequest({ field: "ID arsip" });
   }
 
   try {
@@ -135,16 +136,13 @@ export async function DELETE(_request: NextRequest, context: RouteContext<"/api/
     });
 
     if (!existing) {
-      return NextResponse.json({ message: "Arsip tidak ditemukan." }, { status: 404 });
+      throw ApiError.notFound({ resource: "arsip" });
     }
 
     const deleteCheck = canDeleteArsip(existing);
     if (!deleteCheck.allowed) {
-      return NextResponse.json(
-        {
-          message: `Arsip tidak dapat dihapus karena status retensinya masih ${deleteCheck.retensi.status} (hanya arsip berstatus Dimusnahkan yang boleh dihapus).`,
-        },
-        { status: 409 },
+      throw ApiError.conflict(
+        `Arsip tidak dapat dihapus karena status retensinya masih ${deleteCheck.retensi.status} (hanya arsip berstatus Dimusnahkan yang boleh dihapus).`,
       );
     }
 
@@ -168,10 +166,9 @@ export async function DELETE(_request: NextRequest, context: RouteContext<"/api/
       },
     });
   } catch (error) {
-    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025") {
-      return NextResponse.json({ message: "Arsip tidak ditemukan." }, { status: 404 });
-    }
-    console.error("DELETE Arsip:", error);
-    return NextResponse.json({ message: "Gagal menghapus arsip." }, { status: 500 });
+    return handleApiError(error, {
+      logLabel: "DELETE Arsip",
+      context: { resource: "arsip", action: "menghapus arsip" },
+    });
   }
 }

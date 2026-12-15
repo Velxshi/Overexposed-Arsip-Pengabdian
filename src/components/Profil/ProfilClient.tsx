@@ -195,8 +195,8 @@ export default function ProfilClient({
           </h1>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-4 px-6 py-5 sm:px-8">
-          <div className="flex items-center gap-4">
+        <div className="px-6 py-5 sm:px-8">
+          <div className="flex min-w-0 items-start gap-4 sm:items-center">
             <Avatar className="size-16 shrink-0 shadow-[0_0_0_3px_var(--color-secondary)]">
               <AvatarImage src="/profile.png" alt={profil.nama} />
               <AvatarFallback className="bg-[var(--color-tint-secondary)] font-[family-name:var(--font-lexend)] text-lg font-bold text-[var(--color-primary-strong)]">
@@ -204,13 +204,13 @@ export default function ProfilClient({
               </AvatarFallback>
             </Avatar>
 
-            <div className="min-w-0">
-              <h2 className="truncate font-[family-name:var(--font-lexend)] text-lg font-bold text-[var(--color-text-ink)] sm:text-xl">
+            <div className="min-w-0 flex-1">
+              <h2 className="break-words font-[family-name:var(--font-lexend)] text-lg font-bold leading-snug text-[var(--color-text-ink)] sm:text-xl">
                 {profil.nama}
               </h2>
-              <p className="mt-0.5 flex items-center gap-1.5 truncate text-sm text-[var(--color-text-secondary)]">
-                <Mail className="size-3.5 shrink-0" aria-hidden />
-                <span className="truncate">{profil.email}</span>
+              <p className="mt-1 flex items-start gap-1.5 text-sm text-[var(--color-text-secondary)]">
+                <Mail className="mt-1 size-3.5 shrink-0" aria-hidden />
+                <span className="min-w-0 break-all">{profil.email}</span>
               </p>
               <div className="mt-2 flex flex-wrap items-center gap-2">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--color-tint-secondary)] px-3 py-0.5 text-xs font-bold text-[var(--color-primary-strong)]">
@@ -243,16 +243,6 @@ export default function ProfilClient({
               </div>
             </div>
           </div>
-
-          {canEditSintaId && sintaIdTersimpan && (
-            <Link
-              href="/tridharma"
-              className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[var(--color-tint-primary)] px-4 text-sm font-semibold text-[var(--color-primary-strong)] transition-colors hover:bg-[var(--color-tint-secondary)]"
-            >
-              Dashboard Tridharma
-              <ArrowRight className="size-4" aria-hidden />
-            </Link>
-          )}
         </div>
       </section>
 
@@ -285,7 +275,7 @@ export default function ProfilClient({
                 <dt className="text-xs font-bold uppercase tracking-[0.4px] text-[var(--color-text-muted)]">
                   Nama Lengkap
                 </dt>
-                <dd className="text-sm font-semibold text-[var(--color-text-ink)] sm:col-span-2">
+                <dd className="break-words text-sm font-semibold text-[var(--color-text-ink)] sm:col-span-2">
                   {profil.nama}
                 </dd>
               </div>

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { Prisma } from "@/generated/prisma/client";
+import { ApiError, apiError, handleApiError } from "@/lib/api-error";
 import { PESAN_KEGIATAN_DUPLIKAT, parseCreateKegiatanPayload } from "@/lib/kegiatan";
 import { tambahKegiatan } from "@/lib/kegiatan-tulis";
 import { parseTridarmaJsonBody, requireTridarmaWriter } from "@/lib/tridarma";
@@ -25,7 +25,7 @@ export async function POST(request: NextRequest) {
 
   const parsed = parseCreateKegiatanPayload(jsonBody.data);
   if (!parsed.ok) {
-    return NextResponse.json({ message: parsed.message }, { status: 400 });
+    return apiError.badRequest(parsed.message);
   }
 
   try {
@@ -35,13 +35,18 @@ export async function POST(request: NextRequest) {
       tim: parsed.tim,
       kunci: parsed.kunci,
     });
+    if (hasil.status >= 400) {
+      throw ApiError.fromStatus(
+        hasil.status,
+        typeof hasil.body.message === "string" ? hasil.body.message : undefined,
+      );
+    }
     return NextResponse.json(hasil.body, { status: hasil.status });
   } catch (error) {
-    // Dua permintaan yang sama masuk bersamaan: kunci unik menolak yang kedua.
-    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
-      return NextResponse.json({ message: PESAN_KEGIATAN_DUPLIKAT }, { status: 409 });
-    }
-    console.error("POST /api/tridarma/kegiatan:", error);
-    return NextResponse.json({ message: "Gagal menambah kegiatan." }, { status: 500 });
+    return handleApiError(error, {
+      logLabel: "POST /api/tridarma/kegiatan",
+      context: { action: "menambah kegiatan" },
+      prisma: { P2002: PESAN_KEGIATAN_DUPLIKAT },
+    });
   }
 }

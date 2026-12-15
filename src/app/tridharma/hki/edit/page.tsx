@@ -41,6 +41,7 @@ async function EditGuard({
 
   return (
     <FormulirHki
+      key={`edit-${detail.id}`}
       awal={{
         id: detail.id,
         judul: detail.judul,

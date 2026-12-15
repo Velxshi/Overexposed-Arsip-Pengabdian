@@ -37,6 +37,7 @@ async function Konten({ searchParams }: { searchParams: Promise<SearchParams> })
     if (berkas.kelas.dosen_id !== session.dosen_id) redirect("/akses-ditolak");
     return (
       <FormulirBerkas
+        key={`edit-${berkas.id}`}
         kelasId={berkas.kelas.id}
         kelasLabel={`${berkas.kelas.matkul.kode} - ${berkas.kelas.matkul.nama} (${berkas.kelas.tahun_ajaran} ${berkas.kelas.semester})`}
         awal={{
@@ -58,6 +59,7 @@ async function Konten({ searchParams }: { searchParams: Promise<SearchParams> })
 
   return (
     <FormulirBerkas
+      key={`create-${kelas.id}`}
       kelasId={kelas.id}
       kelasLabel={`${kelas.matkul.kode} - ${kelas.matkul.nama} (${kelas.tahun_ajaran} ${kelas.semester})`}
     />

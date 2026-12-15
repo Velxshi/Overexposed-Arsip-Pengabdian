@@ -32,7 +32,7 @@ async function FormGuard({
   };
 
   const idRaw = Array.isArray(sp.id) ? sp.id[0] : sp.id;
-  if (idRaw === undefined) return <FormulirPublikasi ketua={ketua} />;
+  if (idRaw === undefined) return <FormulirPublikasi key="create" ketua={ketua} />;
 
   const id = Number.parseInt(idRaw, 10);
   if (!Number.isFinite(id) || id <= 0) notFound();
@@ -43,6 +43,7 @@ async function FormGuard({
 
   return (
     <FormulirPublikasi
+      key={`edit-${detail.id}`}
       ketua={ketua}
       awal={{
         id: detail.id,

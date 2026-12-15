@@ -3,15 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import {
-  AlertCircle,
-  ArrowLeft,
-  CheckCircle2,
-  Info,
-  Loader2,
-  Send,
-  X,
-} from "lucide-react";
+import { AlertCircle, ArrowLeft, CheckCircle2, Info, Loader2, Send, X } from "lucide-react";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -19,19 +11,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import InputPenulis from "@/components/Tridharma/InputPenulis";
-import {
-  JUDUL_MAKS,
-  PENULIS_MAKS,
-  SUMBER_DANA_MAKS,
-  TAHUN_MIN,
-  digitDana,
-  parsePenulis,
-  tampilDana,
-} from "@/lib/kegiatan-form";
-import {
-  ConfirmActionDialog,
-  ResultFeedbackDialog,
-} from "@/components/ui/action-dialog";
+import { JUDUL_MAKS, PENULIS_MAKS, SUMBER_DANA_MAKS, TAHUN_MIN, digitDana, parsePenulis, tampilDana } from "@/lib/kegiatan-form";
+import { ConfirmActionDialog, ResultFeedbackDialog } from "@/components/ui/action-dialog";
 import { withFreshOnRevisit } from "@/components/ui/fresh-on-revisit";
 
 type Nilai = {
@@ -43,14 +24,7 @@ type Nilai = {
   skema: string;
 };
 
-const KUNCI_NILAI: (keyof Nilai)[] = [
-  "judul",
-  "tahun",
-  "sumberDana",
-  "dana",
-  "penulis",
-  "skema",
-];
+const KUNCI_NILAI: (keyof Nilai)[] = ["judul", "tahun", "sumberDana", "dana", "penulis", "skema"];
 
 export interface DataAwalPengabdian {
   id: number;
@@ -69,36 +43,18 @@ export interface FormulirKegiatanProps {
   awal?: DataAwalPengabdian;
 }
 
-function RequiredLabel({
-  htmlFor,
-  children,
-}: {
-  htmlFor: string;
-  children: React.ReactNode;
-}) {
+function RequiredLabel({ htmlFor, children }: { htmlFor: string; children: React.ReactNode }) {
   return (
-    <Label
-      htmlFor={htmlFor}
-      className="gap-1 text-sm font-semibold leading-5 text-[#131b2e]"
-    >
+    <Label htmlFor={htmlFor} className="gap-1 text-sm font-semibold leading-5 text-[#131b2e]">
       {children}
       <span className="font-bold text-[#ba1a1a]">*</span>
     </Label>
   );
 }
 
-function FieldHint({
-  id,
-  children,
-}: {
-  id?: string;
-  children: React.ReactNode;
-}) {
+function FieldHint({ id, children }: { id?: string; children: React.ReactNode }) {
   return (
-    <p
-      id={id}
-      className="flex items-start gap-1.5 pt-0.5 text-[13px] leading-[18px] text-[#444653]"
-    >
+    <p id={id} className="flex items-start gap-1.5 pt-0.5 text-[13px] leading-[18px] text-[#444653]">
       <Info className="mt-px size-[13px] shrink-0" aria-hidden />
       <span>{children}</span>
     </p>
@@ -108,8 +64,7 @@ function FieldHint({
 const inputClass =
   "h-11 rounded-lg border border-[#eaedff] bg-white px-3.5 py-3 text-sm text-[#131b2e] shadow-none placeholder:text-[#757684] focus-visible:border-[#1e40af] focus-visible:ring-1 focus-visible:ring-[#1e40af] disabled:cursor-not-allowed disabled:opacity-60";
 
-const noSpinner =
-  "[appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none";
+const noSpinner = "[appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none";
 
 const cardClass = "rounded-xl bg-white p-8 shadow-[0_1px_2px_rgba(0,0,0,0.05)]";
 const headingFont = "font-[family-name:var(--font-lexend)]";
@@ -125,12 +80,7 @@ function jamWib(d: Date): string {
     .replace(".", ":");
 }
 
-export function FormulirKegiatan({
-  namaPenulisUtama,
-  draftKey,
-  kembaliHref,
-  awal: dataAwal,
-}: FormulirKegiatanProps) {
+function FormulirKegiatanInner({ namaPenulisUtama, draftKey, kembaliHref, awal: dataAwal }: FormulirKegiatanProps) {
   const router = useRouter();
   const modeEdit = dataAwal !== undefined;
   const kembali = kembaliHref ?? "/tridharma/pengabdian";
@@ -173,8 +123,7 @@ export function FormulirKegiatan({
   const errorRef = React.useRef<HTMLDivElement>(null);
   const suksesRef = React.useRef<HTMLDivElement>(null);
 
-  const ubah = (kunci: keyof Nilai, v: string) =>
-    setNilai((s) => ({ ...s, [kunci]: v }));
+  const ubah = (kunci: keyof Nilai, v: string) => setNilai((s) => ({ ...s, [kunci]: v }));
 
   React.useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -185,9 +134,7 @@ export function FormulirKegiatan({
       try {
         const mentah = localStorage.getItem(kunciDraf);
         if (mentah) {
-          const draf = JSON.parse(mentah) as Partial<
-            Record<keyof Nilai, unknown>
-          >;
+          const draf = JSON.parse(mentah) as Partial<Record<keyof Nilai, unknown>>;
           const pulih: Partial<Nilai> = {};
           for (const k of KUNCI_NILAI) {
             if (typeof draf[k] === "string") pulih[k] = draf[k] as string;
@@ -215,9 +162,7 @@ export function FormulirKegiatan({
           return;
         }
         localStorage.setItem(kunciDraf, JSON.stringify(nilai));
-        setPesanDraf(
-          `Draf disimpan di perangkat ini pukul ${jamWib(new Date())} WIB.`,
-        );
+        setPesanDraf(`Draf disimpan di perangkat ini pukul ${jamWib(new Date())} WIB.`);
       } catch {
         // abaikan
       }
@@ -226,8 +171,7 @@ export function FormulirKegiatan({
   }, [nilai, siap, awal, kunciDraf]);
 
   React.useEffect(() => {
-    if (error)
-      errorRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    if (error) errorRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
   }, [error]);
 
   React.useEffect(() => {
@@ -238,10 +182,7 @@ export function FormulirKegiatan({
       });
   }, [sukses]);
 
-  const { penulis, duplikat } = React.useMemo(
-    () => parsePenulis(nilai.penulis),
-    [nilai.penulis],
-  );
+  const { penulis, duplikat } = React.useMemo(() => parsePenulis(nilai.penulis), [nilai.penulis]);
   const kebanyakan = penulis.length > PENULIS_MAKS;
 
   async function kirimPengabdian() {
@@ -254,31 +195,25 @@ export function FormulirKegiatan({
         jenis: "pengabdian" as const,
         judul: nilai.judul.trim(),
         tahun: Number(nilai.tahun),
-        ...(!dataAwal || nilai.skema !== awal.skema
-          ? { skema: nilai.skema.trim() || null }
-          : {}),
+        ...(!dataAwal || nilai.skema !== awal.skema ? { skema: nilai.skema.trim() || null } : {}),
         sumber_dana: nilai.sumberDana.trim() || null,
         dana_nominal: Number(nilai.dana) || 0,
         tim: penulis.map((p) => p.nama).join("; "),
       };
 
-      const res = await fetch(
-        dataAwal
-          ? `/api/tridarma/kegiatan/${dataAwal.id}`
-          : "/api/tridarma/kegiatan",
-        {
-          method: dataAwal ? "PATCH" : "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-        },
-      );
+      const res = await fetch(dataAwal ? `/api/tridarma/kegiatan/${dataAwal.id}` : "/api/tridarma/kegiatan", {
+        method: dataAwal ? "PATCH" : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
       const body = (await res.json().catch(() => null)) as {
         message?: string;
       } | null;
 
       if (!res.ok) {
         const pesan = body?.message ?? "Gagal menyimpan data pengabdian.";
-        setError(pesan);
+        setError(pesan);
+
         return;
       }
 
@@ -290,23 +225,16 @@ export function FormulirKegiatan({
         }
       }
 
-      const pesan =
-        body?.message ??
-        (dataAwal
-          ? "Perubahan pengabdian berhasil disimpan."
-          : "Pengabdian berhasil disimpan.");
+      const pesan = body?.message ?? (dataAwal ? "Perubahan pengabdian berhasil disimpan." : "Pengabdian berhasil disimpan.");
       setSukses(pesan);
       setFeedback({
         variant: "success",
-        title: dataAwal
-          ? "Perubahan pengabdian disimpan"
-          : "Pengabdian berhasil disimpan",
+        title: dataAwal ? "Perubahan pengabdian disimpan" : "Pengabdian berhasil disimpan",
         message: pesan,
       });
     } catch {
-      const pesan =
-        "Tidak dapat terhubung ke server. Periksa koneksi lalu coba lagi.";
-      setError(pesan);
+      const pesan = "Tidak dapat terhubung ke server. Periksa koneksi lalu coba lagi.";
+      setError(pesan);
     } finally {
       setSubmitting(false);
     }
@@ -321,17 +249,20 @@ export function FormulirKegiatan({
 
     if (penulis.length === 0) {
       const pesan = "Isi minimal satu nama penulis.";
-      setError(pesan);
+      setError(pesan);
+
       return;
     }
     if (duplikat.length > 0) {
       const pesan = `Nama penulis ganda: ${duplikat.join(", ")}. Tulis setiap nama satu kali.`;
-      setError(pesan);
+      setError(pesan);
+
       return;
     }
     if (kebanyakan) {
       const pesan = `Penulis maksimal ${PENULIS_MAKS} orang.`;
-      setError(pesan);
+      setError(pesan);
+
       return;
     }
 
@@ -353,73 +284,38 @@ export function FormulirKegiatan({
   }
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      aria-busy={submitting}
-      className="flex w-full flex-1 flex-col justify-between bg-[#faf8ff]"
-    >
+    <form onSubmit={handleSubmit} aria-busy={submitting} className="flex w-full flex-1 flex-col justify-between bg-[#faf8ff]">
       <div className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col gap-6 px-4 py-6 sm:px-8">
         {pesanDraf && !sukses && (
-          <div
-            role="status"
-            aria-live="polite"
-            className="flex items-center gap-2.5 rounded-xl bg-[#d6f6e8] px-4 py-3 text-sm font-medium text-[#131b2e]"
-          >
-            <CheckCircle2
-              className="size-[18px] shrink-0 text-[#176f41]"
-              aria-hidden
-            />
+          <div role="status" aria-live="polite" className="flex items-center gap-2.5 rounded-xl bg-[#d6f6e8] px-4 py-3 text-sm font-medium text-[#131b2e]">
+            <CheckCircle2 className="size-[18px] shrink-0 text-[#176f41]" aria-hidden />
             {pesanDraf}
           </div>
         )}
 
         {sukses && (
-          <div
-            ref={suksesRef}
-            role="status"
-            className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800"
-          >
+          <div ref={suksesRef} role="status" className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">
             <span className="flex items-center gap-2">
               <CheckCircle2 className="size-4" aria-hidden />
               {sukses}
             </span>
-            <Link
-              href={kembali}
-              className="font-semibold underline underline-offset-2"
-            >
+            <Link href={kembali} className="font-semibold underline underline-offset-2">
               Lihat daftar pengabdian
             </Link>
           </div>
         )}
 
         <div className="flex items-center rounded-xl bg-white px-8 py-7 shadow-[0_1px_2px_rgba(0,0,0,0.05)]">
-          <h1
-            className={cn(
-              headingFont,
-              "text-[28px] font-bold leading-9 tracking-[-0.7px] text-[#131b2e]",
-            )}
-          >
-            {modeEdit ? "Edit Data Pengabdian" : "Formulir Data Pengabdian"}
-          </h1>
+          <h1 className={cn(headingFont, "text-[28px] font-bold leading-9 tracking-[-0.7px] text-[#131b2e]")}>{modeEdit ? "Edit Data Pengabdian" : "Formulir Data Pengabdian"}</h1>
         </div>
 
         {error && (
           <div ref={errorRef}>
-            <Alert
-              variant="destructive"
-              className="relative border-[#ba1a1a]/30 bg-[#ba1a1a]/5 pr-12 text-[#ba1a1a]"
-            >
+            <Alert variant="destructive" className="relative border-[#ba1a1a]/30 bg-[#ba1a1a]/5 pr-12 text-[#ba1a1a]">
               <AlertCircle className="size-4" />
               <AlertTitle className="font-semibold">Gagal menyimpan</AlertTitle>
-              <AlertDescription className="text-[#ba1a1a]/90">
-                {error}
-              </AlertDescription>
-              <button
-                type="button"
-                aria-label="Tutup notifikasi"
-                onClick={() => setError(null)}
-                className="absolute right-3 top-3 rounded-md p-1 text-[#ba1a1a] hover:bg-[#ba1a1a]/10"
-              >
+              <AlertDescription className="text-[#ba1a1a]/90">{error}</AlertDescription>
+              <button type="button" aria-label="Tutup notifikasi" onClick={() => setError(null)} className="absolute right-3 top-3 rounded-md p-1 text-[#ba1a1a] hover:bg-[#ba1a1a]/10">
                 <X className="size-4" />
               </button>
             </Alert>
@@ -427,19 +323,9 @@ export function FormulirKegiatan({
         )}
 
         <section className={cardClass}>
-          <h2
-            className={cn(
-              headingFont,
-              "mb-6 text-xl font-bold leading-7 text-[#131b2e]",
-            )}
-          >
-            Informasi Utama
-          </h2>
+          <h2 className={cn(headingFont, "mb-6 text-xl font-bold leading-7 text-[#131b2e]")}>Informasi Utama</h2>
 
-          <fieldset
-            disabled={submitting}
-            className="m-0 flex min-w-0 flex-col gap-6 border-0 p-0"
-          >
+          <fieldset disabled={submitting} className="m-0 flex min-w-0 flex-col gap-6 border-0 p-0">
             <div className="flex flex-col gap-1.5">
               <RequiredLabel htmlFor="judul">Judul Pengabdian</RequiredLabel>
               <Input
@@ -453,10 +339,7 @@ export function FormulirKegiatan({
                 placeholder="Masukkan judul pengabdian"
                 className={inputClass}
               />
-              <FieldHint id="judul-bantuan">
-                Gunakan huruf kapital sesuai pedoman EYD standar publikasi
-                ilmiah.
-              </FieldHint>
+              <FieldHint id="judul-bantuan">Gunakan huruf kapital sesuai pedoman EYD standar publikasi ilmiah.</FieldHint>
             </div>
 
             <div className="grid gap-6 sm:grid-cols-2">
@@ -481,21 +364,11 @@ export function FormulirKegiatan({
                 <Label htmlFor="skema" className="text-sm font-semibold leading-5 text-[#131b2e]">
                   Skema Pengabdian
                 </Label>
-                <Input
-                  id="skema"
-                  name="skema"
-                  maxLength={255}
-                  value={nilai.skema}
-                  onChange={(e) => ubah("skema", e.target.value)}
-                  placeholder="Contoh: Pengabdian kepada Masyarakat Internal"
-                  className={inputClass}
-                />
+                <Input id="skema" name="skema" maxLength={255} value={nilai.skema} onChange={(e) => ubah("skema", e.target.value)} placeholder="Contoh: Pengabdian kepada Masyarakat Internal" className={inputClass} />
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <RequiredLabel htmlFor="sumberDana">
-                  Sumber Pendanaan
-                </RequiredLabel>
+                <RequiredLabel htmlFor="sumberDana">Sumber Pendanaan</RequiredLabel>
                 <Input
                   id="sumberDana"
                   name="sumberDana"
@@ -509,39 +382,17 @@ export function FormulirKegiatan({
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <RequiredLabel htmlFor="dana">
-                  Nilai Dana Disetujui
-                </RequiredLabel>
-                <Input
-                  id="dana"
-                  name="dana"
-                  inputMode="numeric"
-                  autoComplete="off"
-                  required
-                  value={tampilDana(nilai.dana)}
-                  onChange={(e) => ubah("dana", digitDana(e.target.value))}
-                  placeholder="Rp 45.000.000"
-                  className={inputClass}
-                />
+                <RequiredLabel htmlFor="dana">Nilai Dana Disetujui</RequiredLabel>
+                <Input id="dana" name="dana" inputMode="numeric" autoComplete="off" required value={tampilDana(nilai.dana)} onChange={(e) => ubah("dana", digitDana(e.target.value))} placeholder="Rp 45.000.000" className={inputClass} />
               </div>
             </div>
           </fieldset>
         </section>
 
         <section className={cardClass}>
-          <h2
-            className={cn(
-              headingFont,
-              "mb-6 text-xl font-bold leading-7 text-[#131b2e]",
-            )}
-          >
-            Tim Pelaksana
-          </h2>
+          <h2 className={cn(headingFont, "mb-6 text-xl font-bold leading-7 text-[#131b2e]")}>Tim Pelaksana</h2>
 
-          <fieldset
-            disabled={submitting}
-            className="m-0 flex min-w-0 flex-col gap-1.5 border-0 p-0"
-          >
+          <fieldset disabled={submitting} className="m-0 flex min-w-0 flex-col gap-1.5 border-0 p-0">
             <InputPenulis
               nilai={nilai.penulis}
               onChange={(v) => ubah("penulis", v)}
@@ -564,11 +415,7 @@ export function FormulirKegiatan({
           Batal / Kembali ke Direktori
         </Link>
 
-        <Button
-          type="submit"
-          disabled={submitting}
-          className="min-h-11 min-w-[164px] gap-1.5 rounded-lg bg-[#00288e] px-5 text-sm font-semibold text-white shadow-sm hover:bg-[#0101b7] disabled:opacity-80"
-        >
+        <Button type="submit" disabled={submitting} className="min-h-11 min-w-[164px] gap-1.5 rounded-lg bg-[#00288e] px-5 text-sm font-semibold text-white shadow-sm hover:bg-[#0101b7] disabled:opacity-80">
           {submitting ? (
             <>
               <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
@@ -592,15 +439,11 @@ export function FormulirKegiatan({
         onConfirm={() => void kirimPengabdian()}
       />
 
-      <ResultFeedbackDialog
-        open={feedback !== null}
-        variant={feedback?.variant ?? "success"}
-        title={feedback?.title ?? ""}
-        message={feedback?.message ?? ""}
-        onClose={handleFeedbackClose}
-      />
+      <ResultFeedbackDialog open={feedback !== null} variant={feedback?.variant ?? "success"} title={feedback?.title ?? ""} message={feedback?.message ?? ""} onClose={handleFeedbackClose} />
     </form>
   );
 }
 
-export default withFreshOnRevisit(FormulirKegiatan);
+export const FormulirKegiatan = withFreshOnRevisit(FormulirKegiatanInner);
+
+export default FormulirKegiatan;

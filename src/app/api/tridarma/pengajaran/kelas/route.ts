@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { Prisma } from "@/generated/prisma/client";
+import type { Prisma } from "@/generated/prisma/client";
+import { ApiError, apiError, handleApiError } from "@/lib/api-error";
 import { db } from "@/lib/db";
 import { catatLog } from "@/lib/log-aktivitas";
 import {
@@ -30,10 +31,7 @@ export async function GET(request: NextRequest) {
   if (rawDosenId) {
     const parsed = parseTridarmaIdParam(rawDosenId);
     if (parsed === null) {
-      return NextResponse.json(
-        { message: "Parameter dosen_id tidak valid." },
-        { status: 400 },
-      );
+      return apiError.badRequest({ field: "Parameter dosen_id" });
     }
     filterDosenId = parsed;
   }
@@ -42,10 +40,7 @@ export async function GET(request: NextRequest) {
   if (rawMatkulId) {
     const parsed = parseTridarmaIdParam(rawMatkulId);
     if (parsed === null) {
-      return NextResponse.json(
-        { message: "Parameter matkul_id tidak valid." },
-        { status: 400 },
-      );
+      return apiError.badRequest({ field: "Parameter matkul_id" });
     }
     filterMatkulId = parsed;
   }
@@ -54,10 +49,7 @@ export async function GET(request: NextRequest) {
     ? SEMESTER_LIST.find((s) => s.toLowerCase() === rawSemester)
     : undefined;
   if (rawSemester && !filterSemester) {
-    return NextResponse.json(
-      { message: "Parameter semester harus Ganjil atau Genap." },
-      { status: 400 },
-    );
+    return apiError.badRequest("Parameter semester harus Ganjil atau Genap.");
   }
 
   // TODO(PRD 12 #15): Sampai keputusan terbuka #15 ditetapkan, Dosen dibatasi hanya melihat kelas miliknya sendiri.
@@ -67,10 +59,7 @@ export async function GET(request: NextRequest) {
       auth.dosenId !== null &&
       filterDosenId !== auth.dosenId
     ) {
-      return NextResponse.json(
-        { message: "Anda tidak memiliki izin untuk melihat kelas dosen lain." },
-        { status: 403 },
-      );
+      return apiError.forbidden({ action: "melihat kelas dosen lain" });
     }
     if (auth.dosenId === null) {
       return NextResponse.json({ items: [] });
@@ -99,11 +88,10 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json({ items });
   } catch (error) {
-    console.error("GET /api/tridarma/pengajaran/kelas:", error);
-    return NextResponse.json(
-      { message: "Gagal mengambil daftar kelas." },
-      { status: 500 },
-    );
+    return handleApiError(error, {
+      logLabel: "GET /api/tridarma/pengajaran/kelas",
+      context: { action: "mengambil daftar kelas" },
+    });
   }
 }
 
@@ -117,7 +105,7 @@ export async function POST(request: NextRequest) {
 
   const parsed = parseCreateKelasPayload(jsonBody.data);
   if (!parsed.ok) {
-    return NextResponse.json({ message: parsed.message }, { status: 400 });
+    return apiError.badRequest(parsed.message);
   }
 
   try {
@@ -127,10 +115,7 @@ export async function POST(request: NextRequest) {
     });
 
     if (!matkul) {
-      return NextResponse.json(
-        { message: "Mata kuliah tidak ditemukan." },
-        { status: 404 },
-      );
+      throw ApiError.notFound({ resource: "mata kuliah" });
     }
 
     const duplicate = await db.kelas.findUnique({
@@ -146,10 +131,7 @@ export async function POST(request: NextRequest) {
     });
 
     if (duplicate) {
-      return NextResponse.json(
-        { message: PESAN_KELAS_DUPLIKAT },
-        { status: 409 },
-      );
+      throw ApiError.conflict(PESAN_KELAS_DUPLIKAT);
     }
 
     const created = await db.kelas.create({
@@ -178,19 +160,10 @@ export async function POST(request: NextRequest) {
       { status: 201 },
     );
   } catch (error) {
-    if (
-      error instanceof Prisma.PrismaClientKnownRequestError &&
-      error.code === "P2002"
-    ) {
-      return NextResponse.json(
-        { message: PESAN_KELAS_DUPLIKAT },
-        { status: 409 },
-      );
-    }
-    console.error("POST /api/tridarma/pengajaran/kelas:", error);
-    return NextResponse.json(
-      { message: "Gagal menambah kelas." },
-      { status: 500 },
-    );
+    return handleApiError(error, {
+      logLabel: "POST /api/tridarma/pengajaran/kelas",
+      context: { action: "menambah kelas" },
+      prisma: { P2002: PESAN_KELAS_DUPLIKAT },
+    });
   }
 }

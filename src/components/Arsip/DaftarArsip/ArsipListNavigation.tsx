@@ -93,7 +93,7 @@ export function ArsipListProvider({ children }: { children: React.ReactNode }) {
 }
 
 const selectClass =
-  "min-h-11 w-full appearance-none rounded-lg border border-[var(--color-border-default)] bg-[#f2f3ff] pl-3 pr-8 text-sm text-[#131b2e] outline-none focus-visible:ring-2 focus-visible:ring-[#1e40af]/40";
+  "min-h-11 w-full truncate appearance-none rounded-lg border border-[var(--color-border-default)] bg-[#f2f3ff] pl-3 pr-8 text-sm text-[#131b2e] outline-none focus-visible:ring-2 focus-visible:ring-[#1e40af]/40";
 
 function ChipLink({
   href,

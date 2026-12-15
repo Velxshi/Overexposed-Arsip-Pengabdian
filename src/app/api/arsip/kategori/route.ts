@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { Prisma } from "@/generated/prisma/client";
+import { ApiError, apiError, handleApiError } from "@/lib/api-error";
 import { db } from "@/lib/db";
 import { buildKategoriWhere, isKategoriKodeTaken, KATEGORI_LIST_SELECT, KATEGORI_PUBLIC_SELECT, parseCreateKategoriPayload, parseKategoriJsonBody, requireKategoriManager, requireKategoriViewer } from "@/lib/kategori";
 import { catatLog } from "@/lib/log-aktivitas";
@@ -14,7 +14,7 @@ export async function GET(request: NextRequest) {
     const params = request.nextUrl.searchParams;
     const whereResult = buildKategoriWhere(params);
     if (!whereResult.ok) {
-      return NextResponse.json({ message: whereResult.message }, { status: 400 });
+      throw ApiError.badRequest(whereResult.message);
     }
 
     const page = Math.max(1, Number.parseInt(params.get("page") ?? "1", 10) || 1);
@@ -48,8 +48,10 @@ export async function GET(request: NextRequest) {
       { headers: { "Cache-Control": "no-store" } },
     );
   } catch (error) {
-    console.error("GET Kategori:", error);
-    return NextResponse.json({ message: "Gagal mengambil kategori." }, { status: 500 });
+    return handleApiError(error, {
+      logLabel: "GET Kategori",
+      context: { action: "mengambil kategori" },
+    });
   }
 }
 
@@ -62,12 +64,12 @@ export async function POST(request: NextRequest) {
 
   const parsed = parseCreateKategoriPayload(jsonBody.data);
   if (!parsed.ok) {
-    return NextResponse.json({ message: parsed.message }, { status: 400 });
+    return apiError.badRequest(parsed.message);
   }
 
   try {
     if (await isKategoriKodeTaken(parsed.data.kode)) {
-      return NextResponse.json({ message: "Kode kategori sudah dipakai." }, { status: 409 });
+      throw ApiError.conflict("Kode kategori sudah dipakai.");
     }
 
     const kategori = await db.kategori.create({
@@ -86,10 +88,10 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ message: "Kategori berhasil ditambahkan.", data: kategori }, { status: 201 });
   } catch (error) {
-    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
-      return NextResponse.json({ message: "Kode kategori sudah dipakai." }, { status: 409 });
-    }
-    console.error("POST Kategori:", error);
-    return NextResponse.json({ message: "Gagal menambah kategori." }, { status: 500 });
+    return handleApiError(error, {
+      logLabel: "POST Kategori",
+      context: { action: "menambah kategori" },
+      prisma: { P2002: "Kode kategori sudah dipakai." },
+    });
   }
 }

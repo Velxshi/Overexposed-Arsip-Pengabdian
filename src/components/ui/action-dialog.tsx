@@ -55,6 +55,29 @@ export function ConfirmActionDialog({
   const onCancelRef = React.useRef(onCancel);
   const loadingRef = React.useRef(loading);
   const { mounted, closing } = useAnimatedMount(open);
+  const [snapshot, setSnapshot] = React.useState({
+    title,
+    description,
+    confirmLabel,
+    cancelLabel,
+    variant,
+  });
+
+  // Bekukan konten saat open=true agar animasi tutup (150ms) tidak berubah saat state parent di-reset.
+  if (
+    open &&
+    (snapshot.title !== title ||
+      snapshot.description !== description ||
+      snapshot.confirmLabel !== confirmLabel ||
+      snapshot.cancelLabel !== cancelLabel ||
+      snapshot.variant !== variant)
+  ) {
+    setSnapshot({ title, description, confirmLabel, cancelLabel, variant });
+  }
+
+  const shown = open
+    ? { title, description, confirmLabel, cancelLabel, variant }
+    : snapshot;
 
   React.useEffect(() => {
     onCancelRef.current = onCancel;
@@ -83,7 +106,7 @@ export function ConfirmActionDialog({
 
   if (!mounted || typeof document === "undefined") return null;
 
-  const isDanger = variant === "danger";
+  const isDanger = shown.variant === "danger";
 
   return createPortal(
     <div
@@ -131,13 +154,13 @@ export function ConfirmActionDialog({
             id={titleId}
             className="font-[family-name:var(--font-lexend)] text-lg font-bold leading-6 text-[var(--color-text-ink)]"
           >
-            {title}
+            {shown.title}
           </h2>
           <p
             id={descId}
             className="mt-2 wrap-break-word text-sm leading-5 text-[var(--color-text-secondary)]"
           >
-            {description}
+            {shown.description}
           </p>
         </div>
 
@@ -149,7 +172,7 @@ export function ConfirmActionDialog({
             onClick={onCancel}
             className="inline-flex min-h-11 items-center justify-center rounded-xl border border-[#6f7387] bg-[var(--color-bg-surface)] px-4 py-2.5 text-sm font-semibold text-[var(--color-text-ink)] transition-colors hover:bg-[var(--color-tint-neutral)] disabled:opacity-60"
           >
-            {cancelLabel}
+            {shown.cancelLabel}
           </button>
           <button
             type="button"
@@ -168,7 +191,7 @@ export function ConfirmActionDialog({
                 Memproses...
               </>
             ) : (
-              confirmLabel
+              shown.confirmLabel
             )}
           </button>
         </div>
@@ -204,6 +227,24 @@ export function ResultFeedbackDialog({
   const onCloseRef = React.useRef(onClose);
   const handledRef = React.useRef(false);
   const { mounted, closing } = useAnimatedMount(open);
+  const [snapshot, setSnapshot] = React.useState({
+    variant,
+    title,
+    message,
+    confirmLabel,
+  });
+
+  if (
+    open &&
+    (snapshot.variant !== variant ||
+      snapshot.title !== title ||
+      snapshot.message !== message ||
+      snapshot.confirmLabel !== confirmLabel)
+  ) {
+    setSnapshot({ variant, title, message, confirmLabel });
+  }
+
+  const shown = open ? { variant, title, message, confirmLabel } : snapshot;
 
   React.useEffect(() => {
     onCloseRef.current = onClose;
@@ -249,8 +290,8 @@ export function ResultFeedbackDialog({
 
   if (!mounted || typeof document === "undefined") return null;
 
-  const isSuccess = variant === "success";
-  const labelTombol = confirmLabel ?? (isSuccess ? "OK" : "Tutup");
+  const isSuccess = shown.variant === "success";
+  const labelTombol = shown.confirmLabel ?? (isSuccess ? "OK" : "Tutup");
 
   return createPortal(
     <div
@@ -299,13 +340,13 @@ export function ResultFeedbackDialog({
             id={titleId}
             className="font-[family-name:var(--font-lexend)] text-lg font-bold leading-6 text-[var(--color-text-ink)]"
           >
-            {title}
+            {shown.title}
           </h2>
           <p
             id={descId}
             className="mt-1.5 wrap-break-word text-sm leading-5 text-[var(--color-text-secondary)]"
           >
-            {message}
+            {shown.message}
           </p>
         </div>
 

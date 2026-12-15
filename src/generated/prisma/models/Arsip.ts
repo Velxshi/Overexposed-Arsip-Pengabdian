@@ -342,13 +342,13 @@ export type ArsipOrderByWithRelationInput = {
 export type ArsipWhereUniqueInput = Prisma.AtLeast<{
   id?: number
   nomor_arsip?: string
+  nomor_surat?: string
   AND?: Prisma.ArsipWhereInput | Prisma.ArsipWhereInput[]
   OR?: Prisma.ArsipWhereInput[]
   NOT?: Prisma.ArsipWhereInput | Prisma.ArsipWhereInput[]
   judul?: Prisma.StringFilter<"Arsip"> | string
   kategori_id?: Prisma.IntFilter<"Arsip"> | number
   tanggal_arsip?: Prisma.DateTimeFilter<"Arsip"> | Date | string
-  nomor_surat?: Prisma.StringFilter<"Arsip"> | string
   pencipta_unit?: Prisma.StringNullableFilter<"Arsip"> | string | null
   retensi_aktif_tahun?: Prisma.IntFilter<"Arsip"> | number
   retensi_inaktif_tahun?: Prisma.IntFilter<"Arsip"> | number
@@ -360,7 +360,7 @@ export type ArsipWhereUniqueInput = Prisma.AtLeast<{
   created_at?: Prisma.DateTimeFilter<"Arsip"> | Date | string
   updated_at?: Prisma.DateTimeFilter<"Arsip"> | Date | string
   kategori?: Prisma.XOR<Prisma.KategoriScalarRelationFilter, Prisma.KategoriWhereInput>
-}, "id" | "nomor_arsip">
+}, "id" | "nomor_arsip" | "nomor_surat">
 
 export type ArsipOrderByWithAggregationInput = {
   id?: Prisma.SortOrder

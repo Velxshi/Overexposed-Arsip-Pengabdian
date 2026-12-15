@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { handleApiError } from "@/lib/api-error";
 import {
   ambilRekapDtps,
   DTPS_NO_STORE,
@@ -13,10 +14,9 @@ export async function GET() {
     const data = await ambilRekapDtps();
     return NextResponse.json({ data }, { headers: DTPS_NO_STORE });
   } catch (error) {
-    console.error("GET /api/tridarma/dtps/rekap:", error);
-    return NextResponse.json(
-      { message: "Gagal mengambil rekap DTPS." },
-      { status: 500 },
-    );
+    return handleApiError(error, {
+      logLabel: "GET /api/tridarma/dtps/rekap",
+      context: { action: "mengambil rekap DTPS" },
+    });
   }
 }

@@ -65,6 +65,7 @@ async function Konten({ searchParams }: { searchParams: Promise<SearchParams> })
     if (kelas.dosen_id !== session.dosen_id) redirect("/akses-ditolak");
     return (
       <FormulirKelas
+        key={`edit-${kelas.id}`}
         matkul={matkul}
         awal={{
           id: kelas.id,
@@ -76,7 +77,7 @@ async function Konten({ searchParams }: { searchParams: Promise<SearchParams> })
     );
   }
 
-  return <FormulirKelas matkul={matkul} />;
+  return <FormulirKelas key="create" matkul={matkul} />;
 }
 
 export default function Page({ searchParams }: { searchParams: Promise<SearchParams> }) {

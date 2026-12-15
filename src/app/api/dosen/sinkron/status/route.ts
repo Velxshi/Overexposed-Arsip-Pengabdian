@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { ApiError, apiError, handleApiError } from "@/lib/api-error";
 import { db } from "@/lib/db";
 import { getSinkronPermissions } from "@/lib/rbac";
 import { getSession } from "@/lib/session";
@@ -29,12 +30,12 @@ function bentuk(k: KandidatSinkron, sekarang: Date) {
 export async function GET(request: NextRequest) {
   const session = await getSession();
   if (!session) {
-    return NextResponse.json({ message: "Silakan login terlebih dahulu." }, { status: 401 });
+    return apiError.unauthorized();
   }
 
   const izin = getSinkronPermissions(session);
   if (!izin.canSyncSelf) {
-    return NextResponse.json({ message: "Anda tidak memiliki izin untuk melihat status sinkron." }, { status: 403 });
+    return apiError.forbidden({ action: "melihat status sinkron" });
   }
 
   const params = request.nextUrl.searchParams;
@@ -42,13 +43,13 @@ export async function GET(request: NextRequest) {
   const semua = params.get("semua") === "true";
 
   if ((sintaId || semua) && !izin.canSyncAny) {
-    return NextResponse.json({ message: "Anda tidak memiliki izin untuk melihat status dosen lain." }, { status: 403 });
+    return apiError.forbidden({ action: "melihat status dosen lain" });
   }
   if (sintaId && semua) {
-    return NextResponse.json({ message: "Pakai sinta_id atau semua, tidak keduanya." }, { status: 400 });
+    return apiError.badRequest("Pakai sinta_id atau semua, tidak keduanya.");
   }
   if (sintaId && !SINTA_ID_PATTERN.test(sintaId)) {
-    return NextResponse.json({ message: "sinta_id harus berupa angka, 1 sampai 20 digit." }, { status: 400 });
+    return apiError.badRequest("sinta_id harus berupa angka, 1 sampai 20 digit.");
   }
 
   try {
@@ -72,13 +73,16 @@ export async function GET(request: NextRequest) {
       : await db.dosen.findUnique({ where: { user_id: session.sub }, select: KANDIDAT_SELECT });
 
     if (!dosen || !dosen.sinta_id) {
-      const pesan = sintaId ? "sinta_id belum terdaftar." : "Isi sinta_id dulu sebelum menjalankan sinkron.";
-      return NextResponse.json({ message: pesan }, { status: sintaId ? 404 : 400 });
+      throw sintaId
+        ? ApiError.notFound("sinta_id belum terdaftar.")
+        : ApiError.badRequest("Isi sinta_id dulu sebelum menjalankan sinkron.");
     }
 
     return NextResponse.json({ data: bentuk(dosen, sekarang) }, { headers: NO_STORE });
   } catch (error) {
-    console.error("GET Status sinkron:", error);
-    return NextResponse.json({ message: "Gagal mengambil status sinkron." }, { status: 500 });
+    return handleApiError(error, {
+      logLabel: "GET Status sinkron",
+      context: { action: "mengambil status sinkron" },
+    });
   }
 }

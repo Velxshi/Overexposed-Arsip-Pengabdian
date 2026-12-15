@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { apiError, handleApiError } from "@/lib/api-error";
 import { recordAuthLog } from "@/lib/auth-log";
 import { db } from "@/lib/db";
 import {
@@ -30,10 +31,7 @@ export async function GET(request: NextRequest) {
       aksi: "login_gagal",
       detail: "Data cookie sesi login (sso_tx) rusak saat callback SSO.",
     });
-    const res = NextResponse.json(
-      { message: "Data sesi login (sso_tx) rusak." },
-      { status: 400 },
-    );
+    const res = apiError.badRequest("Data sesi login (sso_tx) rusak.");
     res.cookies.delete(SSO_TX_COOKIE);
     return res;
   }
@@ -42,12 +40,8 @@ export async function GET(request: NextRequest) {
       aksi: "login_gagal",
       detail: "Cookie sso_tx tidak ditemukan saat callback SSO.",
     });
-    return NextResponse.json(
-      {
-        message:
-          "Cookie sesi login (sso_tx) tidak ditemukan. Pastikan host saat membuka /sso/login sama dengan SSO_REDIRECT_URI.",
-      },
-      { status: 400 },
+    return apiError.badRequest(
+      "Cookie sesi login (sso_tx) tidak ditemukan. Pastikan host saat membuka /sso/login sama dengan SSO_REDIRECT_URI.",
     );
   }
   if (txResult.status === "mismatch") {
@@ -55,10 +49,7 @@ export async function GET(request: NextRequest) {
       aksi: "login_gagal",
       detail: "Parameter state callback SSO tidak cocok.",
     });
-    return NextResponse.json(
-      { message: "State tidak cocok." },
-      { status: 400 },
-    );
+    return apiError.badRequest("State tidak cocok.");
   }
 
   // 2. Error handling jika role tidak sesuai atau login dibatalkan di SSO
@@ -90,15 +81,14 @@ export async function GET(request: NextRequest) {
   try {
     getSessionSecretKey();
   } catch {
-    return NextResponse.json({ message: "Konfigurasi SESSION_SECRET pada server belum diatur." }, { status: 500 });
+    return apiError.internal(
+      "Konfigurasi SESSION_SECRET pada server belum diatur.",
+    );
   }
 
   if (!ssoUrl || !isValidHttpUrl(ssoUrl) || !clientId || !clientSecret || !redirectUri) {
-    return NextResponse.json(
-      {
-        message: "Konfigurasi environment SSO pada server belum lengkap atau tidak valid.",
-      },
-      { status: 500 },
+    return apiError.internal(
+      "Konfigurasi environment SSO pada server belum lengkap atau tidak valid.",
     );
   }
 
@@ -108,7 +98,9 @@ export async function GET(request: NextRequest) {
       aksi: "login_gagal",
       detail: "Parameter code tidak ditemukan pada callback SSO.",
     });
-    return NextResponse.json({ message: "Parameter code tidak ditemukan pada callback SSO." }, { status: 400 });
+    return apiError.badRequest(
+      "Parameter code tidak ditemukan pada callback SSO.",
+    );
   }
 
   try {
@@ -153,15 +145,13 @@ export async function GET(request: NextRequest) {
         detail: `Penukaran token SSO gagal (HTTP ${res.status}, ${ssoError ?? "unknown"}): ${ssoDescription ?? "tanpa keterangan"}`,
       });
 
-      return NextResponse.json(
-        {
-          message: "Login SSO gagal saat menukar token.",
+      return apiError.unauthorized("Login SSO gagal saat menukar token.", {
+        extra: {
           ssoStatus: res.status,
           ssoError: ssoError ?? null,
           ssoDescription: ssoDescription ?? null,
         },
-        { status: 401 },
-      );
+      });
     }
 
     const tokens = (await res.json()) as {
@@ -236,11 +226,13 @@ export async function GET(request: NextRequest) {
 
     return response;
   } catch (error) {
-    console.error("Kesalahan pada saat callback SSO:", error);
     await recordAuthLog({
       aksi: "login_gagal",
       detail: `Verifikasi sesi SSO gagal: ${error instanceof Error ? error.message : String(error)}`,
     });
-    return NextResponse.json({ message: "Terjadi kesalahan saat memverifikasi sesi SSO." }, { status: 500 });
+    return handleApiError(error, {
+      logLabel: "Kesalahan pada saat callback SSO",
+      fallbackMessage: "Terjadi kesalahan saat memverifikasi sesi SSO.",
+    });
   }
 }

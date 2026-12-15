@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { handleApiError } from "@/lib/api-error";
 import { requireArsipViewer } from "@/lib/arsip";
 import { getDashboardArsip, parseDashboardFilters } from "@/lib/dashboard";
 
@@ -11,7 +12,9 @@ export async function GET(request: NextRequest) {
     const result = await getDashboardArsip(parseDashboardFilters(request.nextUrl.searchParams));
     return NextResponse.json(result, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
-    console.error("GET Dashboard:", error);
-    return NextResponse.json({ message: "Gagal mengambil data dashboard." }, { status: 500 });
+    return handleApiError(error, {
+      logLabel: "GET Dashboard",
+      context: { action: "mengambil data dashboard" },
+    });
   }
 }

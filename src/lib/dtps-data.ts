@@ -1,5 +1,6 @@
-import { NextResponse } from "next/server";
+import type { NextResponse } from "next/server";
 import type { Prisma } from "@/generated/prisma/client";
+import { ApiError, apiError } from "@/lib/api-error";
 import { db } from "@/lib/db";
 import {
   DAFTAR_JENIS_PUBLIKASI_DTPS,
@@ -41,20 +42,14 @@ export async function requireDtpsReader(): Promise<DtpsAuthResult> {
   if (!perms.isAuthenticated || !session) {
     return {
       ok: false,
-      response: NextResponse.json(
-        { message: "Silakan login terlebih dahulu." },
-        { status: 401 },
-      ),
+      response: apiError.unauthorized(),
     };
   }
 
   if (!perms.canViewDtps) {
     return {
       ok: false,
-      response: NextResponse.json(
-        { message: "Anda tidak memiliki izin untuk mengakses data DTPS." },
-        { status: 403 },
-      ),
+      response: apiError.forbidden({ resource: "data DTPS" }),
     };
   }
 
@@ -68,22 +63,15 @@ export async function requireDtpsWriter(): Promise<DtpsAuthResult> {
   if (!perms.isAuthenticated || !session) {
     return {
       ok: false,
-      response: NextResponse.json(
-        { message: "Silakan login terlebih dahulu." },
-        { status: 401 },
-      ),
+      response: apiError.unauthorized(),
     };
   }
 
   if (!perms.canManageDtps) {
     return {
       ok: false,
-      response: NextResponse.json(
-        {
-          message:
-            "Hanya Kaprodi atau Staff Kaprodi yang dapat mengubah kategori DTPS.",
-        },
-        { status: 403 },
+      response: apiError.forbidden(
+        "Hanya Kaprodi atau Staff Kaprodi yang dapat mengubah kategori DTPS.",
       ),
     };
   }
@@ -227,10 +215,7 @@ export async function ubahKategoriDtpsKegiatan(args: {
     select: { id: true, jenis: true, judul: true },
   });
   if (!existing) {
-    return {
-      status: 404 as const,
-      body: { message: "Kegiatan tidak ditemukan." },
-    };
+    throw ApiError.notFound({ resource: "kegiatan" });
   }
 
   // Hanya kolom kategori DTPS yang diubah; kolom `sumber` tetap agar aturan gabung crawl SINTA tidak terganggu.
@@ -250,11 +235,8 @@ export async function ubahKategoriDtpsKegiatan(args: {
   });
 
   return {
-    status: 200 as const,
-    body: {
-      message: "Kategori DTPS kegiatan berhasil diperbarui.",
-      data: bentukDtpsKegiatan(updated, true),
-    },
+    message: "Kategori DTPS kegiatan berhasil diperbarui.",
+    data: bentukDtpsKegiatan(updated, true),
   };
 }
 
@@ -373,18 +355,12 @@ export async function ubahKategoriDtpsPublikasi(args: {
     },
   });
   if (!existing) {
-    return {
-      status: 404 as const,
-      body: { message: "Publikasi tidak ditemukan." },
-    };
+    throw ApiError.notFound({ resource: "publikasi" });
   }
 
   const resolved = selesaikanKategoriPublikasiDtps(existing, args.patch);
   if (!resolved.ok) {
-    return {
-      status: 400 as const,
-      body: { message: resolved.message },
-    };
+    throw ApiError.badRequest(resolved.message);
   }
 
   const updated = await db.publikasi.update({
@@ -406,10 +382,7 @@ export async function ubahKategoriDtpsPublikasi(args: {
   });
 
   return {
-    status: 200 as const,
-    body: {
-      message: "Kategori DTPS publikasi berhasil diperbarui.",
-      data: bentukDtpsPublikasi(updated, true),
-    },
+    message: "Kategori DTPS publikasi berhasil diperbarui.",
+    data: bentukDtpsPublikasi(updated, true),
   };
 }

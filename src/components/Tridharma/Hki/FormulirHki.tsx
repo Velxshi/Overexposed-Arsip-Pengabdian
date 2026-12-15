@@ -3,16 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import {
-  AlertCircle,
-  ArrowLeft,
-  Building2,
-  CheckCircle2,
-  ChevronDown,
-  Loader2,
-  Send,
-  X,
-} from "lucide-react";
+import { AlertCircle, ArrowLeft, Building2, CheckCircle2, ChevronDown, Loader2, Send, X } from "lucide-react";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -21,15 +12,8 @@ import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { TAHUN_MIN } from "@/lib/kegiatan-form";
 import InputPenulis, { parsePenulis } from "@/components/Tridharma/InputPenulis";
-import {
-  HKI_JENIS_MAKS,
-  HKI_JUDUL_MAKS,
-  HKI_TIPE_SARAN,
-} from "@/lib/hki-config";
-import {
-  ConfirmActionDialog,
-  ResultFeedbackDialog,
-} from "@/components/ui/action-dialog";
+import { HKI_JENIS_MAKS, HKI_JUDUL_MAKS, HKI_TIPE_SARAN } from "@/lib/hki-config";
+import { ConfirmActionDialog, ResultFeedbackDialog } from "@/components/ui/action-dialog";
 import { withFreshOnRevisit } from "@/components/ui/fresh-on-revisit";
 
 const PRODI_DEFAULT = "S1 Rekayasa Perangkat Lunak";
@@ -62,18 +46,9 @@ export interface FormulirHkiProps {
   awal?: DataAwalHki;
 }
 
-function RequiredLabel({
-  htmlFor,
-  children,
-}: {
-  htmlFor: string;
-  children: React.ReactNode;
-}) {
+function RequiredLabel({ htmlFor, children }: { htmlFor: string; children: React.ReactNode }) {
   return (
-    <Label
-      htmlFor={htmlFor}
-      className="gap-1 text-sm font-semibold leading-5 text-[#131b2e]"
-    >
+    <Label htmlFor={htmlFor} className="gap-1 text-sm font-semibold leading-5 text-[#131b2e]">
       {children}
       <span className="font-bold text-[#ba1a1a]">*</span>
     </Label>
@@ -82,13 +57,9 @@ function RequiredLabel({
 
 const inputClass =
   "h-11 rounded-lg border border-[#eaedff] bg-white px-3.5 py-3 text-sm text-[#131b2e] shadow-none placeholder:text-[#757684] focus-visible:border-[#1e40af] focus-visible:ring-1 focus-visible:ring-[#1e40af] disabled:cursor-not-allowed disabled:opacity-60";
-const selectClass = cn(
-  inputClass,
-  "w-full appearance-none pr-10 outline-none focus-visible:outline-none",
-);
+const selectClass = cn(inputClass, "w-full appearance-none pr-10 outline-none focus-visible:outline-none");
 
-const noSpinner =
-  "[appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none";
+const noSpinner = "[appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none";
 
 const cardClass = "rounded-xl bg-white p-8 shadow-[0_1px_2px_rgba(0,0,0,0.05)]";
 const headingFont = "font-[family-name:var(--font-lexend)]";
@@ -104,13 +75,7 @@ function jamWib(d: Date): string {
     .replace(".", ":");
 }
 
-export function FormulirHki({
-  namaSaya,
-  programStudi,
-  draftKey,
-  kembaliHref,
-  awal: dataAwal,
-}: FormulirHkiProps) {
+function FormulirHkiInner({ namaSaya, programStudi, draftKey, kembaliHref, awal: dataAwal }: FormulirHkiProps) {
   const router = useRouter();
   const modeEdit = dataAwal !== undefined;
   const kembali = kembaliHref ?? "/tridharma/hki";
@@ -146,8 +111,7 @@ export function FormulirHki({
   const errorRef = React.useRef<HTMLDivElement>(null);
   const suksesRef = React.useRef<HTMLDivElement>(null);
 
-  const ubah = (kunci: keyof Nilai, v: string) =>
-    setNilai((s) => ({ ...s, [kunci]: v }));
+  const ubah = (kunci: keyof Nilai, v: string) => setNilai((s) => ({ ...s, [kunci]: v }));
 
   React.useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -163,8 +127,7 @@ export function FormulirHki({
           };
           const pulih: Partial<Nilai> = {};
           for (const k of ["judul", "tahun", "jenis", "inventor", "pemegang", "nomor_permohonan"] as const) {
-            if (typeof draf.nilai?.[k] === "string")
-              pulih[k] = draf.nilai[k] as string;
+            if (typeof draf.nilai?.[k] === "string") pulih[k] = draf.nilai[k] as string;
           }
 
           if (Object.keys(pulih).length > 0) {
@@ -184,17 +147,13 @@ export function FormulirHki({
     if (!siap || !kunciDraf) return;
     const timer = window.setTimeout(() => {
       try {
-        const tidakBerubah = (Object.keys(awal) as (keyof Nilai)[]).every(
-          (k) => nilai[k] === awal[k],
-        );
+        const tidakBerubah = (Object.keys(awal) as (keyof Nilai)[]).every((k) => nilai[k] === awal[k]);
         if (tidakBerubah) {
           localStorage.removeItem(kunciDraf);
           return;
         }
         localStorage.setItem(kunciDraf, JSON.stringify({ nilai }));
-        setPesanDraf(
-          `Draf disimpan di perangkat ini pukul ${jamWib(new Date())} WIB.`,
-        );
+        setPesanDraf(`Draf disimpan di perangkat ini pukul ${jamWib(new Date())} WIB.`);
       } catch {
         // abaikan
       }
@@ -203,8 +162,7 @@ export function FormulirHki({
   }, [nilai, awal, siap, kunciDraf]);
 
   React.useEffect(() => {
-    if (error)
-      errorRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    if (error) errorRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
   }, [error]);
 
   React.useEffect(() => {
@@ -223,7 +181,8 @@ export function FormulirHki({
     setSukses(null);
     if (!dataAwal && parsePenulis(nilai.inventor).length === 0) {
       const pesan = "Isi minimal satu inventor. Pisahkan beberapa nama dengan titik koma (;).";
-      setError(pesan);
+      setError(pesan);
+
       return;
     }
 
@@ -240,41 +199,29 @@ export function FormulirHki({
     setSubmitting(true);
     setConfirmEditOpen(false);
     try {
-      const namaDikirim = Object.fromEntries(
-        (["inventor", "pemegang"] as const)
-          .filter((k) =>
-            dataAwal ? nilai[k] !== awal[k] : parsePenulis(nilai[k]).length > 0,
-          )
-          .map((k) => [k, parsePenulis(nilai[k]).join("; ") || null]),
-      );
+      const namaDikirim = Object.fromEntries((["inventor", "pemegang"] as const).filter((k) => (dataAwal ? nilai[k] !== awal[k] : parsePenulis(nilai[k]).length > 0)).map((k) => [k, parsePenulis(nilai[k]).join("; ") || null]));
 
       const payload = {
         judul: nilai.judul.trim(),
         tahun: Number(nilai.tahun),
         jenis: nilai.jenis.trim(),
-        ...(dataAwal
-          ? nilai.nomor_permohonan !== awal.nomor_permohonan
-            ? { nomor_permohonan: nilai.nomor_permohonan.trim() || null }
-            : {}
-          : { nomor_permohonan: nilai.nomor_permohonan.trim() || null }),
+        ...(dataAwal ? (nilai.nomor_permohonan !== awal.nomor_permohonan ? { nomor_permohonan: nilai.nomor_permohonan.trim() || null } : {}) : { nomor_permohonan: nilai.nomor_permohonan.trim() || null }),
         ...namaDikirim,
       };
 
-      const res = await fetch(
-        dataAwal ? `/api/tridarma/iprs/${dataAwal.id}` : "/api/tridarma/iprs",
-        {
-          method: dataAwal ? "PATCH" : "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-        },
-      );
+      const res = await fetch(dataAwal ? `/api/tridarma/iprs/${dataAwal.id}` : "/api/tridarma/iprs", {
+        method: dataAwal ? "PATCH" : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
       const body = (await res.json().catch(() => null)) as {
         message?: string;
       } | null;
 
       if (!res.ok) {
         const pesan = body?.message ?? "Gagal menyimpan data HKI.";
-        setError(pesan);
+        setError(pesan);
+
         return;
       }
 
@@ -286,9 +233,7 @@ export function FormulirHki({
         }
       }
 
-      const pesan =
-        body?.message ??
-        (dataAwal ? "Perubahan HKI berhasil disimpan." : "HKI berhasil disimpan.");
+      const pesan = body?.message ?? (dataAwal ? "Perubahan HKI berhasil disimpan." : "HKI berhasil disimpan.");
       setSukses(pesan);
       setFeedback({
         variant: "success",
@@ -296,9 +241,8 @@ export function FormulirHki({
         message: pesan,
       });
     } catch {
-      const pesan =
-        "Tidak dapat terhubung ke server. Periksa koneksi lalu coba lagi.";
-      setError(pesan);
+      const pesan = "Tidak dapat terhubung ke server. Periksa koneksi lalu coba lagi.";
+      setError(pesan);
     } finally {
       setSubmitting(false);
     }
@@ -313,60 +257,32 @@ export function FormulirHki({
     }
   }
 
-  const opsiTipe =
-    nilai.jenis && !HKI_TIPE_SARAN.includes(nilai.jenis)
-      ? [...HKI_TIPE_SARAN, nilai.jenis]
-      : HKI_TIPE_SARAN;
+  const opsiTipe = nilai.jenis && !HKI_TIPE_SARAN.includes(nilai.jenis) ? [...HKI_TIPE_SARAN, nilai.jenis] : HKI_TIPE_SARAN;
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      aria-busy={submitting}
-      className="flex w-full flex-1 flex-col justify-between bg-[#faf8ff]"
-    >
+    <form onSubmit={handleSubmit} aria-busy={submitting} className="flex w-full flex-1 flex-col justify-between bg-[#faf8ff]">
       <div className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col gap-6 px-4 py-6 sm:px-8">
         {pesanDraf && !sukses && (
-          <div
-            role="status"
-            aria-live="polite"
-            className="flex items-center gap-2.5 rounded-xl bg-[#d6f6e8] px-4 py-3 text-sm font-medium text-[#131b2e]"
-          >
-            <CheckCircle2
-              className="size-[18px] shrink-0 text-[#176f41]"
-              aria-hidden
-            />
+          <div role="status" aria-live="polite" className="flex items-center gap-2.5 rounded-xl bg-[#d6f6e8] px-4 py-3 text-sm font-medium text-[#131b2e]">
+            <CheckCircle2 className="size-[18px] shrink-0 text-[#176f41]" aria-hidden />
             {pesanDraf}
           </div>
         )}
 
         {sukses && (
-          <div
-            ref={suksesRef}
-            role="status"
-            className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800"
-          >
+          <div ref={suksesRef} role="status" className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">
             <span className="flex items-center gap-2">
               <CheckCircle2 className="size-4" aria-hidden />
               {sukses}
             </span>
-            <Link
-              href={kembali}
-              className="font-semibold underline underline-offset-2"
-            >
+            <Link href={kembali} className="font-semibold underline underline-offset-2">
               Lihat daftar HKI
             </Link>
           </div>
         )}
 
         <div className="flex flex-wrap items-center gap-4 rounded-xl bg-white px-8 py-7 shadow-[0_1px_2px_rgba(0,0,0,0.05)]">
-          <h1
-            className={cn(
-              headingFont,
-              "text-[28px] font-bold leading-9 tracking-[-0.7px] text-[#131b2e]",
-            )}
-          >
-            {modeEdit ? "Edit Data HKI" : "Formulir Data HKI"}
-          </h1>
+          <h1 className={cn(headingFont, "text-[28px] font-bold leading-9 tracking-[-0.7px] text-[#131b2e]")}>{modeEdit ? "Edit Data HKI" : "Formulir Data HKI"}</h1>
           {!modeEdit && (
             <span className="inline-flex items-center gap-2 rounded-full bg-[#eaedff] px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.44px] text-[#444653]">
               <span className="size-2 rounded-full bg-[#757684]" aria-hidden />
@@ -377,21 +293,11 @@ export function FormulirHki({
 
         {error && (
           <div ref={errorRef}>
-            <Alert
-              variant="destructive"
-              className="relative border-[#ba1a1a]/30 bg-[#ba1a1a]/5 pr-12 text-[#ba1a1a]"
-            >
+            <Alert variant="destructive" className="relative border-[#ba1a1a]/30 bg-[#ba1a1a]/5 pr-12 text-[#ba1a1a]">
               <AlertCircle className="size-4" />
               <AlertTitle className="font-semibold">Gagal menyimpan</AlertTitle>
-              <AlertDescription className="text-[#ba1a1a]/90">
-                {error}
-              </AlertDescription>
-              <button
-                type="button"
-                aria-label="Tutup notifikasi"
-                onClick={() => setError(null)}
-                className="absolute right-3 top-3 rounded-md p-1 text-[#ba1a1a] hover:bg-[#ba1a1a]/10"
-              >
+              <AlertDescription className="text-[#ba1a1a]/90">{error}</AlertDescription>
+              <button type="button" aria-label="Tutup notifikasi" onClick={() => setError(null)} className="absolute right-3 top-3 rounded-md p-1 text-[#ba1a1a] hover:bg-[#ba1a1a]/10">
                 <X className="size-4" />
               </button>
             </Alert>
@@ -399,19 +305,9 @@ export function FormulirHki({
         )}
 
         <section className={cardClass}>
-          <h2
-            className={cn(
-              headingFont,
-              "mb-6 text-xl font-bold leading-7 text-[#131b2e]",
-            )}
-          >
-            Informasi Utama
-          </h2>
+          <h2 className={cn(headingFont, "mb-6 text-xl font-bold leading-7 text-[#131b2e]")}>Informasi Utama</h2>
 
-          <fieldset
-            disabled={submitting}
-            className="m-0 flex min-w-0 flex-col gap-6 border-0 p-0"
-          >
+          <fieldset disabled={submitting} className="m-0 flex min-w-0 flex-col gap-6 border-0 p-0">
             <div className="flex flex-col gap-1.5">
               <RequiredLabel htmlFor="judul">Nama/Judul HKI</RequiredLabel>
               <Input
@@ -425,14 +321,8 @@ export function FormulirHki({
                 placeholder="Masukkan nama atau judul HKI"
                 className={inputClass}
               />
-              <p
-                id="judul-bantuan"
-                className="flex items-center gap-1.5 pt-0.5 text-[13px] leading-[18px] text-[#444653]"
-              >
-                <CheckCircle2
-                  className="size-[13px] shrink-0 text-[#176f41]"
-                  aria-hidden
-                />
+              <p id="judul-bantuan" className="flex items-center gap-1.5 pt-0.5 text-[13px] leading-[18px] text-[#444653]">
+                <CheckCircle2 className="size-[13px] shrink-0 text-[#176f41]" aria-hidden />
                 Judul sesuai dengan format RKAT Prodi Rekayasa Perangkat Lunak.
               </p>
             </div>
@@ -458,16 +348,7 @@ export function FormulirHki({
               <div className="flex flex-col gap-1.5">
                 <RequiredLabel htmlFor="jenis">Tipe HKI</RequiredLabel>
                 <div className="relative">
-                  <select
-                    id="jenis"
-                    name="jenis"
-                    required
-                    value={nilai.jenis}
-                    onChange={(e) =>
-                      ubah("jenis", e.target.value.slice(0, HKI_JENIS_MAKS))
-                    }
-                    className={selectClass}
-                  >
+                  <select id="jenis" name="jenis" required value={nilai.jenis} onChange={(e) => ubah("jenis", e.target.value.slice(0, HKI_JENIS_MAKS))} className={selectClass}>
                     <option value="" disabled>
                       Pilih tipe HKI
                     </option>
@@ -477,10 +358,7 @@ export function FormulirHki({
                       </option>
                     ))}
                   </select>
-                  <ChevronDown
-                    className="pointer-events-none absolute right-3.5 top-1/2 size-4 -translate-y-1/2 text-[#444653]"
-                    aria-hidden
-                  />
+                  <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 size-4 -translate-y-1/2 text-[#444653]" aria-hidden />
                 </div>
               </div>
             </div>
@@ -505,14 +383,9 @@ export function FormulirHki({
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <Label className="text-sm font-semibold leading-5 text-[#131b2e]">
-                Program Studi / Unit Pengusul
-              </Label>
+              <Label className="text-sm font-semibold leading-5 text-[#131b2e]">Program Studi / Unit Pengusul</Label>
               <div className="flex items-center gap-2.5 rounded-lg bg-[#ececf3] px-3 py-2.5 text-sm font-semibold text-[#131b2e]">
-                <Building2
-                  className="size-4 shrink-0 text-[#00288e]"
-                  aria-hidden
-                />
+                <Building2 className="size-4 shrink-0 text-[#00288e]" aria-hidden />
                 {programStudi || PRODI_DEFAULT}
               </div>
             </div>
@@ -520,34 +393,11 @@ export function FormulirHki({
         </section>
 
         <section className={cardClass}>
-          <h2
-            className={cn(
-              headingFont,
-              "text-xl font-bold leading-7 text-[#131b2e]",
-            )}
-          >
-            Inventor dan Pemegang
-          </h2>
+          <h2 className={cn(headingFont, "text-xl font-bold leading-7 text-[#131b2e]")}>Inventor dan Pemegang</h2>
 
           <fieldset disabled={submitting} className="m-0 min-w-0 border-0 p-0">
-            <InputPenulis
-              id="inventor"
-              sebutan="Inventor"
-              nilai={nilai.inventor}
-              onChange={(v) => ubah("inventor", v)}
-              wajib={!modeEdit}
-              className={inputClass}
-            />
-            <InputPenulis
-              id="pemegang"
-              sebutan="Pemegang"
-              nilai={nilai.pemegang}
-              onChange={(v) => ubah("pemegang", v)}
-              wajib={false}
-              maksKarakter={255}
-              className={inputClass}
-              catatan="Boleh nama lembaga. Isian ini opsional."
-            />
+            <InputPenulis id="inventor" sebutan="Inventor" nilai={nilai.inventor} onChange={(v) => ubah("inventor", v)} wajib={!modeEdit} className={inputClass} />
+            <InputPenulis id="pemegang" sebutan="Pemegang" nilai={nilai.pemegang} onChange={(v) => ubah("pemegang", v)} wajib={false} maksKarakter={255} className={inputClass} catatan="Boleh nama lembaga. Isian ini opsional." />
           </fieldset>
         </section>
       </div>
@@ -562,11 +412,7 @@ export function FormulirHki({
           Batal / Kembali ke Direktori
         </Link>
 
-        <Button
-          type="submit"
-          disabled={submitting}
-          className="min-h-11 min-w-[164px] gap-1.5 rounded-lg bg-[#00288e] px-5 text-sm font-semibold text-white shadow-sm hover:bg-[#0101b7] disabled:opacity-80"
-        >
+        <Button type="submit" disabled={submitting} className="min-h-11 min-w-[164px] gap-1.5 rounded-lg bg-[#00288e] px-5 text-sm font-semibold text-white shadow-sm hover:bg-[#0101b7] disabled:opacity-80">
           {submitting ? (
             <>
               <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
@@ -581,24 +427,13 @@ export function FormulirHki({
         </Button>
       </div>
 
-      <ConfirmActionDialog
-        open={confirmEditOpen}
-        loading={submitting}
-        title="Simpan perubahan HKI?"
-        description="Perubahan pada data HKI ini akan disimpan."
-        onCancel={() => setConfirmEditOpen(false)}
-        onConfirm={() => void kirimHki()}
-      />
+      <ConfirmActionDialog open={confirmEditOpen} loading={submitting} title="Simpan perubahan HKI?" description="Perubahan pada data HKI ini akan disimpan." onCancel={() => setConfirmEditOpen(false)} onConfirm={() => void kirimHki()} />
 
-      <ResultFeedbackDialog
-        open={feedback !== null}
-        variant={feedback?.variant ?? "success"}
-        title={feedback?.title ?? ""}
-        message={feedback?.message ?? ""}
-        onClose={handleFeedbackClose}
-      />
+      <ResultFeedbackDialog open={feedback !== null} variant={feedback?.variant ?? "success"} title={feedback?.title ?? ""} message={feedback?.message ?? ""} onClose={handleFeedbackClose} />
     </form>
   );
 }
 
-export default withFreshOnRevisit(FormulirHki);
+export const FormulirHki = withFreshOnRevisit(FormulirHkiInner);
+
+export default FormulirHki;

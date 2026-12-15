@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import type { Prisma } from "@/generated/prisma/client";
+import { ApiError, apiError, handleApiError } from "@/lib/api-error";
 import { db } from "@/lib/db";
 import { catatLog } from "@/lib/log-aktivitas";
 import {
@@ -27,10 +28,7 @@ export async function GET(request: NextRequest) {
   if (rawKelasId) {
     const parsed = parseTridarmaIdParam(rawKelasId);
     if (parsed === null) {
-      return NextResponse.json(
-        { message: "Parameter kelas_id tidak valid." },
-        { status: 400 },
-      );
+      return apiError.badRequest({ field: "Parameter kelas_id" });
     }
     filterKelasId = parsed;
   }
@@ -39,11 +37,8 @@ export async function GET(request: NextRequest) {
     ? JENIS_BERKAS_LIST.find((j) => j.toLowerCase() === rawJenis)
     : undefined;
   if (rawJenis && !filterJenis) {
-    return NextResponse.json(
-      {
-        message: `Parameter jenis harus salah satu dari: ${JENIS_BERKAS_LIST.join(", ")}.`,
-      },
-      { status: 400 },
+    return apiError.badRequest(
+      `Parameter jenis harus salah satu dari: ${JENIS_BERKAS_LIST.join(", ")}.`,
     );
   }
 
@@ -59,13 +54,9 @@ export async function GET(request: NextRequest) {
           select: { id: true, dosen_id: true },
         });
         if (kelas && kelas.dosen_id !== auth.dosenId) {
-          return NextResponse.json(
-            {
-              message:
-                "Anda tidak memiliki izin untuk melihat berkas kelas dosen lain.",
-            },
-            { status: 403 },
-          );
+          throw ApiError.forbidden({
+            action: "melihat berkas kelas dosen lain",
+          });
         }
       }
     }
@@ -86,11 +77,10 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json({ items });
   } catch (error) {
-    console.error("GET /api/tridarma/pengajaran/berkas_pengajaran:", error);
-    return NextResponse.json(
-      { message: "Gagal mengambil daftar berkas pengajaran." },
-      { status: 500 },
-    );
+    return handleApiError(error, {
+      logLabel: "GET /api/tridarma/pengajaran/berkas_pengajaran",
+      context: { action: "mengambil daftar berkas pengajaran" },
+    });
   }
 }
 
@@ -105,7 +95,7 @@ export async function POST(request: NextRequest) {
 
   const parsed = parseCreateBerkasPengajaranPayload(jsonBody.data);
   if (!parsed.ok) {
-    return NextResponse.json({ message: parsed.message }, { status: 400 });
+    return apiError.badRequest(parsed.message);
   }
 
   try {
@@ -115,20 +105,11 @@ export async function POST(request: NextRequest) {
     });
 
     if (!kelas) {
-      return NextResponse.json(
-        { message: "Kelas tidak ditemukan." },
-        { status: 404 },
-      );
+      throw ApiError.notFound({ resource: "kelas" });
     }
 
     if (kelas.dosen_id !== auth.dosenId) {
-      return NextResponse.json(
-        {
-          message:
-            "Anda tidak memiliki izin untuk menambah berkas pada kelas ini.",
-        },
-        { status: 403 },
-      );
+      throw ApiError.forbidden({ action: "menambah berkas pada kelas ini" });
     }
 
     const created = await db.berkasPengajaran.create({
@@ -153,10 +134,9 @@ export async function POST(request: NextRequest) {
       { status: 201 },
     );
   } catch (error) {
-    console.error("POST /api/tridarma/pengajaran/berkas_pengajaran:", error);
-    return NextResponse.json(
-      { message: "Gagal menambah berkas pengajaran." },
-      { status: 500 },
-    );
+    return handleApiError(error, {
+      logLabel: "POST /api/tridarma/pengajaran/berkas_pengajaran",
+      context: { action: "menambah berkas pengajaran" },
+    });
   }
 }

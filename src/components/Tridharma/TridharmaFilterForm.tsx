@@ -43,6 +43,7 @@ export function TridharmaFilterForm({
   hiddenInputs,
   selectFilters,
   resetHref,
+  syncSlot,
 }: {
   basePath: string;
   searchPlaceholder: string;
@@ -51,6 +52,7 @@ export function TridharmaFilterForm({
   hiddenInputs?: Record<string, string | number | undefined>;
   selectFilters: TridharmaSelectFilterItem[];
   resetHref: string;
+  syncSlot?: React.ReactNode;
 }) {
   const router = useRouter();
   const [pending, startTransition] = React.useTransition();
@@ -86,7 +88,7 @@ export function TridharmaFilterForm({
       key={formKey}
       onSubmit={onSubmit}
       aria-busy={pending}
-      className="flex min-w-0 flex-1 flex-wrap items-center gap-3"
+      className="flex w-full min-w-0 flex-wrap items-start gap-2.5 sm:gap-3"
     >
       {hiddenInputs &&
         Object.entries(hiddenInputs).map(([k, v]) =>
@@ -95,12 +97,12 @@ export function TridharmaFilterForm({
           ) : null,
         )}
 
-      <label className="flex min-h-11 min-w-[220px] flex-1 items-center gap-2 rounded-lg border border-[#6f7387] bg-[var(--color-tint-primary)] pl-3.5 pr-3 focus-within:ring-2 focus-within:ring-[var(--color-primary-strong)]">
+      <label className="flex min-h-11 w-full min-w-0 items-center gap-2 rounded-lg border border-[#6f7387] bg-[var(--color-tint-primary)] pl-3.5 pr-3 focus-within:ring-2 focus-within:ring-[var(--color-primary-strong)] sm:min-w-[220px] sm:flex-1">
         <Search
           className="pointer-events-none size-[15px] shrink-0 text-[var(--color-text-secondary)]"
           aria-hidden="true"
         />
-        <span className="text-xs font-semibold text-[var(--color-text-secondary)]">
+        <span className="shrink-0 whitespace-nowrap text-xs font-semibold text-[var(--color-text-secondary)]">
           Cari:
         </span>
         <input
@@ -116,20 +118,20 @@ export function TridharmaFilterForm({
       {selectFilters.map((f) => (
         <label
           key={f.name}
-          className="relative flex min-h-11 items-center gap-2 rounded-lg border border-[#6f7387] bg-[var(--color-tint-primary)] pl-3 pr-8 text-sm focus-within:ring-2 focus-within:ring-[var(--color-primary-strong)]"
+          className="relative flex min-h-11 w-full min-w-0 max-w-full items-center gap-2 rounded-lg border border-[#6f7387] bg-[var(--color-tint-primary)] pl-3 pr-8 text-sm focus-within:ring-2 focus-within:ring-[var(--color-primary-strong)] sm:w-auto sm:max-w-[240px]"
         >
           <ListFilter
             className="size-3.5 shrink-0 text-[var(--color-text-secondary)]"
             aria-hidden="true"
           />
-          <span className="text-xs font-semibold text-[var(--color-text-secondary)]">
+          <span className="shrink-0 whitespace-nowrap text-xs font-semibold text-[var(--color-text-secondary)]">
             {f.label}
           </span>
           <select
             name={f.name}
             defaultValue={f.defaultValue}
             aria-label={f.label}
-            className="min-w-0 max-w-[200px] cursor-pointer appearance-none self-stretch bg-transparent text-sm font-semibold text-[var(--color-text-ink)] outline-none"
+            className="min-w-0 flex-1 cursor-pointer appearance-none self-stretch truncate bg-transparent text-sm font-semibold text-[var(--color-text-ink)] outline-none"
           >
             <option value="">{f.allLabel}</option>
             {f.options.map((opt) => (
@@ -145,31 +147,35 @@ export function TridharmaFilterForm({
         </label>
       ))}
 
-      <button
-        type="submit"
-        disabled={pending}
-        className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[var(--color-primary-strong)] px-4 text-xs font-semibold tracking-[0.24px] text-[var(--color-text-inverse)] hover:bg-[var(--color-primary)] disabled:opacity-80"
-      >
-        {pending ? (
-          <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
-        ) : (
-          <Search className="size-3.5" aria-hidden="true" />
-        )}
-        {pending ? "Memuat..." : "Cari"}
-      </button>
+      <div className="flex w-full items-center gap-2 sm:w-auto">
+        <button
+          type="submit"
+          disabled={pending}
+          className="inline-flex min-h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg bg-[var(--color-primary-strong)] px-4 text-xs font-semibold tracking-[0.24px] text-[var(--color-text-inverse)] hover:bg-[var(--color-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-strong)] disabled:cursor-not-allowed disabled:opacity-80 sm:flex-none"
+        >
+          {pending ? (
+            <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
+          ) : (
+            <Search className="size-3.5" aria-hidden="true" />
+          )}
+          {pending ? "Memuat..." : "Cari"}
+        </button>
 
-      <Link
-        href={resetHref}
-        onClick={(e) => {
-          if (!isPlainLeftClick(e)) return;
-          e.preventDefault();
-          navigate(resetHref);
-        }}
-        className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-[#6f7387] bg-[var(--color-tint-primary)] px-3.5 text-xs font-semibold tracking-[0.24px] text-[var(--color-text-secondary)] hover:bg-[var(--color-tint-secondary)]"
-      >
-        <RotateCcw className="size-3.5" aria-hidden="true" />
-        Reset
-      </Link>
+        <Link
+          href={resetHref}
+          onClick={(e) => {
+            if (!isPlainLeftClick(e)) return;
+            e.preventDefault();
+            navigate(resetHref);
+          }}
+          className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-lg border border-[#6f7387] bg-[var(--color-tint-primary)] px-3.5 text-xs font-semibold tracking-[0.24px] text-[var(--color-text-secondary)] hover:bg-[var(--color-tint-secondary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-strong)] sm:flex-none"
+        >
+          <RotateCcw className="size-3.5" aria-hidden="true" />
+          Reset
+        </Link>
+      </div>
+
+      {syncSlot}
     </form>
   );
 }

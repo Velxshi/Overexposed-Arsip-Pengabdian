@@ -361,7 +361,7 @@ model Arsip {
   judul                 String
   kategori_id           Int
   tanggal_arsip         DateTime       @db.Date
-  nomor_surat           String
+  nomor_surat           String         @unique
   pencipta_unit         String?
   retensi_aktif_tahun   Int            @db.SmallInt
   retensi_inaktif_tahun Int            @db.SmallInt

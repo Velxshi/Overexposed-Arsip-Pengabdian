@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { apiError, handleApiError } from "@/lib/api-error";
 import { parseOpsiFilters } from "@/lib/tridarma-baca";
 import { ambilOpsi } from "@/lib/tridarma-opsi";
 
@@ -12,12 +13,14 @@ const NO_STORE = { "Cache-Control": "no-store" };
  */
 export async function GET(request: NextRequest) {
   const parsed = parseOpsiFilters(request.nextUrl.searchParams);
-  if (!parsed.ok) return NextResponse.json({ message: parsed.message }, { status: 400 });
+  if (!parsed.ok) return apiError.badRequest(parsed.message);
 
   try {
     return NextResponse.json({ data: await ambilOpsi(parsed.value) }, { headers: NO_STORE });
   } catch (error) {
-    console.error("GET Opsi filter tridarma:", error);
-    return NextResponse.json({ message: "Gagal mengambil pilihan filter." }, { status: 500 });
+    return handleApiError(error, {
+      logLabel: "GET Opsi filter tridarma",
+      context: { action: "mengambil pilihan filter" },
+    });
   }
 }

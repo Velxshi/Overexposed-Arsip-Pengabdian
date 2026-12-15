@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { Prisma } from "@/generated/prisma/client";
+import { apiError, handleApiError } from "@/lib/api-error";
 import { parsePatchKegiatanDtpsPayload } from "@/lib/dtps";
 import {
   requireDtpsWriter,
@@ -14,10 +14,7 @@ export async function PATCH(request: NextRequest, { params }: KonteksRute) {
 
   const id = parseTridarmaIdParam((await params).id);
   if (id === null) {
-    return NextResponse.json(
-      { message: "ID kegiatan tidak valid." },
-      { status: 400 },
-    );
+    return apiError.badRequest({ field: "ID kegiatan" });
   }
 
   const jsonBody = await parseTridarmaJsonBody(request);
@@ -25,30 +22,23 @@ export async function PATCH(request: NextRequest, { params }: KonteksRute) {
 
   const parsed = parsePatchKegiatanDtpsPayload(jsonBody.data);
   if (!parsed.ok) {
-    return NextResponse.json({ message: parsed.message }, { status: 400 });
+    return apiError.badRequest(parsed.message);
   }
 
   try {
-    const hasil = await ubahKategoriDtpsKegiatan({
+    const body = await ubahKategoriDtpsKegiatan({
       id,
       sumberPembiayaanDtps: parsed.value.sumber_pembiayaan_dtps,
       session: auth.session,
     });
-    return NextResponse.json(hasil.body, { status: hasil.status });
+    return NextResponse.json(body);
   } catch (error) {
-    if (
-      error instanceof Prisma.PrismaClientKnownRequestError &&
-      error.code === "P2025"
-    ) {
-      return NextResponse.json(
-        { message: "Kegiatan tidak ditemukan." },
-        { status: 404 },
-      );
-    }
-    console.error("PATCH /api/tridarma/dtps/kegiatan/[id]:", error);
-    return NextResponse.json(
-      { message: "Gagal memperbarui kategori DTPS kegiatan." },
-      { status: 500 },
-    );
+    return handleApiError(error, {
+      logLabel: "PATCH /api/tridarma/dtps/kegiatan/[id]",
+      context: {
+        resource: "kegiatan",
+        action: "memperbarui kategori DTPS kegiatan",
+      },
+    });
   }
 }

@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { apiError, handleApiError } from "@/lib/api-error";
 import { cariDosenIdSesi } from "@/lib/dosen-sesi";
 import {
   decryptRefreshToken,
@@ -16,26 +17,19 @@ export async function POST(request: NextRequest) {
   try {
     getSessionSecretKey();
   } catch {
-    return NextResponse.json(
-      { message: "Konfigurasi SESSION_SECRET pada server belum diatur." },
-      { status: 500 }
+    return apiError.internal(
+      "Konfigurasi SESSION_SECRET pada server belum diatur.",
     );
   }
 
   const encryptedRefresh = request.cookies.get(SSO_REFRESH_COOKIE)?.value;
   if (!encryptedRefresh) {
-    return NextResponse.json(
-      { message: "Sesi tidak dapat diperbarui." },
-      { status: 401 }
-    );
+    return apiError.unauthorized("Sesi tidak dapat diperbarui.");
   }
 
   const refreshToken = await decryptRefreshToken(encryptedRefresh);
   if (!refreshToken) {
-    const errRes = NextResponse.json(
-      { message: "Refresh token tidak valid." },
-      { status: 401 }
-    );
+    const errRes = apiError.unauthorized("Refresh token tidak valid.");
     errRes.cookies.delete(SSO_SESSION_COOKIE);
     errRes.cookies.delete(SSO_REFRESH_COOKIE);
     return errRes;
@@ -45,19 +39,13 @@ export async function POST(request: NextRequest) {
 
   if (!result.ok) {
     if (result.reason === "revoked") {
-      const errRes = NextResponse.json(
-        { message: "Refresh token tidak berlaku." },
-        { status: 401 }
-      );
+      const errRes = apiError.unauthorized("Refresh token tidak berlaku.");
       errRes.cookies.delete(SSO_SESSION_COOKIE);
       errRes.cookies.delete(SSO_REFRESH_COOKIE);
       return errRes;
     }
 
-    return NextResponse.json(
-      { message: "Layanan SSO sedang tidak tersedia." },
-      { status: 502 }
-    );
+    return apiError.badGateway("Layanan SSO sedang tidak tersedia.");
   }
 
   try {
@@ -94,10 +82,9 @@ export async function POST(request: NextRequest) {
 
     return response;
   } catch (err) {
-    console.error("Kesalahan saat memperbarui sesi:", err);
-    return NextResponse.json(
-      { message: "Gagal memperbarui sesi." },
-      { status: 500 }
-    );
+    return handleApiError(err, {
+      logLabel: "Kesalahan saat memperbarui sesi",
+      context: { action: "memperbarui sesi" },
+    });
   }
 }

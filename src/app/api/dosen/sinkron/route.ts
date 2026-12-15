@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { ApiError, apiError, handleApiError } from "@/lib/api-error";
 import { db } from "@/lib/db";
 import { getSinkronPermissions } from "@/lib/rbac";
 import { getSession } from "@/lib/session";
@@ -13,17 +14,17 @@ export const maxDuration = 30;
 export async function POST() {
   const session = await getSession();
   if (!session) {
-    return NextResponse.json({ message: "Silakan login terlebih dahulu." }, { status: 401 });
+    return apiError.unauthorized();
   }
 
   if (!getSinkronPermissions(session).canSyncSelf) {
-    return NextResponse.json({ message: "Anda tidak memiliki izin untuk menjalankan sinkron." }, { status: 403 });
+    return apiError.forbidden({ action: "menjalankan sinkron" });
   }
 
   try {
     const dosen = await db.dosen.findUnique({ where: { user_id: session.sub }, select: KANDIDAT_SELECT });
     if (!dosen || !dosen.sinta_id) {
-      return NextResponse.json({ message: "Isi sinta_id dulu sebelum menjalankan sinkron." }, { status: 400 });
+      throw ApiError.badRequest("Isi sinta_id dulu sebelum menjalankan sinkron.");
     }
 
     const hasil = await prosesSinkron({
@@ -31,9 +32,17 @@ export async function POST() {
       sintaId: dosen.sinta_id,
       pemicu: { id: session.sub, nama: session.name },
     });
+    if (hasil.status >= 400) {
+      return apiError.fromStatus(
+        hasil.status,
+        typeof hasil.body.message === "string" ? hasil.body.message : undefined,
+      );
+    }
     return NextResponse.json(hasil.body, { status: hasil.status });
   } catch (error) {
-    console.error("POST Sinkron dosen:", error);
-    return NextResponse.json({ message: "Gagal memulai sinkron." }, { status: 500 });
+    return handleApiError(error, {
+      logLabel: "POST Sinkron dosen",
+      context: { action: "memulai sinkron" },
+    });
   }
 }

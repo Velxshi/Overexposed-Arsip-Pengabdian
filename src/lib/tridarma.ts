@@ -1,5 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
-import { Prisma, type SumberData } from "@/generated/prisma/client";
+import type { Prisma, SumberData } from "@/generated/prisma/client";
+import {
+  ApiError,
+  apiError,
+  handleApiError,
+  parseApiJsonBody,
+} from "@/lib/api-error";
 import { db } from "@/lib/db";
 import { catatLog, type ObjekLog } from "@/lib/log-aktivitas";
 import { tambahNamaKeTeks } from "@/lib/nama-penulis";
@@ -332,20 +338,14 @@ export async function requireTridarmaWriter(
   if (!session) {
     return {
       ok: false,
-      response: NextResponse.json(
-        { message: "Silakan login terlebih dahulu." },
-        { status: 401 },
-      ),
+      response: apiError.unauthorized(),
     };
   }
 
   if (!getTridharmaPermissions(session).canManageOwn) {
     return {
       ok: false,
-      response: NextResponse.json(
-        { message: `Anda tidak memiliki izin untuk mengelola ${namaObjek}.` },
-        { status: 403 },
-      ),
+      response: apiError.forbidden({ action: `mengelola ${namaObjek}` }),
     };
   }
 
@@ -358,22 +358,20 @@ export async function requireTridarmaWriter(
     if (!dosen) {
       return {
         ok: false,
-        response: NextResponse.json(
-          { message: `Isi sinta_id dulu sebelum mengelola ${namaObjek}.` },
-          { status: 400 },
+        response: apiError.badRequest(
+          `Isi sinta_id dulu sebelum mengelola ${namaObjek}.`,
         ),
       };
     }
 
     return { ok: true, session, dosenId: dosen.id };
   } catch (error) {
-    console.error("requireTridarmaWriter:", error);
     return {
       ok: false,
-      response: NextResponse.json(
-        { message: "Gagal memeriksa data dosen." },
-        { status: 500 },
-      ),
+      response: handleApiError(error, {
+        logLabel: "requireTridarmaWriter",
+        context: { action: "memeriksa data dosen" },
+      }),
     };
   }
 }
@@ -387,20 +385,10 @@ export function parseTridarmaIdParam(rawId: string): number | null {
   return parsed;
 }
 
-export async function parseTridarmaJsonBody(
+export function parseTridarmaJsonBody(
   request: NextRequest,
 ): Promise<{ ok: true; data: unknown } | { ok: false; response: NextResponse }> {
-  try {
-    return { ok: true, data: await request.json() };
-  } catch {
-    return {
-      ok: false,
-      response: NextResponse.json(
-        { message: "Body request harus berupa JSON yang valid." },
-        { status: 400 },
-      ),
-    };
-  }
+  return parseApiJsonBody(request);
 }
 
 /**
@@ -459,7 +447,7 @@ export async function handleTridarmaPost<
 
   const parsed = config.parsePayload(jsonBody.data);
   if (!parsed.ok) {
-    return NextResponse.json({ message: parsed.message }, { status: 400 });
+    return apiError.badRequest(parsed.message);
   }
 
   try {
@@ -467,10 +455,7 @@ export async function handleTridarmaPost<
 
     if (existing) {
       if (existing.sudahTertaut) {
-        return NextResponse.json(
-          { message: config.pesanDuplikat },
-          { status: 409 },
-        );
+        throw ApiError.conflict(config.pesanDuplikat);
       }
 
       const dosen = await db.dosen.findUnique({ where: { id: auth.dosenId }, select: { nama: true } });
@@ -525,20 +510,11 @@ export async function handleTridarmaPost<
       { status: 201 },
     );
   } catch (error) {
-    if (
-      error instanceof Prisma.PrismaClientKnownRequestError &&
-      error.code === "P2002"
-    ) {
-      return NextResponse.json(
-        { message: config.pesanDuplikat },
-        { status: 409 },
-      );
-    }
-    console.error(`${config.logLabel}:`, error);
-    return NextResponse.json(
-      { message: config.pesanGagalTambah },
-      { status: 500 },
-    );
+    return handleApiError(error, {
+      logLabel: config.logLabel,
+      fallbackMessage: config.pesanGagalTambah,
+      prisma: { P2002: config.pesanDuplikat },
+    });
   }
 }
 
@@ -592,10 +568,7 @@ export async function handleTridarmaPatch<
 
   const id = parseTridarmaIdParam(rawId);
   if (id === null) {
-    return NextResponse.json(
-      { message: `${config.labelId} tidak valid.` },
-      { status: 400 },
-    );
+    return apiError.badRequest({ field: config.labelId });
   }
 
   const jsonBody = await parseTridarmaJsonBody(request);
@@ -603,33 +576,24 @@ export async function handleTridarmaPatch<
 
   const parsed = config.parsePayload(jsonBody.data);
   if (!parsed.ok) {
-    return NextResponse.json({ message: parsed.message }, { status: 400 });
+    return apiError.badRequest(parsed.message);
   }
 
   try {
     const existing = await config.findExisting(id, auth.dosenId);
     if (!existing) {
-      return NextResponse.json(
-        { message: config.pesanTidakDitemukan },
-        { status: 404 },
-      );
+      throw ApiError.notFound(config.pesanTidakDitemukan);
     }
 
     if (!existing.tertautKePengguna) {
-      return NextResponse.json(
-        { message: config.pesanTidakDiizinkan },
-        { status: 403 },
-      );
+      throw ApiError.forbidden(config.pesanTidakDiizinkan);
     }
 
     const nextKunci = existing.hitungKunciBaru(parsed.data);
     if (nextKunci !== existing.currentKunci) {
       const bentrok = await config.findConflictByKunci(nextKunci);
       if (bentrok && bentrok.id !== existing.id) {
-        return NextResponse.json(
-          { message: config.pesanDuplikat },
-          { status: 409 },
-        );
+        throw ApiError.conflict(config.pesanDuplikat);
       }
     }
 
@@ -649,25 +613,14 @@ export async function handleTridarmaPatch<
       data: updated,
     });
   } catch (error) {
-    if (error instanceof Prisma.PrismaClientKnownRequestError) {
-      if (error.code === "P2002") {
-        return NextResponse.json(
-          { message: config.pesanDuplikat },
-          { status: 409 },
-        );
-      }
-      if (error.code === "P2025") {
-        return NextResponse.json(
-          { message: config.pesanTidakDitemukan },
-          { status: 404 },
-        );
-      }
-    }
-    console.error(`${config.logLabel}:`, error);
-    return NextResponse.json(
-      { message: config.pesanGagalUbah },
-      { status: 500 },
-    );
+    return handleApiError(error, {
+      logLabel: config.logLabel,
+      fallbackMessage: config.pesanGagalUbah,
+      prisma: {
+        P2002: config.pesanDuplikat,
+        P2025: config.pesanTidakDitemukan,
+      },
+    });
   }
 }
 
@@ -706,26 +659,17 @@ export async function handleTridarmaDelete(
 
   const id = parseTridarmaIdParam(rawId);
   if (id === null) {
-    return NextResponse.json(
-      { message: `${config.labelId} tidak valid.` },
-      { status: 400 },
-    );
+    return apiError.badRequest({ field: config.labelId });
   }
 
   try {
     const existing = await config.findExisting(id, auth.dosenId);
     if (!existing) {
-      return NextResponse.json(
-        { message: config.pesanTidakDitemukan },
-        { status: 404 },
-      );
+      throw ApiError.notFound(config.pesanTidakDitemukan);
     }
 
     if (!existing.tertautKePengguna) {
-      return NextResponse.json(
-        { message: config.pesanTidakDiizinkan },
-        { status: 403 },
-      );
+      throw ApiError.forbidden(config.pesanTidakDiizinkan);
     }
 
     const dataDihapus = await config.hapusTautanAtauData(id, auth.dosenId);
@@ -748,19 +692,10 @@ export async function handleTridarmaDelete(
       },
     });
   } catch (error) {
-    if (
-      error instanceof Prisma.PrismaClientKnownRequestError &&
-      error.code === "P2025"
-    ) {
-      return NextResponse.json(
-        { message: config.pesanTidakDitemukan },
-        { status: 404 },
-      );
-    }
-    console.error(`${config.logLabel}:`, error);
-    return NextResponse.json(
-      { message: config.pesanGagalHapus },
-      { status: 500 },
-    );
+    return handleApiError(error, {
+      logLabel: config.logLabel,
+      fallbackMessage: config.pesanGagalHapus,
+      prisma: { P2025: config.pesanTidakDitemukan },
+    });
   }
 }

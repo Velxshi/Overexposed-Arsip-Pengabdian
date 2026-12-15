@@ -92,28 +92,28 @@ export default function SinkronButton() {
   const pesanTampil = pesan ?? pesanServer;
 
   return (
-    <div className="flex flex-col items-start gap-1">
+    <div className="flex w-full min-w-0 flex-col items-stretch gap-1 sm:w-auto sm:max-w-[260px] sm:items-start">
       <button
         type="button"
         onClick={mulai}
         disabled={fase !== "siap"}
-        className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-lg bg-[var(--color-tint-secondary)] px-4 text-xs font-semibold tracking-[0.24px] text-[var(--color-primary-strong)] hover:bg-[var(--color-tint-sky)] disabled:cursor-not-allowed disabled:opacity-60"
+        className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-[var(--color-tint-secondary)] px-4 text-xs font-semibold tracking-[0.24px] text-[var(--color-primary-strong)] hover:bg-[var(--color-tint-sky)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-strong)] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
       >
         <RefreshCw
           className={cn(
-            "size-3.5",
+            "size-3.5 shrink-0",
             (fase === "cek" || fase === "berjalan") &&
               "animate-spin motion-reduce:animate-none",
           )}
-          aria-hidden
+          aria-hidden="true"
         />
-        {label}
+        <span className="whitespace-nowrap">{label}</span>
       </button>
       {pesanTampil && (
         <p
           role="status"
           className={cn(
-            "text-xs",
+            "break-words text-xs leading-4",
             pesanTampil.ok
               ? "text-[var(--color-success-text)]"
               : "text-[var(--color-danger-solid)]",

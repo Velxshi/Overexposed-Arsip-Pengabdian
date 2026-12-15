@@ -1,5 +1,6 @@
-import { NextRequest, NextResponse } from "next/server";
+import type { NextRequest, NextResponse } from "next/server";
 import { Prisma, type StatusValidasi } from "@/generated/prisma/client";
+import { apiError } from "@/lib/api-error";
 import { db } from "@/lib/db";
 import { KATEGORI_INT_MAX, KATEGORI_SMALLINT_MAX, parseKategoriIdParam, parseKategoriJsonBody, parseKategoriSmallInt } from "@/lib/kategori";
 import { getArsipPermissions } from "@/lib/rbac";
@@ -57,7 +58,7 @@ async function requireArsipAccess(permissionKey: "canViewArsip" | "canManageArsi
   if (!session) {
     return {
       ok: false,
-      response: NextResponse.json({ message: "Silakan login terlebih dahulu." }, { status: 401 }),
+      response: apiError.unauthorized(),
     };
   }
 
@@ -65,7 +66,7 @@ async function requireArsipAccess(permissionKey: "canViewArsip" | "canManageArsi
   if (!permissions[permissionKey]) {
     return {
       ok: false,
-      response: NextResponse.json({ message: forbiddenMessage }, { status: 403 }),
+      response: apiError.forbidden(forbiddenMessage),
     };
   }
 
@@ -600,15 +601,27 @@ export function resolveArsipRetention(payload: Pick<ParsedArsipPayload, "retensi
   };
 }
 
-export async function isNomorArsipTaken(nomorArsip: string, excludeId?: number): Promise<boolean> {
+async function isArsipFieldTaken(
+  field: "nomor_arsip" | "nomor_surat",
+  value: string,
+  excludeId?: number,
+): Promise<boolean> {
   const duplicate = await db.arsip.findFirst({
     where: {
-      nomor_arsip: nomorArsip,
+      [field]: value,
       ...(excludeId !== undefined ? { NOT: { id: excludeId } } : {}),
     },
     select: { id: true },
   });
   return duplicate !== null;
+}
+
+export function isNomorArsipTaken(nomorArsip: string, excludeId?: number): Promise<boolean> {
+  return isArsipFieldTaken("nomor_arsip", nomorArsip, excludeId);
+}
+
+export function isNomorSuratTaken(nomorSurat: string, excludeId?: number): Promise<boolean> {
+  return isArsipFieldTaken("nomor_surat", nomorSurat, excludeId);
 }
 
 export function formatArsipDetail<

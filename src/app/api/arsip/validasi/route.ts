@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { apiError, handleApiError } from "@/lib/api-error";
 import { db } from "@/lib/db";
 import { ARSIP_DETAIL_SELECT, formatArsipDetail, parseArsipValidasiFilters, requireArsipValidator } from "@/lib/arsip";
 
@@ -8,7 +9,7 @@ export async function GET(request: NextRequest) {
 
   const parsed = parseArsipValidasiFilters(request.nextUrl.searchParams);
   if (!parsed.ok) {
-    return NextResponse.json({ message: parsed.message }, { status: 400 });
+    return apiError.badRequest(parsed.message);
   }
 
   try {
@@ -38,7 +39,9 @@ export async function GET(request: NextRequest) {
       { headers: { "Cache-Control": "no-store" } },
     );
   } catch (error) {
-    console.error("GET Validasi Arsip:", error);
-    return NextResponse.json({ message: "Gagal mengambil daftar validasi arsip." }, { status: 500 });
+    return handleApiError(error, {
+      logLabel: "GET Validasi Arsip",
+      context: { action: "mengambil daftar validasi arsip" },
+    });
   }
 }

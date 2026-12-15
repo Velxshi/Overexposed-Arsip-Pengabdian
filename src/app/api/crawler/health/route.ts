@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { apiError } from "@/lib/api-error";
 import { cekHealthCrawler } from "@/lib/crawler-client";
 import { getSinkronPermissions } from "@/lib/rbac";
 import { getSession } from "@/lib/session";
@@ -20,11 +21,11 @@ const NO_STORE = { "Cache-Control": "no-store" };
 export async function GET() {
   const session = await getSession();
   if (!session) {
-    return NextResponse.json({ message: "Silakan login terlebih dahulu." }, { status: 401 });
+    return apiError.unauthorized();
   }
 
   if (!getSinkronPermissions(session).canSyncSelf) {
-    return NextResponse.json({ message: "Anda tidak memiliki izin untuk menjalankan sinkron." }, { status: 403 });
+    return apiError.forbidden({ action: "menjalankan sinkron" });
   }
 
   const hasil = await cekHealthCrawler();
@@ -34,10 +35,10 @@ export async function GET() {
 
   if (hasil.alasan === "tidak_dikonfigurasi") {
     console.error("CRAWLER_URL atau INTERNAL_KEY belum diisi di environment server.");
-    return NextResponse.json({ message: "Layanan crawler belum dikonfigurasi di server." }, { status: 500 });
+    return apiError.internal("Layanan crawler belum dikonfigurasi di server.");
   }
-  return NextResponse.json(
-    { message: "Server belum merespons, coba lagi sebentar." },
-    { status: 503, headers: NO_STORE },
+  return apiError.serviceUnavailable(
+    "Server belum merespons, coba lagi sebentar.",
+    { headers: NO_STORE },
   );
 }

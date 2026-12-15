@@ -1,5 +1,6 @@
-import { NextResponse } from "next/server";
+import type { NextResponse } from "next/server";
 import type { JenisBerkas, Semester } from "@/generated/prisma/client";
+import { apiError, handleApiError } from "@/lib/api-error";
 import { db } from "@/lib/db";
 import {
   BERKAS_JUDUL_MAKS,
@@ -136,10 +137,7 @@ export async function requirePengajaranViewer(
   if (!session) {
     return {
       ok: false,
-      response: NextResponse.json(
-        { message: "Silakan login terlebih dahulu." },
-        { status: 401 },
-      ),
+      response: apiError.unauthorized(),
     };
   }
 
@@ -147,10 +145,7 @@ export async function requirePengajaranViewer(
   if (!perms.canViewPengajaran) {
     return {
       ok: false,
-      response: NextResponse.json(
-        { message: `Anda tidak memiliki izin untuk melihat ${namaObjek}.` },
-        { status: 403 },
-      ),
+      response: apiError.forbidden({ action: `melihat ${namaObjek}` }),
     };
   }
 
@@ -163,13 +158,12 @@ export async function requirePengajaranViewer(
       });
       dosenId = dosen?.id ?? null;
     } catch (error) {
-      console.error("requirePengajaranViewer:", error);
       return {
         ok: false,
-        response: NextResponse.json(
-          { message: "Gagal memeriksa data dosen." },
-          { status: 500 },
-        ),
+        response: handleApiError(error, {
+          logLabel: "requirePengajaranViewer",
+          context: { action: "memeriksa data dosen" },
+        }),
       };
     }
   }
@@ -186,20 +180,14 @@ export async function requireMatkulManager(): Promise<MatkulManagerAuth> {
   if (!session) {
     return {
       ok: false,
-      response: NextResponse.json(
-        { message: "Silakan login terlebih dahulu." },
-        { status: 401 },
-      ),
+      response: apiError.unauthorized(),
     };
   }
 
   if (!getPengajaranPermissions(session).canManageMatkul) {
     return {
       ok: false,
-      response: NextResponse.json(
-        { message: "Anda tidak memiliki izin untuk mengelola mata kuliah." },
-        { status: 403 },
-      ),
+      response: apiError.forbidden({ action: "mengelola mata kuliah" }),
     };
   }
 
@@ -218,20 +206,14 @@ export async function requireDosenPengajaranWriter(
   if (!session) {
     return {
       ok: false,
-      response: NextResponse.json(
-        { message: "Silakan login terlebih dahulu." },
-        { status: 401 },
-      ),
+      response: apiError.unauthorized(),
     };
   }
 
   if (!getPengajaranPermissions(session).canManageOwnKelasBerkas) {
     return {
       ok: false,
-      response: NextResponse.json(
-        { message: `Anda tidak memiliki izin untuk mengelola ${namaObjek}.` },
-        { status: 403 },
-      ),
+      response: apiError.forbidden({ action: `mengelola ${namaObjek}` }),
     };
   }
 
@@ -244,22 +226,20 @@ export async function requireDosenPengajaranWriter(
     if (!dosen) {
       return {
         ok: false,
-        response: NextResponse.json(
-          { message: `Isi sinta_id dulu sebelum mengelola ${namaObjek}.` },
-          { status: 400 },
+        response: apiError.badRequest(
+          `Isi sinta_id dulu sebelum mengelola ${namaObjek}.`,
         ),
       };
     }
 
     return { ok: true, session, dosenId: dosen.id };
   } catch (error) {
-    console.error("requireDosenPengajaranWriter:", error);
     return {
       ok: false,
-      response: NextResponse.json(
-        { message: "Gagal memeriksa data dosen." },
-        { status: 500 },
-      ),
+      response: handleApiError(error, {
+        logLabel: "requireDosenPengajaranWriter",
+        context: { action: "memeriksa data dosen" },
+      }),
     };
   }
 }

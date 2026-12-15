@@ -267,6 +267,18 @@ describe("POST /api/arsip", () => {
     expect(mocks.catatLog).not.toHaveBeenCalled();
   });
 
+  it("409 bila nomor surat sudah dipakai", async () => {
+    mocks.db.arsip.findFirst
+      .mockResolvedValueOnce(null)
+      .mockResolvedValueOnce({ id: 4 });
+    const res = await tambah();
+
+    expect(res.status).toBe(409);
+    expect(await baca(res)).toEqual({ message: "Nomor surat sudah dipakai." });
+    expect(mocks.db.arsip.create).not.toHaveBeenCalled();
+    expect(mocks.catatLog).not.toHaveBeenCalled();
+  });
+
   it("409 bila dua permintaan bersamaan melanggar keunikan (P2002)", async () => {
     mocks.db.arsip.create.mockRejectedValue(galatPrisma("P2002"));
     expect((await tambah()).status).toBe(409);
@@ -347,6 +359,19 @@ describe("PATCH /api/arsip/[id]", () => {
 
     expect(res.status).toBe(409);
     expect(mocks.db.arsip.findFirst.mock.calls[0][0].where.NOT).toEqual({ id: 7 });
+    expect(mocks.db.arsip.update).not.toHaveBeenCalled();
+  });
+
+  it("409 bila nomor surat baru dipakai arsip lain, dengan mengecualikan dirinya sendiri", async () => {
+    mocks.db.arsip.findFirst.mockResolvedValue({ id: 9 });
+    const res = await ubah({ nomor_surat: "009/UN/2026" });
+
+    expect(res.status).toBe(409);
+    expect(await baca(res)).toEqual({ message: "Nomor surat sudah dipakai." });
+    expect(mocks.db.arsip.findFirst.mock.calls[0][0].where).toEqual({
+      nomor_surat: "009/UN/2026",
+      NOT: { id: 7 },
+    });
     expect(mocks.db.arsip.update).not.toHaveBeenCalled();
   });
 

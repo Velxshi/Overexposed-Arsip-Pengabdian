@@ -1,5 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
 import { connection, NextResponse, type NextRequest } from "next/server";
+import { apiError, handleApiError } from "@/lib/api-error";
 import {
   appendSsoTxCookie,
   getSsoConfig,
@@ -42,17 +43,18 @@ export async function GET(request: NextRequest) {
     const { ssoUrl, clientId, redirectUri } = getSsoConfig();
 
     if (!ssoUrl || !isValidHttpUrl(ssoUrl) || !clientId || !redirectUri) {
-      return NextResponse.json(
+      return apiError.internal(
+        "Konfigurasi environment SSO pada server belum lengkap atau tidak valid.",
         {
-          message:
-            "Konfigurasi environment SSO pada server belum lengkap atau tidak valid.",
-          detail: {
-            hasValidSsoUrl: Boolean(ssoUrl && isValidHttpUrl(ssoUrl)),
-            hasClientId: Boolean(clientId),
-            hasRedirectUri: Boolean(redirectUri),
+          headers: { "Cache-Control": "no-store" },
+          extra: {
+            detail: {
+              hasValidSsoUrl: Boolean(ssoUrl && isValidHttpUrl(ssoUrl)),
+              hasClientId: Boolean(clientId),
+              hasRedirectUri: Boolean(redirectUri),
+            },
           },
         },
-        { status: 500, headers: { "Cache-Control": "no-store" } },
       );
     }
 
@@ -85,10 +87,10 @@ export async function GET(request: NextRequest) {
 
     return response;
   } catch (err) {
-    console.error("Kesalahan pada rute /sso/login:", err);
-    return NextResponse.json(
-      { message: "Terjadi kesalahan saat memulai proses login SSO." },
-      { status: 500, headers: { "Cache-Control": "no-store" } },
-    );
+    return handleApiError(err, {
+      logLabel: "Kesalahan pada rute /sso/login",
+      fallbackMessage: "Terjadi kesalahan saat memulai proses login SSO.",
+      headers: { "Cache-Control": "no-store" },
+    });
   }
 }

@@ -1,5 +1,6 @@
-import { NextRequest, NextResponse } from "next/server";
+import type { NextRequest, NextResponse } from "next/server";
 import type { Prisma } from "@/generated/prisma/client";
+import { apiError, parseApiJsonBody } from "@/lib/api-error";
 import { db } from "@/lib/db";
 import { getArsipPermissions } from "@/lib/rbac";
 import { getSession, type LocalSessionPayload } from "@/lib/session";
@@ -74,10 +75,7 @@ async function requireKategoriAccess(
   if (!session) {
     return {
       ok: false,
-      response: NextResponse.json(
-        { message: "Silakan login terlebih dahulu." },
-        { status: 401 },
-      ),
+      response: apiError.unauthorized(),
     };
   }
 
@@ -85,7 +83,7 @@ async function requireKategoriAccess(
   if (!permissions[permissionKey]) {
     return {
       ok: false,
-      response: NextResponse.json({ message: forbiddenMessage }, { status: 403 }),
+      response: apiError.forbidden(forbiddenMessage),
     };
   }
 
@@ -106,20 +104,10 @@ export function requireKategoriManager(): Promise<KategoriAuthResult> {
   );
 }
 
-export async function parseKategoriJsonBody(
+export function parseKategoriJsonBody(
   request: NextRequest,
 ): Promise<{ ok: true; data: unknown } | { ok: false; response: NextResponse }> {
-  try {
-    return { ok: true, data: await request.json() };
-  } catch {
-    return {
-      ok: false,
-      response: NextResponse.json(
-        { message: "Body request harus berupa JSON yang valid." },
-        { status: 400 },
-      ),
-    };
-  }
+  return parseApiJsonBody(request);
 }
 
 export function buildKategoriWhere(

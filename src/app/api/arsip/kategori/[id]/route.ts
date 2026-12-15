@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { Prisma } from "@/generated/prisma/client";
+import { ApiError, apiError, handleApiError } from "@/lib/api-error";
 import { db } from "@/lib/db";
 import { isKategoriKodeTaken, KATEGORI_PUBLIC_SELECT, parseKategoriIdParam, parseKategoriJsonBody, parsePatchKategoriPayload, requireKategoriManager } from "@/lib/kategori";
 import { catatLog } from "@/lib/log-aktivitas";
@@ -11,7 +11,7 @@ export async function PATCH(request: NextRequest, context: RouteContext<"/api/ar
   const { id: rawId } = await context.params;
   const id = parseKategoriIdParam(rawId);
   if (id === null) {
-    return NextResponse.json({ message: "ID kategori tidak valid." }, { status: 400 });
+    return apiError.badRequest({ field: "ID kategori" });
   }
 
   const jsonBody = await parseKategoriJsonBody(request);
@@ -19,7 +19,7 @@ export async function PATCH(request: NextRequest, context: RouteContext<"/api/ar
 
   const parsed = parsePatchKategoriPayload(jsonBody.data);
   if (!parsed.ok) {
-    return NextResponse.json({ message: parsed.message }, { status: 400 });
+    return apiError.badRequest(parsed.message);
   }
 
   try {
@@ -29,11 +29,11 @@ export async function PATCH(request: NextRequest, context: RouteContext<"/api/ar
     });
 
     if (!existing) {
-      return NextResponse.json({ message: "Kategori tidak ditemukan." }, { status: 404 });
+      throw ApiError.notFound({ resource: "kategori" });
     }
 
     if (parsed.data.kode && (await isKategoriKodeTaken(parsed.data.kode, id))) {
-      return NextResponse.json({ message: "Kode kategori sudah dipakai." }, { status: 409 });
+      throw ApiError.conflict("Kode kategori sudah dipakai.");
     }
 
     const kategori = await db.kategori.update({
@@ -53,16 +53,11 @@ export async function PATCH(request: NextRequest, context: RouteContext<"/api/ar
 
     return NextResponse.json({ message: "Kategori berhasil diperbarui.", data: kategori });
   } catch (error) {
-    if (error instanceof Prisma.PrismaClientKnownRequestError) {
-      if (error.code === "P2002") {
-        return NextResponse.json({ message: "Kode kategori sudah dipakai." }, { status: 409 });
-      }
-      if (error.code === "P2025") {
-        return NextResponse.json({ message: "Kategori tidak ditemukan." }, { status: 404 });
-      }
-    }
-    console.error("PATCH Kategori:", error);
-    return NextResponse.json({ message: "Gagal memperbarui kategori." }, { status: 500 });
+    return handleApiError(error, {
+      logLabel: "PATCH Kategori",
+      context: { resource: "kategori", action: "memperbarui kategori" },
+      prisma: { P2002: "Kode kategori sudah dipakai." },
+    });
   }
 }
 
@@ -73,7 +68,7 @@ export async function DELETE(_request: NextRequest, context: RouteContext<"/api/
   const { id: rawId } = await context.params;
   const id = parseKategoriIdParam(rawId);
   if (id === null) {
-    return NextResponse.json({ message: "ID kategori tidak valid." }, { status: 400 });
+    return apiError.badRequest({ field: "ID kategori" });
   }
 
   try {
@@ -88,11 +83,11 @@ export async function DELETE(_request: NextRequest, context: RouteContext<"/api/
     });
 
     if (!existing) {
-      return NextResponse.json({ message: "Kategori tidak ditemukan." }, { status: 404 });
+      throw ApiError.notFound({ resource: "kategori" });
     }
 
     if (existing._count.arsip > 0) {
-      return NextResponse.json({ message: "Kategori tidak dapat dihapus karena masih digunakan oleh arsip." }, { status: 409 });
+      throw ApiError.conflict("Kategori tidak dapat dihapus karena masih digunakan oleh arsip.");
     }
 
     await db.kategori.delete({ where: { id } });
@@ -110,15 +105,12 @@ export async function DELETE(_request: NextRequest, context: RouteContext<"/api/
       data: { id: existing.id, kode: existing.kode, nama: existing.nama },
     });
   } catch (error) {
-    if (error instanceof Prisma.PrismaClientKnownRequestError) {
-      if (error.code === "P2003") {
-        return NextResponse.json({ message: "Kategori tidak dapat dihapus karena masih digunakan oleh arsip." }, { status: 409 });
-      }
-      if (error.code === "P2025") {
-        return NextResponse.json({ message: "Kategori tidak ditemukan." }, { status: 404 });
-      }
-    }
-    console.error("DELETE Kategori:", error);
-    return NextResponse.json({ message: "Gagal menghapus kategori." }, { status: 500 });
+    return handleApiError(error, {
+      logLabel: "DELETE Kategori",
+      context: { resource: "kategori", action: "menghapus kategori" },
+      prisma: {
+        P2003: "Kategori tidak dapat dihapus karena masih digunakan oleh arsip.",
+      },
+    });
   }
 }

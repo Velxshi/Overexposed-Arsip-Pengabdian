@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { apiError, handleApiError } from "@/lib/api-error";
 import { recordAuthLog } from "@/lib/auth-log";
 import { db } from "@/lib/db";
 import { normalizeRole } from "@/lib/rbac";
@@ -65,18 +66,16 @@ function sanitizeNextPath(rawNext: string | null, fallback: string): string {
 
 export async function GET(request: NextRequest) {
   if (process.env.NODE_ENV === "production") {
-    return NextResponse.json(
-      { message: "Rute login pengembangan dinonaktifkan di production." },
-      { status: 403 }
+    return apiError.forbidden(
+      "Rute login pengembangan dinonaktifkan di production.",
     );
   }
 
   try {
     getSessionSecretKey();
   } catch {
-    return NextResponse.json(
-      { message: "Konfigurasi SESSION_SECRET pada server belum diatur." },
-      { status: 500 }
+    return apiError.internal(
+      "Konfigurasi SESSION_SECRET pada server belum diatur.",
     );
   }
 
@@ -161,13 +160,10 @@ export async function GET(request: NextRequest) {
 
     return response;
   } catch (err) {
-    console.error("Kesalahan pada /api/dev-login:", err);
     const detail = err instanceof Error ? err.message : String(err);
-    return NextResponse.json(
-      {
-        message: `Gagal memproses login pengujian: ${detail}`,
-      },
-      { status: 500 }
-    );
+    return handleApiError(err, {
+      logLabel: "Kesalahan pada /api/dev-login",
+      fallbackMessage: `Gagal memproses login pengujian: ${detail}`,
+    });
   }
 }

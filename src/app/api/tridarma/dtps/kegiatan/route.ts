@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { apiError, handleApiError } from "@/lib/api-error";
 import { parseDtpsKegiatanFilters } from "@/lib/dtps";
 import {
   daftarDtpsKegiatan,
@@ -13,7 +14,7 @@ export async function GET(request: NextRequest) {
 
   const parsed = parseDtpsKegiatanFilters(request.nextUrl.searchParams);
   if (!parsed.ok) {
-    return NextResponse.json({ message: parsed.message }, { status: 400 });
+    return apiError.badRequest(parsed.message);
   }
 
   try {
@@ -26,10 +27,9 @@ export async function GET(request: NextRequest) {
       { headers: DTPS_NO_STORE },
     );
   } catch (error) {
-    console.error("GET /api/tridarma/dtps/kegiatan:", error);
-    return NextResponse.json(
-      { message: "Gagal mengambil data kegiatan DTPS." },
-      { status: 500 },
-    );
+    return handleApiError(error, {
+      logLabel: "GET /api/tridarma/dtps/kegiatan",
+      context: { action: "mengambil data kegiatan DTPS" },
+    });
   }
 }

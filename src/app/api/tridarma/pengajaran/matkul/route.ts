@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { Prisma } from "@/generated/prisma/client";
+import type { Prisma } from "@/generated/prisma/client";
+import { ApiError, apiError, handleApiError } from "@/lib/api-error";
 import { db } from "@/lib/db";
 import { catatLog } from "@/lib/log-aktivitas";
 import {
@@ -48,11 +49,10 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json({ items });
   } catch (error) {
-    console.error("GET /api/tridarma/pengajaran/matkul:", error);
-    return NextResponse.json(
-      { message: "Gagal mengambil daftar mata kuliah." },
-      { status: 500 },
-    );
+    return handleApiError(error, {
+      logLabel: "GET /api/tridarma/pengajaran/matkul",
+      context: { action: "mengambil daftar mata kuliah" },
+    });
   }
 }
 
@@ -66,15 +66,12 @@ export async function POST(request: NextRequest) {
 
   const parsed = parseCreateMatkulPayload(jsonBody.data);
   if (!parsed.ok) {
-    return NextResponse.json({ message: parsed.message }, { status: 400 });
+    return apiError.badRequest(parsed.message);
   }
 
   try {
     if (await isMatkulKodeTaken(parsed.data.kode)) {
-      return NextResponse.json(
-        { message: PESAN_MATKUL_DUPLIKAT },
-        { status: 409 },
-      );
+      throw ApiError.conflict(PESAN_MATKUL_DUPLIKAT);
     }
 
     const created = await db.matkul.create({
@@ -100,19 +97,10 @@ export async function POST(request: NextRequest) {
       { status: 201 },
     );
   } catch (error) {
-    if (
-      error instanceof Prisma.PrismaClientKnownRequestError &&
-      error.code === "P2002"
-    ) {
-      return NextResponse.json(
-        { message: PESAN_MATKUL_DUPLIKAT },
-        { status: 409 },
-      );
-    }
-    console.error("POST /api/tridarma/pengajaran/matkul:", error);
-    return NextResponse.json(
-      { message: "Gagal menambah mata kuliah." },
-      { status: 500 },
-    );
+    return handleApiError(error, {
+      logLabel: "POST /api/tridarma/pengajaran/matkul",
+      context: { action: "menambah mata kuliah" },
+      prisma: { P2002: PESAN_MATKUL_DUPLIKAT },
+    });
   }
 }

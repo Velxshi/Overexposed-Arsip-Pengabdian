@@ -347,7 +347,7 @@ function StatusTabs({
 }
 
 const selectClass =
-  "h-10 w-full cursor-pointer appearance-none rounded-lg border-0 bg-[#f2f3ff] pl-3 pr-8 text-sm text-[#131b2e] outline-none focus-visible:ring-2 focus-visible:ring-[#1e40af]/40";
+  "h-10 w-full cursor-pointer truncate appearance-none rounded-lg border-0 bg-[#f2f3ff] pl-3 pr-8 text-sm text-[#131b2e] outline-none focus-visible:ring-2 focus-visible:ring-[#1e40af]/40";
 
 function FilterBar({
   sp,

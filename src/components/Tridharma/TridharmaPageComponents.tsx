@@ -255,19 +255,16 @@ export function TridharmaFilterBar({
 }: TridharmaFilterBarProps) {
   return (
     <div className={cn("p-4", className)}>
-      <div className="flex flex-wrap items-start gap-3">
-        <TridharmaFilterForm
-          basePath={basePath}
-          searchPlaceholder={searchPlaceholder}
-          searchAriaLabel={searchAriaLabel}
-          searchDefaultValue={searchDefaultValue}
-          hiddenInputs={hiddenInputs}
-          selectFilters={selectFilters}
-          resetHref={resetHref}
-        />
-
-        {bisaSinkron && <SinkronButton />}
-      </div>
+      <TridharmaFilterForm
+        basePath={basePath}
+        searchPlaceholder={searchPlaceholder}
+        searchAriaLabel={searchAriaLabel}
+        searchDefaultValue={searchDefaultValue}
+        hiddenInputs={hiddenInputs}
+        selectFilters={selectFilters}
+        resetHref={resetHref}
+        syncSlot={bisaSinkron ? <SinkronButton /> : undefined}
+      />
 
       {summary && (
         <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[var(--color-tint-primary)] px-4 py-2.5 text-xs font-semibold leading-4 tracking-[0.24px] text-[var(--color-text-ink)]">

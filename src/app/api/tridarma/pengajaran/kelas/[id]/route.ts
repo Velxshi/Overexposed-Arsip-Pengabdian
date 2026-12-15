@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { Prisma } from "@/generated/prisma/client";
+import { ApiError, apiError, handleApiError } from "@/lib/api-error";
 import { db } from "@/lib/db";
 import { catatLog } from "@/lib/log-aktivitas";
 import {
@@ -18,10 +18,7 @@ export async function GET(_request: NextRequest, { params }: KonteksRute) {
 
   const id = parseTridarmaIdParam((await params).id);
   if (id === null) {
-    return NextResponse.json(
-      { message: "ID kelas tidak valid." },
-      { status: 400 },
-    );
+    return apiError.badRequest({ field: "ID kelas" });
   }
 
   try {
@@ -41,28 +38,21 @@ export async function GET(_request: NextRequest, { params }: KonteksRute) {
     });
 
     if (!kelas) {
-      return NextResponse.json(
-        { message: "Kelas tidak ditemukan." },
-        { status: 404 },
-      );
+      throw ApiError.notFound({ resource: "kelas" });
     }
 
     // TODO(PRD 12 #15): Keputusan terbuka apakah Dosen boleh melihat kelas milik dosen lain.
     // Sampai dikonfirmasi, Dosen hanya boleh melihat kelas miliknya sendiri.
     if (auth.role === "Dosen" && kelas.dosen_id !== auth.dosenId) {
-      return NextResponse.json(
-        { message: "Anda tidak memiliki izin untuk melihat kelas dosen lain." },
-        { status: 403 },
-      );
+      throw ApiError.forbidden({ action: "melihat kelas dosen lain" });
     }
 
     return NextResponse.json({ data: kelas });
   } catch (error) {
-    console.error("GET /api/tridarma/pengajaran/kelas/[id]:", error);
-    return NextResponse.json(
-      { message: "Gagal mengambil detail kelas." },
-      { status: 500 },
-    );
+    return handleApiError(error, {
+      logLabel: "GET /api/tridarma/pengajaran/kelas/[id]",
+      context: { action: "mengambil detail kelas" },
+    });
   }
 }
 
@@ -72,10 +62,7 @@ export async function PATCH(request: NextRequest, { params }: KonteksRute) {
 
   const id = parseTridarmaIdParam((await params).id);
   if (id === null) {
-    return NextResponse.json(
-      { message: "ID kelas tidak valid." },
-      { status: 400 },
-    );
+    return apiError.badRequest({ field: "ID kelas" });
   }
 
   const jsonBody = await parseTridarmaJsonBody(request);
@@ -83,7 +70,7 @@ export async function PATCH(request: NextRequest, { params }: KonteksRute) {
 
   const parsed = parsePatchKelasPayload(jsonBody.data);
   if (!parsed.ok) {
-    return NextResponse.json({ message: parsed.message }, { status: 400 });
+    return apiError.badRequest(parsed.message);
   }
 
   try {
@@ -99,17 +86,11 @@ export async function PATCH(request: NextRequest, { params }: KonteksRute) {
     });
 
     if (!existing) {
-      return NextResponse.json(
-        { message: "Kelas tidak ditemukan." },
-        { status: 404 },
-      );
+      throw ApiError.notFound({ resource: "kelas" });
     }
 
     if (existing.dosen_id !== auth.dosenId) {
-      return NextResponse.json(
-        { message: "Anda tidak memiliki izin untuk mengubah kelas ini." },
-        { status: 403 },
-      );
+      throw ApiError.forbidden({ action: "mengubah kelas ini" });
     }
 
     const nextMatkulId = parsed.data.matkul_id ?? existing.matkul_id;
@@ -119,10 +100,7 @@ export async function PATCH(request: NextRequest, { params }: KonteksRute) {
         select: { id: true },
       });
       if (!matkul) {
-        return NextResponse.json(
-          { message: "Mata kuliah tidak ditemukan." },
-          { status: 404 },
-        );
+        throw ApiError.notFound({ resource: "mata kuliah" });
       }
     }
 
@@ -142,10 +120,7 @@ export async function PATCH(request: NextRequest, { params }: KonteksRute) {
     });
 
     if (duplicate && duplicate.id !== existing.id) {
-      return NextResponse.json(
-        { message: PESAN_KELAS_DUPLIKAT },
-        { status: 409 },
-      );
+      throw ApiError.conflict(PESAN_KELAS_DUPLIKAT);
     }
 
     const updated = await db.kelas.update({
@@ -169,25 +144,11 @@ export async function PATCH(request: NextRequest, { params }: KonteksRute) {
       data: { ...kelas, jumlah_berkas: _count.berkas },
     });
   } catch (error) {
-    if (error instanceof Prisma.PrismaClientKnownRequestError) {
-      if (error.code === "P2002") {
-        return NextResponse.json(
-          { message: PESAN_KELAS_DUPLIKAT },
-          { status: 409 },
-        );
-      }
-      if (error.code === "P2025") {
-        return NextResponse.json(
-          { message: "Kelas tidak ditemukan." },
-          { status: 404 },
-        );
-      }
-    }
-    console.error("PATCH /api/tridarma/pengajaran/kelas/[id]:", error);
-    return NextResponse.json(
-      { message: "Gagal memperbarui kelas." },
-      { status: 500 },
-    );
+    return handleApiError(error, {
+      logLabel: "PATCH /api/tridarma/pengajaran/kelas/[id]",
+      context: { resource: "kelas", action: "memperbarui kelas" },
+      prisma: { P2002: PESAN_KELAS_DUPLIKAT },
+    });
   }
 }
 
@@ -197,10 +158,7 @@ export async function DELETE(_request: NextRequest, { params }: KonteksRute) {
 
   const id = parseTridarmaIdParam((await params).id);
   if (id === null) {
-    return NextResponse.json(
-      { message: "ID kelas tidak valid." },
-      { status: 400 },
-    );
+    return apiError.badRequest({ field: "ID kelas" });
   }
 
   try {
@@ -218,17 +176,11 @@ export async function DELETE(_request: NextRequest, { params }: KonteksRute) {
     });
 
     if (!existing) {
-      return NextResponse.json(
-        { message: "Kelas tidak ditemukan." },
-        { status: 404 },
-      );
+      throw ApiError.notFound({ resource: "kelas" });
     }
 
     if (existing.dosen_id !== auth.dosenId) {
-      return NextResponse.json(
-        { message: "Anda tidak memiliki izin untuk menghapus kelas ini." },
-        { status: 403 },
-      );
+      throw ApiError.forbidden({ action: "menghapus kelas ini" });
     }
 
     await db.kelas.delete({ where: { id } });
@@ -247,19 +199,9 @@ export async function DELETE(_request: NextRequest, { params }: KonteksRute) {
       data: { id: existing.id },
     });
   } catch (error) {
-    if (
-      error instanceof Prisma.PrismaClientKnownRequestError &&
-      error.code === "P2025"
-    ) {
-      return NextResponse.json(
-        { message: "Kelas tidak ditemukan." },
-        { status: 404 },
-      );
-    }
-    console.error("DELETE /api/tridarma/pengajaran/kelas/[id]:", error);
-    return NextResponse.json(
-      { message: "Gagal menghapus kelas." },
-      { status: 500 },
-    );
+    return handleApiError(error, {
+      logLabel: "DELETE /api/tridarma/pengajaran/kelas/[id]",
+      context: { resource: "kelas", action: "menghapus kelas" },
+    });
   }
 }

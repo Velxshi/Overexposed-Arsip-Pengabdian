@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { Prisma } from "@/generated/prisma/client";
+import { ApiError, apiError, handleApiError } from "@/lib/api-error";
 import { db } from "@/lib/db";
 import { ARSIP_DETAIL_SELECT, formatArsipDetail, parseArsipIdParam, parseArsipJsonBody, parseValidasiArsipPayload, requireArsipValidator } from "@/lib/arsip";
 import { catatLog } from "@/lib/log-aktivitas";
@@ -11,7 +11,7 @@ export async function PATCH(request: NextRequest, context: RouteContext<"/api/ar
   const { id: rawId } = await context.params;
   const id = parseArsipIdParam(rawId);
   if (id === null) {
-    return NextResponse.json({ message: "ID arsip tidak valid." }, { status: 400 });
+    return apiError.badRequest({ field: "ID arsip" });
   }
 
   const jsonBody = await parseArsipJsonBody(request);
@@ -19,7 +19,7 @@ export async function PATCH(request: NextRequest, context: RouteContext<"/api/ar
 
   const parsed = parseValidasiArsipPayload(jsonBody.data);
   if (!parsed.ok) {
-    return NextResponse.json({ message: parsed.message }, { status: 400 });
+    return apiError.badRequest(parsed.message);
   }
 
   try {
@@ -29,7 +29,7 @@ export async function PATCH(request: NextRequest, context: RouteContext<"/api/ar
     });
 
     if (!existing) {
-      return NextResponse.json({ message: "Arsip tidak ditemukan." }, { status: 404 });
+      throw ApiError.notFound({ resource: "arsip" });
     }
 
     const arsip = await db.arsip.update({
@@ -58,10 +58,9 @@ export async function PATCH(request: NextRequest, context: RouteContext<"/api/ar
       data: formatArsipDetail(arsip),
     });
   } catch (error) {
-    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025") {
-      return NextResponse.json({ message: "Arsip tidak ditemukan." }, { status: 404 });
-    }
-    console.error("PATCH Validasi Arsip:", error);
-    return NextResponse.json({ message: "Gagal memvalidasi arsip." }, { status: 500 });
+    return handleApiError(error, {
+      logLabel: "PATCH Validasi Arsip",
+      context: { resource: "arsip", action: "memvalidasi arsip" },
+    });
   }
 }

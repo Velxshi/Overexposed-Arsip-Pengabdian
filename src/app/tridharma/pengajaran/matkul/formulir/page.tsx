@@ -41,10 +41,10 @@ async function Konten({ searchParams }: { searchParams: Promise<SearchParams> })
     }
     const m = daftar.find((x) => x.id === idNum);
     if (!m) notFound();
-    return <FormulirMatkul awal={{ id: m.id, kode: m.kode, nama: m.nama, sks: m.sks }} />;
+    return <FormulirMatkul key={`edit-${m.id}`} awal={{ id: m.id, kode: m.kode, nama: m.nama, sks: m.sks }} />;
   }
 
-  return <FormulirMatkul />;
+  return <FormulirMatkul key="create" />;
 }
 
 export default function Page({ searchParams }: { searchParams: Promise<SearchParams> }) {

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { Prisma } from "@/generated/prisma/client";
+import { ApiError, apiError, handleApiError } from "@/lib/api-error";
 import { db } from "@/lib/db";
 import { PESAN_KEGIATAN_DUPLIKAT, parsePatchKegiatanPayload } from "@/lib/kegiatan";
 import { ubahKegiatan } from "@/lib/kegiatan-tulis";
@@ -25,7 +25,7 @@ export async function PATCH(request: NextRequest, { params }: KonteksRute) {
 
   const id = parseTridarmaIdParam((await params).id);
   if (id === null) {
-    return NextResponse.json({ message: "ID kegiatan tidak valid." }, { status: 400 });
+    return apiError.badRequest({ field: "ID kegiatan" });
   }
 
   const jsonBody = await parseTridarmaJsonBody(request);
@@ -33,7 +33,7 @@ export async function PATCH(request: NextRequest, { params }: KonteksRute) {
 
   const parsed = parsePatchKegiatanPayload(jsonBody.data);
   if (!parsed.ok) {
-    return NextResponse.json({ message: parsed.message }, { status: 400 });
+    return apiError.badRequest(parsed.message);
   }
 
   try {
@@ -43,18 +43,19 @@ export async function PATCH(request: NextRequest, { params }: KonteksRute) {
       patch: parsed.data,
       tim: parsed.tim,
     });
+    if (hasil.status >= 400) {
+      throw ApiError.fromStatus(
+        hasil.status,
+        typeof hasil.body.message === "string" ? hasil.body.message : undefined,
+      );
+    }
     return NextResponse.json(hasil.body, { status: hasil.status });
   } catch (error) {
-    if (error instanceof Prisma.PrismaClientKnownRequestError) {
-      if (error.code === "P2002") {
-        return NextResponse.json({ message: PESAN_KEGIATAN_DUPLIKAT }, { status: 409 });
-      }
-      if (error.code === "P2025") {
-        return NextResponse.json({ message: "Kegiatan tidak ditemukan." }, { status: 404 });
-      }
-    }
-    console.error("PATCH /api/tridarma/kegiatan/[id]:", error);
-    return NextResponse.json({ message: "Gagal memperbarui kegiatan." }, { status: 500 });
+    return handleApiError(error, {
+      logLabel: "PATCH /api/tridarma/kegiatan/[id]",
+      context: { resource: "kegiatan", action: "memperbarui kegiatan" },
+      prisma: { P2002: PESAN_KEGIATAN_DUPLIKAT },
+    });
   }
 }
 

@@ -39,6 +39,7 @@ async function EditGuard({
 
   return (
     <FormulirKegiatan
+      key={`edit-${detail.id}`}
       awal={{
         id: detail.id,
         judul: detail.judul,

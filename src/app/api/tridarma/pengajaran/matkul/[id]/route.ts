@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { Prisma } from "@/generated/prisma/client";
+import { ApiError, apiError, handleApiError } from "@/lib/api-error";
 import { db } from "@/lib/db";
 import { catatLog } from "@/lib/log-aktivitas";
 import {
@@ -20,10 +20,7 @@ export async function GET(_request: NextRequest, { params }: KonteksRute) {
 
   const id = parseTridarmaIdParam((await params).id);
   if (id === null) {
-    return NextResponse.json(
-      { message: "ID mata kuliah tidak valid." },
-      { status: 400 },
-    );
+    return apiError.badRequest({ field: "ID mata kuliah" });
   }
 
   try {
@@ -33,10 +30,7 @@ export async function GET(_request: NextRequest, { params }: KonteksRute) {
     });
 
     if (!row) {
-      return NextResponse.json(
-        { message: "Mata kuliah tidak ditemukan." },
-        { status: 404 },
-      );
+      throw ApiError.notFound({ resource: "mata kuliah" });
     }
 
     const { _count, ...matkul } = row;
@@ -44,11 +38,10 @@ export async function GET(_request: NextRequest, { params }: KonteksRute) {
       data: { ...matkul, jumlah_kelas: _count.kelas },
     });
   } catch (error) {
-    console.error("GET /api/tridarma/pengajaran/matkul/[id]:", error);
-    return NextResponse.json(
-      { message: "Gagal mengambil detail mata kuliah." },
-      { status: 500 },
-    );
+    return handleApiError(error, {
+      logLabel: "GET /api/tridarma/pengajaran/matkul/[id]",
+      context: { action: "mengambil detail mata kuliah" },
+    });
   }
 }
 
@@ -58,10 +51,7 @@ export async function PATCH(request: NextRequest, { params }: KonteksRute) {
 
   const id = parseTridarmaIdParam((await params).id);
   if (id === null) {
-    return NextResponse.json(
-      { message: "ID mata kuliah tidak valid." },
-      { status: 400 },
-    );
+    return apiError.badRequest({ field: "ID mata kuliah" });
   }
 
   const jsonBody = await parseTridarmaJsonBody(request);
@@ -69,7 +59,7 @@ export async function PATCH(request: NextRequest, { params }: KonteksRute) {
 
   const parsed = parsePatchMatkulPayload(jsonBody.data);
   if (!parsed.ok) {
-    return NextResponse.json({ message: parsed.message }, { status: 400 });
+    return apiError.badRequest(parsed.message);
   }
 
   try {
@@ -79,20 +69,14 @@ export async function PATCH(request: NextRequest, { params }: KonteksRute) {
     });
 
     if (!existing) {
-      return NextResponse.json(
-        { message: "Mata kuliah tidak ditemukan." },
-        { status: 404 },
-      );
+      throw ApiError.notFound({ resource: "mata kuliah" });
     }
 
     if (
       parsed.data.kode &&
       (await isMatkulKodeTaken(parsed.data.kode, id))
     ) {
-      return NextResponse.json(
-        { message: PESAN_MATKUL_DUPLIKAT },
-        { status: 409 },
-      );
+      throw ApiError.conflict(PESAN_MATKUL_DUPLIKAT);
     }
 
     const updated = await db.matkul.update({
@@ -116,25 +100,11 @@ export async function PATCH(request: NextRequest, { params }: KonteksRute) {
       data: { ...matkul, jumlah_kelas: _count.kelas },
     });
   } catch (error) {
-    if (error instanceof Prisma.PrismaClientKnownRequestError) {
-      if (error.code === "P2002") {
-        return NextResponse.json(
-          { message: PESAN_MATKUL_DUPLIKAT },
-          { status: 409 },
-        );
-      }
-      if (error.code === "P2025") {
-        return NextResponse.json(
-          { message: "Mata kuliah tidak ditemukan." },
-          { status: 404 },
-        );
-      }
-    }
-    console.error("PATCH /api/tridarma/pengajaran/matkul/[id]:", error);
-    return NextResponse.json(
-      { message: "Gagal memperbarui mata kuliah." },
-      { status: 500 },
-    );
+    return handleApiError(error, {
+      logLabel: "PATCH /api/tridarma/pengajaran/matkul/[id]",
+      context: { resource: "mata kuliah", action: "memperbarui mata kuliah" },
+      prisma: { P2002: PESAN_MATKUL_DUPLIKAT },
+    });
   }
 }
 
@@ -144,10 +114,7 @@ export async function DELETE(_request: NextRequest, { params }: KonteksRute) {
 
   const id = parseTridarmaIdParam((await params).id);
   if (id === null) {
-    return NextResponse.json(
-      { message: "ID mata kuliah tidak valid." },
-      { status: 400 },
-    );
+    return apiError.badRequest({ field: "ID mata kuliah" });
   }
 
   try {
@@ -157,17 +124,11 @@ export async function DELETE(_request: NextRequest, { params }: KonteksRute) {
     });
 
     if (!existing) {
-      return NextResponse.json(
-        { message: "Mata kuliah tidak ditemukan." },
-        { status: 404 },
-      );
+      throw ApiError.notFound({ resource: "mata kuliah" });
     }
 
     if (existing._count.kelas > 0) {
-      return NextResponse.json(
-        { message: PESAN_MATKUL_DIPAKAI },
-        { status: 409 },
-      );
+      throw ApiError.conflict(PESAN_MATKUL_DIPAKAI);
     }
 
     await db.matkul.delete({ where: { id } });
@@ -190,24 +151,10 @@ export async function DELETE(_request: NextRequest, { params }: KonteksRute) {
       },
     });
   } catch (error) {
-    if (error instanceof Prisma.PrismaClientKnownRequestError) {
-      if (error.code === "P2003") {
-        return NextResponse.json(
-          { message: PESAN_MATKUL_DIPAKAI },
-          { status: 409 },
-        );
-      }
-      if (error.code === "P2025") {
-        return NextResponse.json(
-          { message: "Mata kuliah tidak ditemukan." },
-          { status: 404 },
-        );
-      }
-    }
-    console.error("DELETE /api/tridarma/pengajaran/matkul/[id]:", error);
-    return NextResponse.json(
-      { message: "Gagal menghapus mata kuliah." },
-      { status: 500 },
-    );
+    return handleApiError(error, {
+      logLabel: "DELETE /api/tridarma/pengajaran/matkul/[id]",
+      context: { resource: "mata kuliah", action: "menghapus mata kuliah" },
+      prisma: { P2003: PESAN_MATKUL_DIPAKAI },
+    });
   }
 }
