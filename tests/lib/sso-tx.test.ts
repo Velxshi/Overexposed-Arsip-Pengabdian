@@ -67,10 +67,15 @@ describe("sso_tx multi-transaksi (anti State tidak cocok)", () => {
     expect(consumeSsoTxCookie(valid, "salah")).toEqual({ status: "mismatch" });
   });
 
-  it("membuang transaksi yang sudah lewat 10 menit", () => {
+  it("mempertahankan transaksi hingga 30 menit dan membuang yang sudah lewat 30 menit", () => {
     const t0 = 1_700_000_000_000;
     const c = appendSsoTxCookie(undefined, { state: "lama", verifier: "v" }, t0);
-    expect(consumeSsoTxCookie(c, "lama", t0 + 11 * 60 * 1000)).toEqual({
+    expect(consumeSsoTxCookie(c, "lama", t0 + 29 * 60 * 1000)).toEqual({
+      status: "matched",
+      verifier: "v",
+      remainingCookie: null,
+    });
+    expect(consumeSsoTxCookie(c, "lama", t0 + 31 * 60 * 1000)).toEqual({
       status: "missing",
     });
   });

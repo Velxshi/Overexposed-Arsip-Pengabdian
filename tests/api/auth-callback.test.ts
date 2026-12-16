@@ -10,10 +10,66 @@ vi.mock("@/lib/auth-log", () => ({
 }));
 
 import { GET } from "@/app/auth/callback/route";
-import { appendSsoTxCookie, SSO_TX_COOKIE } from "@/lib/sso";
+import {
+  appendSsoTxCookie,
+  signLocalSession,
+  SSO_SESSION_COOKIE,
+  SSO_TX_COOKIE,
+} from "@/lib/sso";
 
 beforeEach(() => {
   vi.resetAllMocks();
+  process.env.SESSION_SECRET = "rahasia-pengujian-session-32-karakter-minimum";
+});
+
+describe("GET /auth/callback saat sso_tx hilang atau kedaluwarsa", () => {
+  it("mengarahkan ke /login?alasan=sesi_login_kedaluwarsa bila belum ada sesi aktif", async () => {
+    const req = new NextRequest(
+      "http://localhost:3000/auth/callback?code=abc&state=kadaluarsa",
+    );
+
+    const res = await GET(req);
+
+    expect(res.status).toBe(307);
+    expect(res.headers.get("location")).toBe(
+      "http://localhost:3000/login?alasan=sesi_login_kedaluwarsa",
+    );
+    expect(res.headers.get("cache-control")).toBe("no-store");
+    expect(mocks.recordAuthLog).toHaveBeenCalledWith(
+      expect.objectContaining({ aksi: "login_gagal" }),
+    );
+  });
+
+  it("mengarahkan langsung ke beranda / bila sesi lokal sudah aktif (tab callback di-reload)", async () => {
+    const exp = Math.floor(Date.now() / 1000) + 900;
+    const sessionJwt = await signLocalSession(
+      {
+        sub: "user-1",
+        dosen_id: 1,
+        name: "Bintang",
+        email: "bintang@upi.edu",
+        nip: null,
+        role: "Staff_Kaprodi",
+      },
+      exp,
+    );
+
+    const req = new NextRequest(
+      "http://localhost:3000/auth/callback?code=lama&state=lama",
+      {
+        headers: {
+          cookie: `${SSO_SESSION_COOKIE}=${sessionJwt}`,
+        },
+      },
+    );
+
+    const res = await GET(req);
+
+    expect(res.status).toBe(307);
+    expect(res.headers.get("location")).toBe("http://localhost:3000/");
+    expect(res.headers.get("cache-control")).toBe("no-store");
+    expect(mocks.recordAuthLog).not.toHaveBeenCalled();
+  });
 });
 
 describe("GET /auth/callback saat SSO menolak role", () => {

@@ -38,7 +38,7 @@ export const SSO_REFRESH_COOKIE = "sso_refresh";
 export const SSO_TX_COOKIE = "sso_tx";
 export const SSO_REFRESHED_SESSION_HEADER = "x-app-refreshed-session";
 export const REFRESH_COOKIE_MAX_AGE = 60 * 60 * 24 * 30; // 30 hari
-export const SSO_TX_MAX_AGE = 600; // 10 menit
+export const SSO_TX_MAX_AGE = 60 * 30; // 30 menit
 const SSO_TX_MAX_ENTRIES = 5;
 
 export interface SsoTxEntry {

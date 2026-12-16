@@ -11,20 +11,48 @@ export const metadata: Metadata = {
     "Halaman masuk SSO SACIBIRU dan pengujian peran lokal Sistem Informasi RPL.",
 };
 
-async function LoginContent() {
+const PESAN_ALASAN_LOGIN: Record<string, string> = {
+  sesi_login_kedaluwarsa:
+    "Sesi halaman login sebelumnya sudah kedaluwarsa atau sudah dipakai. Silakan klik masuk lagi untuk memulai login baru.",
+  sesi_login_tidak_valid:
+    "Data sesi login tidak valid. Silakan ulangi proses masuk.",
+};
+
+async function LoginContent({
+  searchParams,
+}: {
+  searchParams: Promise<{ alasan?: string | string[] }>;
+}) {
   await connection();
-  const currentSession = await getSession();
+  const [currentSession, sp] = await Promise.all([getSession(), searchParams]);
   const isDevEnabled = process.env.NODE_ENV !== "production";
+  const rawAlasan = Array.isArray(sp.alasan) ? sp.alasan[0] : sp.alasan;
+  const pesanAlasan =
+    !currentSession && rawAlasan ? PESAN_ALASAN_LOGIN[rawAlasan] : undefined;
 
   return (
-    <DevLoginPanel
-      isDevEnabled={isDevEnabled}
-      currentSession={currentSession}
-    />
+    <div className="flex flex-col gap-4">
+      {pesanAlasan && (
+        <div
+          role="alert"
+          className="rounded-[12px] border border-[var(--color-warning-text)]/25 bg-[var(--color-warning-bg)] px-4 py-3 text-[13px] font-medium leading-[20px] text-[var(--color-warning-text)]"
+        >
+          {pesanAlasan}
+        </div>
+      )}
+      <DevLoginPanel
+        isDevEnabled={isDevEnabled}
+        currentSession={currentSession}
+      />
+    </div>
   );
 }
 
-export default function LoginPage() {
+export default function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ alasan?: string | string[] }>;
+}) {
   return (
     <main className="flex min-h-screen flex-col items-center bg-[var(--color-bg-page)] px-4 py-8 sm:px-6">
       <div className="my-auto w-full max-w-[520px] overflow-hidden rounded-[24px] border border-[var(--color-border-default)] bg-[var(--color-bg-surface)] shadow-[0px_8px_28px_rgba(11,42,76,0.06)]">
@@ -56,7 +84,7 @@ export default function LoginPage() {
               </div>
             }
           >
-            <LoginContent />
+            <LoginContent searchParams={searchParams} />
           </Suspense>
 
           <footer className="mt-6 border-t border-[var(--color-border-default)] pt-4 text-center">

@@ -15,8 +15,24 @@ import {
   SSO_SESSION_COOKIE,
   SSO_TX_COOKIE,
   SSO_TX_MAX_AGE,
+  verifyLocalSession,
   verifySsoAccessToken,
 } from "@/lib/sso";
+
+function redirectToLoginWithReason(
+  request: NextRequest,
+  alasan: "sesi_login_kedaluwarsa" | "sesi_login_tidak_valid",
+  clearTxCookie = false,
+) {
+  const loginUrl = new URL("/login", request.url);
+  loginUrl.searchParams.set("alasan", alasan);
+  const res = NextResponse.redirect(loginUrl);
+  res.headers.set("Cache-Control", "no-store");
+  if (clearTxCookie) {
+    res.cookies.delete(SSO_TX_COOKIE);
+  }
+  return res;
+}
 
 export async function GET(request: NextRequest) {
   const params = request.nextUrl.searchParams;
@@ -26,30 +42,41 @@ export async function GET(request: NextRequest) {
   );
 
   // 1. Cegah CSRF & validasi transaksi PKCE
-  if (txResult.status === "corrupt") {
-    await recordAuthLog({
-      aksi: "login_gagal",
-      detail: "Data cookie sesi login (sso_tx) rusak saat callback SSO.",
-    });
-    const res = apiError.badRequest("Data sesi login (sso_tx) rusak.");
-    res.cookies.delete(SSO_TX_COOKIE);
-    return res;
-  }
-  if (txResult.status === "missing") {
-    await recordAuthLog({
-      aksi: "login_gagal",
-      detail: "Cookie sso_tx tidak ditemukan saat callback SSO.",
-    });
-    return apiError.badRequest(
-      "Cookie sesi login (sso_tx) tidak ditemukan. Pastikan host saat membuka /sso/login sama dengan SSO_REDIRECT_URI.",
-    );
-  }
-  if (txResult.status === "mismatch") {
+  if (txResult.status !== "matched") {
+    // Jika pengguna sebenarnya sudah memiliki sesi aktif (mis. tab /auth/callback lama
+    // di-reload otomatis saat Chrome dibuka ulang), arahkan langsung ke beranda.
+    const existingSessionCookie = request.cookies.get(SSO_SESSION_COOKIE)?.value;
+    if (existingSessionCookie) {
+      const existingSession = await verifyLocalSession(existingSessionCookie);
+      if (existingSession) {
+        const homeRes = NextResponse.redirect(new URL("/", request.url));
+        homeRes.headers.set("Cache-Control", "no-store");
+        if (txResult.status === "corrupt") {
+          homeRes.cookies.delete(SSO_TX_COOKIE);
+        }
+        return homeRes;
+      }
+    }
+
+    if (txResult.status === "corrupt") {
+      await recordAuthLog({
+        aksi: "login_gagal",
+        detail: "Data cookie sesi login (sso_tx) rusak saat callback SSO.",
+      });
+      return redirectToLoginWithReason(request, "sesi_login_tidak_valid", true);
+    }
+    if (txResult.status === "missing") {
+      await recordAuthLog({
+        aksi: "login_gagal",
+        detail: "Cookie sso_tx tidak ditemukan atau kedaluwarsa saat callback SSO.",
+      });
+      return redirectToLoginWithReason(request, "sesi_login_kedaluwarsa");
+    }
     await recordAuthLog({
       aksi: "login_gagal",
       detail: "Parameter state callback SSO tidak cocok.",
     });
-    return apiError.badRequest("State tidak cocok.");
+    return redirectToLoginWithReason(request, "sesi_login_kedaluwarsa");
   }
 
   // 2. Error handling jika role tidak sesuai atau login dibatalkan di SSO
@@ -144,6 +171,10 @@ export async function GET(request: NextRequest) {
         aksi: "login_gagal",
         detail: `Penukaran token SSO gagal (HTTP ${res.status}, ${ssoError ?? "unknown"}): ${ssoDescription ?? "tanpa keterangan"}`,
       });
+
+      if (ssoError === "invalid_grant") {
+        return redirectToLoginWithReason(request, "sesi_login_kedaluwarsa", true);
+      }
 
       return apiError.unauthorized("Login SSO gagal saat menukar token.", {
         extra: {
